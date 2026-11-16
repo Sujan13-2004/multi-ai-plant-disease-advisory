@@ -1,0 +1,3 @@
+# Checkpoint directory for EfficientNet-B0 weights
+# Actual .pth / .pt model weight binaries should be ignored in git
+

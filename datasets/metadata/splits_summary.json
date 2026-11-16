@@ -1,0 +1,375 @@
+{
+  "dataset": "PlantVillage",
+  "random_seed": 42,
+  "split_ratios_target": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "total_images_processed": 54305,
+  "total_classes": 38,
+  "target_resolution": [
+    224,
+    224
+  ],
+  "split_counts": {
+    "train": 37997,
+    "val": 8129,
+    "test": 8179
+  },
+  "split_percentages": {
+    "train": 69.97,
+    "val": 14.97,
+    "test": 15.06
+  },
+  "data_leakage_audit": {
+    "train_val_overlap": 0,
+    "train_test_overlap": 0,
+    "val_test_overlap": 0,
+    "status": "PASSED_STRICTLY_DISJOINT"
+  },
+  "per_class_splits": {
+    "Apple___Apple_scab": {
+      "total": 630,
+      "train": 441,
+      "val": 94,
+      "test": 95,
+      "train_pct": 70.0,
+      "val_pct": 14.92,
+      "test_pct": 15.08
+    },
+    "Apple___Black_rot": {
+      "total": 621,
+      "train": 434,
+      "val": 93,
+      "test": 94,
+      "train_pct": 69.89,
+      "val_pct": 14.98,
+      "test_pct": 15.14
+    },
+    "Apple___Cedar_apple_rust": {
+      "total": 275,
+      "train": 192,
+      "val": 41,
+      "test": 42,
+      "train_pct": 69.82,
+      "val_pct": 14.91,
+      "test_pct": 15.27
+    },
+    "Apple___healthy": {
+      "total": 1645,
+      "train": 1151,
+      "val": 246,
+      "test": 248,
+      "train_pct": 69.97,
+      "val_pct": 14.95,
+      "test_pct": 15.08
+    },
+    "Blueberry___healthy": {
+      "total": 1502,
+      "train": 1051,
+      "val": 225,
+      "test": 226,
+      "train_pct": 69.97,
+      "val_pct": 14.98,
+      "test_pct": 15.05
+    },
+    "Cherry___healthy": {
+      "total": 854,
+      "train": 597,
+      "val": 128,
+      "test": 129,
+      "train_pct": 69.91,
+      "val_pct": 14.99,
+      "test_pct": 15.11
+    },
+    "Cherry___Powdery_mildew": {
+      "total": 1052,
+      "train": 736,
+      "val": 157,
+      "test": 159,
+      "train_pct": 69.96,
+      "val_pct": 14.92,
+      "test_pct": 15.11
+    },
+    "Corn___Cercospora_leaf_spot Gray_leaf_spot": {
+      "total": 513,
+      "train": 359,
+      "val": 76,
+      "test": 78,
+      "train_pct": 69.98,
+      "val_pct": 14.81,
+      "test_pct": 15.2
+    },
+    "Corn___Common_rust": {
+      "total": 1192,
+      "train": 834,
+      "val": 178,
+      "test": 180,
+      "train_pct": 69.97,
+      "val_pct": 14.93,
+      "test_pct": 15.1
+    },
+    "Corn___healthy": {
+      "total": 1162,
+      "train": 813,
+      "val": 174,
+      "test": 175,
+      "train_pct": 69.97,
+      "val_pct": 14.97,
+      "test_pct": 15.06
+    },
+    "Corn___Northern_Leaf_Blight": {
+      "total": 985,
+      "train": 689,
+      "val": 147,
+      "test": 149,
+      "train_pct": 69.95,
+      "val_pct": 14.92,
+      "test_pct": 15.13
+    },
+    "Grape___Black_rot": {
+      "total": 1180,
+      "train": 826,
+      "val": 177,
+      "test": 177,
+      "train_pct": 70.0,
+      "val_pct": 15.0,
+      "test_pct": 15.0
+    },
+    "Grape___Esca_(Black_Measles)": {
+      "total": 1383,
+      "train": 968,
+      "val": 207,
+      "test": 208,
+      "train_pct": 69.99,
+      "val_pct": 14.97,
+      "test_pct": 15.04
+    },
+    "Grape___healthy": {
+      "total": 423,
+      "train": 296,
+      "val": 63,
+      "test": 64,
+      "train_pct": 69.98,
+      "val_pct": 14.89,
+      "test_pct": 15.13
+    },
+    "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": {
+      "total": 1076,
+      "train": 753,
+      "val": 161,
+      "test": 162,
+      "train_pct": 69.98,
+      "val_pct": 14.96,
+      "test_pct": 15.06
+    },
+    "Orange___Haunglongbing_(Citrus_greening)": {
+      "total": 5507,
+      "train": 3854,
+      "val": 826,
+      "test": 827,
+      "train_pct": 69.98,
+      "val_pct": 15.0,
+      "test_pct": 15.02
+    },
+    "Peach___Bacterial_spot": {
+      "total": 2297,
+      "train": 1607,
+      "val": 344,
+      "test": 346,
+      "train_pct": 69.96,
+      "val_pct": 14.98,
+      "test_pct": 15.06
+    },
+    "Peach___healthy": {
+      "total": 360,
+      "train": 251,
+      "val": 54,
+      "test": 55,
+      "train_pct": 69.72,
+      "val_pct": 15.0,
+      "test_pct": 15.28
+    },
+    "Pepper,_bell___Bacterial_spot": {
+      "total": 997,
+      "train": 697,
+      "val": 149,
+      "test": 151,
+      "train_pct": 69.91,
+      "val_pct": 14.94,
+      "test_pct": 15.15
+    },
+    "Pepper,_bell___healthy": {
+      "total": 1478,
+      "train": 1034,
+      "val": 221,
+      "test": 223,
+      "train_pct": 69.96,
+      "val_pct": 14.95,
+      "test_pct": 15.09
+    },
+    "Potato___Early_blight": {
+      "total": 1000,
+      "train": 700,
+      "val": 150,
+      "test": 150,
+      "train_pct": 70.0,
+      "val_pct": 15.0,
+      "test_pct": 15.0
+    },
+    "Potato___healthy": {
+      "total": 152,
+      "train": 106,
+      "val": 22,
+      "test": 24,
+      "train_pct": 69.74,
+      "val_pct": 14.47,
+      "test_pct": 15.79
+    },
+    "Potato___Late_blight": {
+      "total": 1000,
+      "train": 700,
+      "val": 150,
+      "test": 150,
+      "train_pct": 70.0,
+      "val_pct": 15.0,
+      "test_pct": 15.0
+    },
+    "Raspberry___healthy": {
+      "total": 371,
+      "train": 259,
+      "val": 55,
+      "test": 57,
+      "train_pct": 69.81,
+      "val_pct": 14.82,
+      "test_pct": 15.36
+    },
+    "Soybean___healthy": {
+      "total": 5090,
+      "train": 3563,
+      "val": 763,
+      "test": 764,
+      "train_pct": 70.0,
+      "val_pct": 14.99,
+      "test_pct": 15.01
+    },
+    "Squash___Powdery_mildew": {
+      "total": 1835,
+      "train": 1284,
+      "val": 275,
+      "test": 276,
+      "train_pct": 69.97,
+      "val_pct": 14.99,
+      "test_pct": 15.04
+    },
+    "Strawberry___healthy": {
+      "total": 456,
+      "train": 319,
+      "val": 68,
+      "test": 69,
+      "train_pct": 69.96,
+      "val_pct": 14.91,
+      "test_pct": 15.13
+    },
+    "Strawberry___Leaf_scorch": {
+      "total": 1109,
+      "train": 776,
+      "val": 166,
+      "test": 167,
+      "train_pct": 69.97,
+      "val_pct": 14.97,
+      "test_pct": 15.06
+    },
+    "Tomato___Bacterial_spot": {
+      "total": 2127,
+      "train": 1488,
+      "val": 319,
+      "test": 320,
+      "train_pct": 69.96,
+      "val_pct": 15.0,
+      "test_pct": 15.04
+    },
+    "Tomato___Early_blight": {
+      "total": 1000,
+      "train": 700,
+      "val": 150,
+      "test": 150,
+      "train_pct": 70.0,
+      "val_pct": 15.0,
+      "test_pct": 15.0
+    },
+    "Tomato___healthy": {
+      "total": 1591,
+      "train": 1113,
+      "val": 238,
+      "test": 240,
+      "train_pct": 69.96,
+      "val_pct": 14.96,
+      "test_pct": 15.08
+    },
+    "Tomato___Late_blight": {
+      "total": 1909,
+      "train": 1336,
+      "val": 286,
+      "test": 287,
+      "train_pct": 69.98,
+      "val_pct": 14.98,
+      "test_pct": 15.03
+    },
+    "Tomato___Leaf_Mold": {
+      "total": 952,
+      "train": 666,
+      "val": 142,
+      "test": 144,
+      "train_pct": 69.96,
+      "val_pct": 14.92,
+      "test_pct": 15.13
+    },
+    "Tomato___Septoria_leaf_spot": {
+      "total": 1771,
+      "train": 1239,
+      "val": 265,
+      "test": 267,
+      "train_pct": 69.96,
+      "val_pct": 14.96,
+      "test_pct": 15.08
+    },
+    "Tomato___Spider_mites Two-spotted_spider_mite": {
+      "total": 1676,
+      "train": 1173,
+      "val": 251,
+      "test": 252,
+      "train_pct": 69.99,
+      "val_pct": 14.98,
+      "test_pct": 15.04
+    },
+    "Tomato___Target_Spot": {
+      "total": 1404,
+      "train": 982,
+      "val": 210,
+      "test": 212,
+      "train_pct": 69.94,
+      "val_pct": 14.96,
+      "test_pct": 15.1
+    },
+    "Tomato___Tomato_mosaic_virus": {
+      "total": 373,
+      "train": 261,
+      "val": 55,
+      "test": 57,
+      "train_pct": 69.97,
+      "val_pct": 14.75,
+      "test_pct": 15.28
+    },
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+      "total": 5357,
+      "train": 3749,
+      "val": 803,
+      "test": 805,
+      "train_pct": 69.98,
+      "val_pct": 14.99,
+      "test_pct": 15.03
+    }
+  }
+}

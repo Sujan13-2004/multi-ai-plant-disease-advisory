@@ -1,0 +1,802 @@
+{
+  "dataset_name": "PlantVillage",
+  "total_classes": 38,
+  "total_images": 54305,
+  "valid_images": 54305,
+  "corrupted_images": 0,
+  "duplicate_images": 21,
+  "classes": {
+    "Apple___Apple_scab": {
+      "class_id": 0,
+      "crop": "Apple",
+      "disease": "Apple scab",
+      "is_healthy": false,
+      "image_count": 630,
+      "formats": {
+        ".jpg": 630
+      },
+      "dimensions": {
+        "256x256": 630
+      },
+      "corrupted": 0
+    },
+    "Apple___Black_rot": {
+      "class_id": 1,
+      "crop": "Apple",
+      "disease": "Black rot",
+      "is_healthy": false,
+      "image_count": 621,
+      "formats": {
+        ".jpg": 621
+      },
+      "dimensions": {
+        "256x256": 621
+      },
+      "corrupted": 0
+    },
+    "Apple___Cedar_apple_rust": {
+      "class_id": 2,
+      "crop": "Apple",
+      "disease": "Cedar apple rust",
+      "is_healthy": false,
+      "image_count": 275,
+      "formats": {
+        ".jpg": 275
+      },
+      "dimensions": {
+        "256x256": 275
+      },
+      "corrupted": 0
+    },
+    "Apple___healthy": {
+      "class_id": 3,
+      "crop": "Apple",
+      "disease": "healthy",
+      "is_healthy": true,
+      "image_count": 1645,
+      "formats": {
+        ".jpg": 1645
+      },
+      "dimensions": {
+        "256x256": 1645
+      },
+      "corrupted": 0
+    },
+    "Blueberry___healthy": {
+      "class_id": 4,
+      "crop": "Blueberry",
+      "disease": "healthy",
+      "is_healthy": true,
+      "image_count": 1502,
+      "formats": {
+        ".jpg": 1502
+      },
+      "dimensions": {
+        "256x256": 1502
+      },
+      "corrupted": 0
+    },
+    "Cherry___healthy": {
+      "class_id": 5,
+      "crop": "Cherry",
+      "disease": "healthy",
+      "is_healthy": true,
+      "image_count": 854,
+      "formats": {
+        ".jpg": 854
+      },
+      "dimensions": {
+        "256x256": 854
+      },
+      "corrupted": 0
+    },
+    "Cherry___Powdery_mildew": {
+      "class_id": 6,
+      "crop": "Cherry",
+      "disease": "Powdery mildew",
+      "is_healthy": false,
+      "image_count": 1052,
+      "formats": {
+        ".jpg": 1052
+      },
+      "dimensions": {
+        "256x256": 1052
+      },
+      "corrupted": 0
+    },
+    "Corn___Cercospora_leaf_spot Gray_leaf_spot": {
+      "class_id": 7,
+      "crop": "Corn",
+      "disease": "Cercospora leaf spot Gray leaf spot",
+      "is_healthy": false,
+      "image_count": 513,
+      "formats": {
+        ".jpg": 513
+      },
+      "dimensions": {
+        "256x256": 513
+      },
+      "corrupted": 0
+    },
+    "Corn___Common_rust": {
+      "class_id": 8,
+      "crop": "Corn",
+      "disease": "Common rust",
+      "is_healthy": false,
+      "image_count": 1192,
+      "formats": {
+        ".jpg": 1192
+      },
+      "dimensions": {
+        "256x256": 1192
+      },
+      "corrupted": 0
+    },
+    "Corn___healthy": {
+      "class_id": 9,
+      "crop": "Corn",
+      "disease": "healthy",
+      "is_healthy": true,
+      "image_count": 1162,
+      "formats": {
+        ".jpg": 1162
+      },
+      "dimensions": {
+        "256x256": 1162
+      },
+      "corrupted": 0
+    },
+    "Corn___Northern_Leaf_Blight": {
+      "class_id": 10,
+      "crop": "Corn",
+      "disease": "Northern Leaf Blight",
+      "is_healthy": false,
+      "image_count": 985,
+      "formats": {
+        ".jpg": 985
+      },
+      "dimensions": {
+        "256x256": 985
+      },
+      "corrupted": 0
+    },
+    "Grape___Black_rot": {
+      "class_id": 11,
+      "crop": "Grape",
+      "disease": "Black rot",
+      "is_healthy": false,
+      "image_count": 1180,
+      "formats": {
+        ".jpg": 1180
+      },
+      "dimensions": {
+        "256x256": 1180
+      },
+      "corrupted": 0
+    },
+    "Grape___Esca_(Black_Measles)": {
+      "class_id": 12,
+      "crop": "Grape",
+      "disease": "Esca (Black Measles)",
+      "is_healthy": false,
+      "image_count": 1383,
+      "formats": {
+        ".jpg": 1383
+      },
+      "dimensions": {
+        "256x256": 1383
+      },
+      "corrupted": 0
+    },
+    "Grape___healthy": {
+      "class_id": 13,
+      "crop": "Grape",
+      "disease": "healthy",
+      "is_healthy": true,
+      "image_count": 423,
+      "formats": {
+        ".jpg": 423
+      },
+      "dimensions": {
+        "256x256": 423
+      },
+      "corrupted": 0
+    },
+    "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": {
+      "class_id": 14,
+      "crop": "Grape",
+      "disease": "Leaf blight (Isariopsis Leaf Spot)",
+      "is_healthy": false,
+      "image_count": 1076,
+      "formats": {
+        ".jpg": 1076
+      },
+      "dimensions": {
+        "256x256": 1076
+      },
+      "corrupted": 0
+    },
+    "Orange___Haunglongbing_(Citrus_greening)": {
+      "class_id": 15,
+      "crop": "Orange",
+      "disease": "Haunglongbing (Citrus greening)",
+      "is_healthy": false,
+      "image_count": 5507,
+      "formats": {
+        ".jpg": 5507
+      },
+      "dimensions": {
+        "256x256": 5507
+      },
+      "corrupted": 0
+    },
+    "Peach___Bacterial_spot": {
+      "class_id": 16,
+      "crop": "Peach",
+      "disease": "Bacterial spot",
+      "is_healthy": false,
+      "image_count": 2297,
+      "formats": {
+        ".jpg": 2297
+      },
+      "dimensions": {
+        "256x256": 2297
+      },
+      "corrupted": 0
+    },
+    "Peach___healthy": {
+      "class_id": 17,
+      "crop": "Peach",
+      "disease": "healthy",
+      "is_healthy": true,
+      "image_count": 360,
+      "formats": {
+        ".jpg": 360
+      },
+      "dimensions": {
+        "256x256": 360
+      },
+      "corrupted": 0
+    },
+    "Pepper,_bell___Bacterial_spot": {
+      "class_id": 18,
+      "crop": "Pepper, bell",
+      "disease": "Bacterial spot",
+      "is_healthy": false,
+      "image_count": 997,
+      "formats": {
+        ".jpg": 997
+      },
+      "dimensions": {
+        "256x256": 997
+      },
+      "corrupted": 0
+    },
+    "Pepper,_bell___healthy": {
+      "class_id": 19,
+      "crop": "Pepper, bell",
+      "disease": "healthy",
+      "is_healthy": true,
+      "image_count": 1478,
+      "formats": {
+        ".jpg": 1477,
+        ".png": 1
+      },
+      "dimensions": {
+        "256x256": 1478
+      },
+      "corrupted": 0
+    },
+    "Potato___Early_blight": {
+      "class_id": 20,
+      "crop": "Potato",
+      "disease": "Early blight",
+      "is_healthy": false,
+      "image_count": 1000,
+      "formats": {
+        ".jpg": 1000
+      },
+      "dimensions": {
+        "256x256": 1000
+      },
+      "corrupted": 0
+    },
+    "Potato___healthy": {
+      "class_id": 21,
+      "crop": "Potato",
+      "disease": "healthy",
+      "is_healthy": true,
+      "image_count": 152,
+      "formats": {
+        ".jpg": 152
+      },
+      "dimensions": {
+        "256x256": 152
+      },
+      "corrupted": 0
+    },
+    "Potato___Late_blight": {
+      "class_id": 22,
+      "crop": "Potato",
+      "disease": "Late blight",
+      "is_healthy": false,
+      "image_count": 1000,
+      "formats": {
+        ".jpg": 1000
+      },
+      "dimensions": {
+        "256x256": 1000
+      },
+      "corrupted": 0
+    },
+    "Raspberry___healthy": {
+      "class_id": 23,
+      "crop": "Raspberry",
+      "disease": "healthy",
+      "is_healthy": true,
+      "image_count": 371,
+      "formats": {
+        ".jpg": 371
+      },
+      "dimensions": {
+        "256x256": 371
+      },
+      "corrupted": 0
+    },
+    "Soybean___healthy": {
+      "class_id": 24,
+      "crop": "Soybean",
+      "disease": "healthy",
+      "is_healthy": true,
+      "image_count": 5090,
+      "formats": {
+        ".jpg": 5090
+      },
+      "dimensions": {
+        "256x256": 5090
+      },
+      "corrupted": 0
+    },
+    "Squash___Powdery_mildew": {
+      "class_id": 25,
+      "crop": "Squash",
+      "disease": "Powdery mildew",
+      "is_healthy": false,
+      "image_count": 1835,
+      "formats": {
+        ".jpg": 1835
+      },
+      "dimensions": {
+        "256x256": 1835
+      },
+      "corrupted": 0
+    },
+    "Strawberry___healthy": {
+      "class_id": 26,
+      "crop": "Strawberry",
+      "disease": "healthy",
+      "is_healthy": true,
+      "image_count": 456,
+      "formats": {
+        ".jpg": 456
+      },
+      "dimensions": {
+        "256x256": 456
+      },
+      "corrupted": 0
+    },
+    "Strawberry___Leaf_scorch": {
+      "class_id": 27,
+      "crop": "Strawberry",
+      "disease": "Leaf scorch",
+      "is_healthy": false,
+      "image_count": 1109,
+      "formats": {
+        ".jpg": 1109
+      },
+      "dimensions": {
+        "256x256": 1109
+      },
+      "corrupted": 0
+    },
+    "Tomato___Bacterial_spot": {
+      "class_id": 28,
+      "crop": "Tomato",
+      "disease": "Bacterial spot",
+      "is_healthy": false,
+      "image_count": 2127,
+      "formats": {
+        ".jpg": 2127
+      },
+      "dimensions": {
+        "256x256": 2127
+      },
+      "corrupted": 0
+    },
+    "Tomato___Early_blight": {
+      "class_id": 29,
+      "crop": "Tomato",
+      "disease": "Early blight",
+      "is_healthy": false,
+      "image_count": 1000,
+      "formats": {
+        ".jpg": 1000
+      },
+      "dimensions": {
+        "256x256": 1000
+      },
+      "corrupted": 0
+    },
+    "Tomato___healthy": {
+      "class_id": 30,
+      "crop": "Tomato",
+      "disease": "healthy",
+      "is_healthy": true,
+      "image_count": 1591,
+      "formats": {
+        ".jpg": 1591
+      },
+      "dimensions": {
+        "256x256": 1591
+      },
+      "corrupted": 0
+    },
+    "Tomato___Late_blight": {
+      "class_id": 31,
+      "crop": "Tomato",
+      "disease": "Late blight",
+      "is_healthy": false,
+      "image_count": 1909,
+      "formats": {
+        ".jpeg": 1,
+        ".jpg": 1908
+      },
+      "dimensions": {
+        "256x256": 1909
+      },
+      "corrupted": 0
+    },
+    "Tomato___Leaf_Mold": {
+      "class_id": 32,
+      "crop": "Tomato",
+      "disease": "Leaf Mold",
+      "is_healthy": false,
+      "image_count": 952,
+      "formats": {
+        ".jpg": 952
+      },
+      "dimensions": {
+        "256x256": 952
+      },
+      "corrupted": 0
+    },
+    "Tomato___Septoria_leaf_spot": {
+      "class_id": 33,
+      "crop": "Tomato",
+      "disease": "Septoria leaf spot",
+      "is_healthy": false,
+      "image_count": 1771,
+      "formats": {
+        ".jpg": 1771
+      },
+      "dimensions": {
+        "256x256": 1771
+      },
+      "corrupted": 0
+    },
+    "Tomato___Spider_mites Two-spotted_spider_mite": {
+      "class_id": 34,
+      "crop": "Tomato",
+      "disease": "Spider mites Two-spotted spider mite",
+      "is_healthy": false,
+      "image_count": 1676,
+      "formats": {
+        ".jpg": 1676
+      },
+      "dimensions": {
+        "256x256": 1676
+      },
+      "corrupted": 0
+    },
+    "Tomato___Target_Spot": {
+      "class_id": 35,
+      "crop": "Tomato",
+      "disease": "Target Spot",
+      "is_healthy": false,
+      "image_count": 1404,
+      "formats": {
+        ".jpg": 1404
+      },
+      "dimensions": {
+        "256x256": 1404
+      },
+      "corrupted": 0
+    },
+    "Tomato___Tomato_mosaic_virus": {
+      "class_id": 36,
+      "crop": "Tomato",
+      "disease": "Tomato mosaic virus",
+      "is_healthy": false,
+      "image_count": 373,
+      "formats": {
+        ".jpg": 373
+      },
+      "dimensions": {
+        "256x256": 373
+      },
+      "corrupted": 0
+    },
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+      "class_id": 37,
+      "crop": "Tomato",
+      "disease": "Tomato Yellow Leaf Curl Virus",
+      "is_healthy": false,
+      "image_count": 5357,
+      "formats": {
+        ".jpg": 5357
+      },
+      "dimensions": {
+        "256x256": 5357
+      },
+      "corrupted": 0
+    }
+  },
+  "dimension_distribution": {
+    "256x256": 54305
+  },
+  "format_distribution": {
+    ".jpg": 54303,
+    ".png": 1,
+    ".jpeg": 1
+  },
+  "channel_distribution": {
+    "3_channel": 54304,
+    "4_channel": 1
+  },
+  "crop_summary": {
+    "Apple": {
+      "total": 3171,
+      "healthy": 1645,
+      "diseased": 1526,
+      "classes": [
+        "Apple___Apple_scab",
+        "Apple___Black_rot",
+        "Apple___Cedar_apple_rust",
+        "Apple___healthy"
+      ]
+    },
+    "Blueberry": {
+      "total": 1502,
+      "healthy": 1502,
+      "diseased": 0,
+      "classes": [
+        "Blueberry___healthy"
+      ]
+    },
+    "Cherry": {
+      "total": 1906,
+      "healthy": 854,
+      "diseased": 1052,
+      "classes": [
+        "Cherry___healthy",
+        "Cherry___Powdery_mildew"
+      ]
+    },
+    "Corn": {
+      "total": 3852,
+      "healthy": 1162,
+      "diseased": 2690,
+      "classes": [
+        "Corn___Cercospora_leaf_spot Gray_leaf_spot",
+        "Corn___Common_rust",
+        "Corn___healthy",
+        "Corn___Northern_Leaf_Blight"
+      ]
+    },
+    "Grape": {
+      "total": 4062,
+      "healthy": 423,
+      "diseased": 3639,
+      "classes": [
+        "Grape___Black_rot",
+        "Grape___Esca_(Black_Measles)",
+        "Grape___healthy",
+        "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)"
+      ]
+    },
+    "Orange": {
+      "total": 5507,
+      "healthy": 0,
+      "diseased": 5507,
+      "classes": [
+        "Orange___Haunglongbing_(Citrus_greening)"
+      ]
+    },
+    "Peach": {
+      "total": 2657,
+      "healthy": 360,
+      "diseased": 2297,
+      "classes": [
+        "Peach___Bacterial_spot",
+        "Peach___healthy"
+      ]
+    },
+    "Pepper, bell": {
+      "total": 2475,
+      "healthy": 1478,
+      "diseased": 997,
+      "classes": [
+        "Pepper,_bell___Bacterial_spot",
+        "Pepper,_bell___healthy"
+      ]
+    },
+    "Potato": {
+      "total": 2152,
+      "healthy": 152,
+      "diseased": 2000,
+      "classes": [
+        "Potato___Early_blight",
+        "Potato___healthy",
+        "Potato___Late_blight"
+      ]
+    },
+    "Raspberry": {
+      "total": 371,
+      "healthy": 371,
+      "diseased": 0,
+      "classes": [
+        "Raspberry___healthy"
+      ]
+    },
+    "Soybean": {
+      "total": 5090,
+      "healthy": 5090,
+      "diseased": 0,
+      "classes": [
+        "Soybean___healthy"
+      ]
+    },
+    "Squash": {
+      "total": 1835,
+      "healthy": 0,
+      "diseased": 1835,
+      "classes": [
+        "Squash___Powdery_mildew"
+      ]
+    },
+    "Strawberry": {
+      "total": 1565,
+      "healthy": 456,
+      "diseased": 1109,
+      "classes": [
+        "Strawberry___healthy",
+        "Strawberry___Leaf_scorch"
+      ]
+    },
+    "Tomato": {
+      "total": 18160,
+      "healthy": 1591,
+      "diseased": 16569,
+      "classes": [
+        "Tomato___Bacterial_spot",
+        "Tomato___Early_blight",
+        "Tomato___healthy",
+        "Tomato___Late_blight",
+        "Tomato___Leaf_Mold",
+        "Tomato___Septoria_leaf_spot",
+        "Tomato___Spider_mites Two-spotted_spider_mite",
+        "Tomato___Target_Spot",
+        "Tomato___Tomato_mosaic_virus",
+        "Tomato___Tomato_Yellow_Leaf_Curl_Virus"
+      ]
+    }
+  },
+  "corrupted_files": [],
+  "duplicate_groups": [
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Apple___healthy\\image (1335).JPG",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Apple___healthy\\image (1447).JPG",
+      "hash": "d4b74359138ab2e04caffe9733f40ccdf616ee2fc9a4ecb2f058d7ba98c94fa8"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Apple___healthy\\image (1120).JPG",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Apple___healthy\\image (163).JPG",
+      "hash": "6b242d89b134aa87000f8397d0e85f8448e3b3d607d3b7951cf69a2f3e92b0e2"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Apple___healthy\\image (1552).JPG",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Apple___healthy\\image (1631).JPG",
+      "hash": "262198126fd6d982126b69261723e13abb36b3831387972f3aef7ebeedecf0a6"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Apple___healthy\\image (54).JPG",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Apple___healthy\\image (834).JPG",
+      "hash": "372bc4a6e18895011eaa18638acf8cdd83db9c5909af02cd833263d5cfeb0cbe"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Apple___healthy\\image (375).JPG",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Apple___healthy\\image (846).JPG",
+      "hash": "767bbeee0c319d4097d7a6d949c6d21def97ceb2d16068eb5b94df42619acc8a"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Apple___healthy\\image (408).JPG",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Apple___healthy\\image (904).JPG",
+      "hash": "ec2fe5801c82d7ffff332b9429480c6a432830ccce2f7e1aec1cc4c05f6a0abb"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Apple___healthy\\image (1272).JPG",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Apple___healthy\\image (908).JPG",
+      "hash": "5d486b62abe59b8dea5aef6b63f887bacd12bbc3cb2a154eb45a7a522e5d88c9"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___healthy\\image (1457).JPG",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___healthy\\image (477).JPG",
+      "hash": "68cda8c3ceca7626cc6727e14186d356b10d1e345eb16e425ef82f21a30258ed"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___healthy\\image (1305).JPG",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___healthy\\image (55).JPG",
+      "hash": "61f6fa6195ef5c59c4918a292c641d4cd3d2d31ff051dcd0f36a625daf93f5ef"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___healthy\\image (474).JPG",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___healthy\\image (553).JPG",
+      "hash": "2a05a74db3a270ac0ec77c00ebe89a332eed589819435129cc3c29eb6e701eb2"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___healthy\\image (1027).JPG",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___healthy\\image (682).JPG",
+      "hash": "12852b3616bcf0ba39b03b5677e74f50f5f6abf4d38957fe17949e23e2a4b244"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___healthy\\image (1311).JPG",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___healthy\\image (984).JPG",
+      "hash": "32e9ffabaa054c19ae8df95e94fbd7a25105defdea1214eb5f8bd804ea9a7428"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___healthy\\image (943).JPG",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___healthy\\image (992).JPG",
+      "hash": "addddf5cb2a74192c9836be70fc223659062675eb325d55429c341a0c44937d0"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___Late_blight\\image (1188).jpg",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___Late_blight\\image (1485).jpg",
+      "hash": "90220c67ab2c3ed150e93f0c26691d463200e784c74152e62acedac8a4d2d525"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___Late_blight\\image (1578).JPG",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___Late_blight\\image (1627).JPG",
+      "hash": "a05e573ae6c4a28b077b8c9d01249be849f4f8e1790b2625b42c6bc01098f718"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___Late_blight\\image (182).jpg",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___Late_blight\\image (264).jpg",
+      "hash": "4913a3835e692530e507d542caccacc0d0a7b2fd708782cdec6236a1a0dbbcd6"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___Late_blight\\image (1704).JPG",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___Late_blight\\image (275).JPG",
+      "hash": "2aeb7479e975df37dfb54aa7b403f57f2ad90b018c37809e572a2a932f55d2a7"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___Late_blight\\image (109).JPG",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___Late_blight\\image (54).JPG",
+      "hash": "7ff8410db407008bb9aecf0cc5505f2b47ffd89e508413a30ea983b4bc169714"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___Late_blight\\image (1400).jpg",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___Late_blight\\image (590).jpg",
+      "hash": "375eee7b5da77c7afdd73d089574bee3148d04cbe266ee070ee4774d26aca750"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___Late_blight\\image (1598).jpg",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___Late_blight\\image (882).jpg",
+      "hash": "3a60a7b6f3a287981d21dca37f27e5480cc46d1144688d435e53db7a47b7006f"
+    },
+    {
+      "original": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___Late_blight\\image (1748).JPG",
+      "duplicate": "C:\\Users\\sujan\\OneDrive\\Desktop\\multi-ai-plant-disease-advisory\\datasets\\raw\\Tomato___Late_blight\\image (971).JPG",
+      "hash": "6e1610d4e0f6f84108af112322d11779254b2b2d41958449c64b0bf938628444"
+    }
+  ]
+}
