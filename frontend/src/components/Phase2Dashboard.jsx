@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
+import { API_BASE_URL } from '../services/api'
 import './Phase2Dashboard.css'
 
 export default function Phase2Dashboard({ onNavigate }) {
@@ -15,8 +16,6 @@ export default function Phase2Dashboard({ onNavigate }) {
   const [sortKey, setSortKey] = useState('class_name')
   const [sortAsc, setSortAsc] = useState(true)
 
-  const BACKEND_URL = 'http://localhost:8000'
-
   useEffect(() => {
     loadDatasetResults()
   }, [])
@@ -27,7 +26,7 @@ export default function Phase2Dashboard({ onNavigate }) {
     
     // Priority 1: Fetch dynamic summary from FastAPI backend
     try {
-      const res = await fetch(`${BACKEND_URL}/api/v1/dataset/phase2-summary`)
+      const res = await fetch(`${API_BASE_URL}/dataset/phase2-summary`)
       if (res.ok) {
         const payload = await res.json()
         setData(payload)

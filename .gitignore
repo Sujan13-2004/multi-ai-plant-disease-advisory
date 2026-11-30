@@ -266,3 +266,13 @@ database/backups/
 
 # Scratch & Temporary Testing Scripts
 scratch/
+
+# Additional Temp, Env Variants, and Editor Swap Files
+*.tmp
+*.temp
+*.part
+temp_*.py
+.env.*
+!.env.example
+frontend/.env
+frontend/.env.*

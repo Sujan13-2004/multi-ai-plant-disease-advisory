@@ -7,6 +7,8 @@
  * 4. Fallback detection for unsupported browsers or denied permissions.
  */
 
+import { stripRawMarkdownSymbols } from '../utils/advisoryFormatter.js';
+
 // Supported browser crop voice keywords in both English and Kannada
 export const CROP_VOICE_KEYWORDS = {
   Tomato: ['tomato', 'tomatoes', 'ಟೊಮೆಟೊ', 'ಟೊಮ್ಯಾಟೊ', 'ತೊಮೆಟೊ'],
@@ -101,28 +103,42 @@ export function buildAdvisorySpeechText(data, lang = 'en') {
   if (!data) return '';
   const isKn = lang === 'kn';
 
-  const crop = data.crop || (isKn ? 'ಬೆಳೆ' : 'Crop');
-  const disease = data.disease || (isKn ? 'ರೋಗ' : 'Disease');
+  const crop = stripRawMarkdownSymbols(data.crop || (isKn ? 'ಬೆಳೆ' : 'Crop'));
+  const disease = stripRawMarkdownSymbols(data.disease || (isKn ? 'ರೋಗ' : 'Disease'));
   const confidence = data.confidence !== undefined ? data.confidence : '95';
-  const reasoning = data.reasoning || '';
-  const symptoms = Array.isArray(data.symptoms) ? data.symptoms.join('. ') : '';
+  const reasoning = stripRawMarkdownSymbols(data.reasoning || '');
+  const causes = Array.isArray(data.causes_and_conditions)
+    ? data.causes_and_conditions.map(stripRawMarkdownSymbols).filter(Boolean).join('. ')
+    : stripRawMarkdownSymbols(data.causes_and_conditions || '');
+  const spread = Array.isArray(data.spread_and_transmission)
+    ? data.spread_and_transmission.map(stripRawMarkdownSymbols).filter(Boolean).join('. ')
+    : stripRawMarkdownSymbols(data.spread_and_transmission || '');
+  const symptoms = Array.isArray(data.symptoms)
+    ? data.symptoms.map(stripRawMarkdownSymbols).filter(Boolean).join('. ')
+    : '';
   const cultural = Array.isArray(data.cultural_management)
-    ? data.cultural_management.join('. ')
+    ? data.cultural_management.map(stripRawMarkdownSymbols).filter(Boolean).join('. ')
     : '';
   const organic = Array.isArray(data.organic_biological_methods)
-    ? data.organic_biological_methods.join('. ')
+    ? data.organic_biological_methods.map(stripRawMarkdownSymbols).filter(Boolean).join('. ')
     : '';
   const preventative = Array.isArray(data.preventative_measures)
-    ? data.preventative_measures.join('. ')
+    ? data.preventative_measures.map(stripRawMarkdownSymbols).filter(Boolean).join('. ')
     : '';
-  const kvk = data.expert_guidance || data.expert_consultation_guidance || '';
-  const safety = data.safety_notice || data.safety_notice_localized || '';
+  const kvk = stripRawMarkdownSymbols(
+    data.expert_guidance || data.expert_consultation_guidance || ''
+  );
+  const safety = stripRawMarkdownSymbols(
+    data.safety_notice || data.safety_notice_localized || ''
+  );
 
   if (isKn) {
     const parts = [
       `ಸಸ್ಯ ರೋಗನಿರ್ಣಯದ ಫಲಿತಾಂಶ: ${crop} ಬೆಳೆಯಲ್ಲಿ ${disease}.`,
       `ವಿಶ್ವಾಸಾರ್ಹತೆಯ ಮಟ್ಟ: ಶೇಕಡಾ ${confidence}.`,
       reasoning ? `ವಿಶ್ಲೇಷಣಾ ವಿವರ: ${reasoning}.` : '',
+      causes ? `ರೋಗದ ಕಾರಣ ಮತ್ತು ರೋಗಾಣು: ${causes}.` : '',
+      spread ? `ರೋಗ ಹರಡುವಿಕೆ ವಿಧಾನಗಳು: ${spread}.` : '',
       symptoms ? `ಗುರುತಿಸಲಾದ ರೋಗ ಲಕ್ಷಣಗಳು: ${symptoms}.` : '',
       cultural ? `ಕೃಷಿ ಮತ್ತು ಕ್ಷೇತ್ರ ನಿರ್ವಹಣಾ ಕ್ರಮಗಳು: ${cultural}.` : '',
       organic ? `ಸಾವಯವ ಮತ್ತು ಜೈವಿಕ ನಿಯಂತ್ರಣ ಕ್ರಮಗಳು: ${organic}.` : '',
@@ -137,6 +153,8 @@ export function buildAdvisorySpeechText(data, lang = 'en') {
     `Plant disease diagnosis result: ${crop}, identified with ${disease}.`,
     `Confidence score: ${confidence} percent.`,
     reasoning ? `Diagnostic reasoning: ${reasoning}.` : '',
+    causes ? `Causes and pathogen: ${causes}.` : '',
+    spread ? `Spread and transmission: ${spread}.` : '',
     symptoms ? `Identified pathological symptoms: ${symptoms}.` : '',
     cultural ? `Cultural and field management practices: ${cultural}.` : '',
     organic ? `Organic and biological control methods: ${organic}.` : '',
@@ -264,7 +282,8 @@ export function playSpeech({
   // Cancel any existing active speech
   synth.cancel();
 
-  const sentences = splitIntoSentences(text);
+  const cleanedText = stripRawMarkdownSymbols(text);
+  const sentences = splitIntoSentences(cleanedText);
   if (sentences.length === 0) {
     if (onEnd) onEnd();
     return null;

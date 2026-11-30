@@ -7,6 +7,8 @@ import {
   playSpeech,
   isSpeechSynthesisSupported,
 } from '../services/voiceAssistant';
+import AdvisoryResponseRenderer from './AdvisoryResponseRenderer';
+import { sanitizeMarkdownForSpeech } from '../utils/advisoryFormatter';
 import './InteractiveQA.css';
 
 /**
@@ -98,6 +100,7 @@ export default function InteractiveQA({
         sender: 'ai',
         text: response.answer,
         topic: response.topic,
+        language: response.language || lang,
         safety_notice: response.safety_notice,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
@@ -166,7 +169,7 @@ export default function InteractiveQA({
   };
 
   // Text-to-Speech Playback for AI Answers
-  const handleListenAnswer = (messageId, textToRead) => {
+  const handleListenAnswer = (messageId, textToRead, messageLang = lang) => {
     if (!isSynthesisAvailable) {
       setErrorMessage(t.synthNotSupportedMsg);
       return;
@@ -187,10 +190,16 @@ export default function InteractiveQA({
       activePlayerRef.current.stop();
     }
 
+    const activeLang = messageLang || lang;
+    const cleanSpeechText = sanitizeMarkdownForSpeech(textToRead, activeLang);
+    if (!cleanSpeechText) {
+      return;
+    }
+
     setSpeakingMessageId(messageId);
     const player = playSpeech({
-      text: textToRead,
-      lang,
+      text: cleanSpeechText,
+      lang: activeLang,
       onStart: () => {
         setSpeakingMessageId(messageId);
       },
@@ -284,7 +293,19 @@ export default function InteractiveQA({
               </div>
 
               <div className="bubble-body">
-                <p>{msg.text}</p>
+                {msg.sender === 'ai' ? (
+                  <AdvisoryResponseRenderer
+                    markdownText={msg.text}
+                    crop={crop}
+                    disease={disease}
+                    language={msg.language || lang}
+                    layout="stack"
+                    showSafetyNotice={true}
+                    safetyNoticeText={msg.safety_notice || ''}
+                  />
+                ) : (
+                  <p>{msg.text}</p>
+                )}
               </div>
 
               {/* AI Message Footer with Listen Control & Topic */}
@@ -299,7 +320,7 @@ export default function InteractiveQA({
                   <button
                     type="button"
                     className={`btn-listen-answer ${speakingMessageId === msg.id ? 'active-speaking' : ''}`}
-                    onClick={() => handleListenAnswer(msg.id, msg.text)}
+                    onClick={() => handleListenAnswer(msg.id, msg.text, msg.language || lang)}
                     title={speakingMessageId === msg.id ? t.qaStopListeningAnswerBtn : t.qaListenAnswerBtn}
                   >
                     {speakingMessageId === msg.id ? (

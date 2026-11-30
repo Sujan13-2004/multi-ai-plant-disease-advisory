@@ -6,7 +6,7 @@ import Login from './components/Login'
 import Register from './components/Register'
 import FarmerProfile from './components/FarmerProfile'
 import DiagnosisHistory from './components/DiagnosisHistory'
-import { getFarmerProfile } from './services/api'
+import { API_BASE_URL, getFarmerProfile } from './services/api'
 import { translations, CROP_OPTIONS, CROP_NAMES_MAP, DISEASE_NAMES_MAP } from './i18n/translations'
 
 function App() {
@@ -40,7 +40,6 @@ function App() {
   // Flash notice for route protection
   const [authNotice, setAuthNotice] = useState('')
 
-  const BACKEND_URL = 'http://localhost:8000'
   const t = translations[selectedLang] || translations.en
 
   useEffect(() => {
@@ -132,7 +131,7 @@ function App() {
 
   const fetchHealth = async () => {
     try {
-      const response = await fetch(`${BACKEND_URL}/api/v1/health`)
+      const response = await fetch(`${API_BASE_URL}/health`)
       if (response.ok) {
         const data = await response.json()
         setHealthStatus(data)
@@ -166,7 +165,7 @@ function App() {
     setLoadingPipeline(true)
     const label = `${selectedCrop}___${selectedDisease.replace(/ /g, '_')}`
     try {
-      const response = await fetch(`${BACKEND_URL}/api/v1/advisory/generate`, {
+      const response = await fetch(`${API_BASE_URL}/advisory/generate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import ImageUploader from './ImageUploader';
 import { VoiceInput, VoiceOutput } from './VoiceAssistant';
 import InteractiveQA from './InteractiveQA';
+import AdvisoryResponseRenderer from './AdvisoryResponseRenderer';
 import {
   translations,
   CROP_OPTIONS,
@@ -9,6 +10,7 @@ import {
   DISEASE_NAMES_MAP,
 } from '../i18n/translations';
 import { predictPipeline } from '../services/api';
+import { downloadDiagnosisPdfReport } from '../utils/pdfReportGenerator';
 import './LiveDiagnosis.css';
 
 export default function LiveDiagnosis({
@@ -27,6 +29,7 @@ export default function LiveDiagnosis({
   const [errorMessage, setErrorMessage] = useState(null);
   const [selectedImageTab, setSelectedImageTab] = useState(0);
   const [voiceTranscript, setVoiceTranscript] = useState('');
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
 
   const t = translations[lang] || translations.en;
 
@@ -69,18 +72,22 @@ export default function LiveDiagnosis({
     setVoiceTranscript('');
   };
 
-  const handleExportJson = () => {
-    if (!analysisResult) return;
-    const dataStr =
-      'data:text/json;charset=utf-8,' +
-      encodeURIComponent(JSON.stringify(analysisResult, null, 2));
-    const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute('href', dataStr);
-    const ts = new Date().toISOString().replace(/[:.]/g, '-');
-    downloadAnchor.setAttribute('download', `PlantAI_Diagnosis_${ts}.json`);
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
+  const handleDownloadPdf = async () => {
+    if (!analysisResult || isExportingPdf) return;
+    setErrorMessage(null);
+    setIsExportingPdf(true);
+    try {
+      await downloadDiagnosisPdfReport({
+        analysisResult,
+        language: lang,
+        images,
+      });
+    } catch (err) {
+      console.error('PDF generation failed:', err);
+      setErrorMessage(t.pdfDownloadError || 'Unable to generate PDF report.');
+    } finally {
+      setIsExportingPdf(false);
+    }
   };
 
   // Format confidence percentage
@@ -150,6 +157,8 @@ export default function LiveDiagnosis({
     disease: currentDisease,
     confidence: (confidenceScore <= 1.0 ? confidenceScore * 100 : confidenceScore).toFixed(1),
     reasoning: currentReasoning,
+    causes_and_conditions: advisory.causes_and_conditions,
+    spread_and_transmission: advisory.spread_and_transmission,
     symptoms: advisory.symptoms,
     cultural_management: advisory.cultural_management,
     organic_biological_methods: advisory.organic_biological_methods,
@@ -380,9 +389,10 @@ export default function LiveDiagnosis({
               <button
                 type="button"
                 className="btn btn-secondary"
-                onClick={handleExportJson}
+                onClick={handleDownloadPdf}
+                disabled={isExportingPdf}
               >
-                📥 {t.btnExportJson}
+                {isExportingPdf ? `⏳ ${t.btnDownloadingPdf}` : `📄 ${t.btnDownloadPdf}`}
               </button>
               <button
                 type="button"
@@ -662,84 +672,15 @@ export default function LiveDiagnosis({
               </div>
             </div>
 
-            <div className="advisory-cards-grid">
-              {/* Symptoms */}
-              <div className="advisory-card">
-                <div className="advisory-card-header">
-                  <span className="adv-icon">🔍</span>
-                  <h4>{t.symptomsHeader}</h4>
-                </div>
-                <ul className="adv-list">
-                  {(advisory.symptoms || []).map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Cultural Management */}
-              <div className="advisory-card">
-                <div className="advisory-card-header">
-                  <span className="adv-icon">🌾</span>
-                  <h4>{t.culturalHeader}</h4>
-                </div>
-                <ul className="adv-list">
-                  {(advisory.cultural_management || []).map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Organic & Biological Controls */}
-              <div className="advisory-card">
-                <div className="advisory-card-header">
-                  <span className="adv-icon">🌱</span>
-                  <h4>{t.organicHeader}</h4>
-                </div>
-                <ul className="adv-list">
-                  {(advisory.organic_biological_methods || []).map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Preventative Measures */}
-              <div className="advisory-card">
-                <div className="advisory-card-header">
-                  <span className="adv-icon">🛡️</span>
-                  <h4>{t.preventativeHeader}</h4>
-                </div>
-                <ul className="adv-list">
-                  {(advisory.preventative_measures || []).map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            {/* Expert Consultation (KVK) */}
-            <div className="expert-consultation-banner">
-              <div className="expert-header">
-                <span className="expert-icon">🏛️</span>
-                <h4>{t.kvkGuidanceHeader}</h4>
-              </div>
-              <p className="expert-text">
-                {advisory.expert_consultation_guidance ||
-                  (lang === 'kn'
-                    ? 'ರೋಗ ಲಕ್ಷಣಗಳು ತೀವ್ರಗೊಂಡರೆ ನಿಮ್ಮ ಹತ್ತಿರದ ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರ ಅಥವಾ ಕೃಷಿ ಅಧಿಕಾರಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ.'
-                    : 'Consult your local Krishi Vigyan Kendra (KVK) or State Agricultural Extension Officer if symptoms spread rapidly.')}
-              </p>
-            </div>
-
-            {/* Strict Dosage Safety Policy Warning */}
-            <div className="strict-safety-warning-banner" role="alert">
-              <div className="safety-warning-icon">⚠️</div>
-              <div className="safety-warning-content">
-                <h5 className="safety-warning-title">{t.safetyPolicyHeader}</h5>
-                <p className="safety-warning-text">
-                  {advisory.safety_notice_localized || advisory.safety_notice || t.safetyPolicyText}
-                </p>
-              </div>
-            </div>
+            <AdvisoryResponseRenderer
+              advisoryData={advisory}
+              crop={currentCrop}
+              disease={currentDisease}
+              language={lang}
+              layout="grid"
+              showSafetyNotice={true}
+              safetyNoticeText={advisory.safety_notice_localized || advisory.safety_notice || t.safetyPolicyText}
+            />
           </section>
 
           {/* Component 6: Post-Diagnosis Interactive Q&A */}

@@ -136,7 +136,9 @@ export const translations = {
     // Results View
     resultsTitle: 'Seven-Component Cooperative Analysis Report',
     resultsSubtitle: 'Real-time multi-agent evaluation completed with zero simulated data.',
-    btnExportJson: 'Export Analysis Report (JSON)',
+    btnDownloadPdf: 'Download Professional PDF Report',
+    btnDownloadingPdf: 'Preparing PDF Report...',
+    pdfDownloadError: 'Unable to generate PDF report. Please try again.',
     btnAnalyzeAnother: 'Analyze Another Leaf Sample',
     decisionHeroTitle: 'Decision Agent Conclusion',
     confidenceLabel: 'Confidence Score:',
@@ -218,7 +220,7 @@ export const translations = {
     navRegister: 'Register',
     navFarmerProfile: 'Farmer Profile',
     navLogout: 'Logout',
-    
+
     // Login
     loginTitle: 'Farmer Login',
     loginSubtitle: 'Access personalized multi-agent crop disease advisory and diagnostics.',
@@ -485,7 +487,9 @@ export const translations = {
     // Results View
     resultsTitle: 'ಏಳು-ಘಟಕಗಳ ಸಹಯೋಗಿ ವಿಶ್ಲೇಷಣಾ ವರದಿ',
     resultsSubtitle: 'ಯಾವುದೇ ಕೃತಕ ಅನುಕರಣೆಯಿಲ್ಲದೆ ನೈಜ ಮಾದರಿಯಿಂದ ವಿಶ್ಲೇಷಿಸಲಾದ ಅಧಿಕೃತ ವರದಿ.',
-    btnExportJson: 'ವಿಶ್ಲೇಷಣಾ ವರದಿಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ (JSON)',
+    btnDownloadPdf: 'ವೃತ್ತಿಪರ PDF ವರದಿಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ',
+    btnDownloadingPdf: 'PDF ವರದಿ ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ...',
+    pdfDownloadError: 'PDF ವರದಿಯನ್ನು ಸಿದ್ಧಪಡಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
     btnAnalyzeAnother: 'ಮತ್ತೊಂದು ಎಲೆಯ ಮಾದರಿಯನ್ನು ವಿಶ್ಲೇಷಿಸಿ',
     decisionHeroTitle: 'ನಿರ್ಧಾರ ಏಜೆಂಟ್ ಅಂತಿಮ ತೀರ್ಮಾನ',
     confidenceLabel: 'ವಿಶ್ವಾಸಾರ್ಹತೆ ಸ್ಕೋರ್:',

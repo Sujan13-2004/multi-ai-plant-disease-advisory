@@ -3,7 +3,20 @@
  * Connects React frontend directly to FastAPI backend endpoints.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
+/**
+ * Resolves the versioned FastAPI `/api/v1` base URL from `VITE_API_URL`,
+ * retaining `http://localhost:8000/api/v1` when unset and accepting either
+ * an origin URL (`http://host:8000`) or a full `/api/v1` base URL.
+ */
+export function resolveApiBaseUrl(rawUrl = import.meta.env?.VITE_API_URL) {
+  const cleaned = String(rawUrl || '').trim().replace(/\/+$/, '');
+  if (!cleaned) {
+    return 'http://localhost:8000/api/v1';
+  }
+  return cleaned.endsWith('/api/v1') ? cleaned : `${cleaned}/api/v1`;
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
 
 /**
  * Helper to handle fetch responses and standardize errors.

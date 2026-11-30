@@ -1,0 +1,270 @@
+/* AdvisoryResponseRenderer.css - Clean, Farmer-Friendly Advisory Cards */
+
+.adv-structured-root {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.adv-structured-root.adv-layout-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.adv-span-full {
+  grid-column: 1 / -1;
+}
+
+/* Kannada Unicode Typography Optimization */
+.adv-lang-kn {
+  font-family: 'Noto Sans Kannada', 'Tunga', 'Nirmala UI', system-ui, -apple-system, sans-serif;
+  line-height: 1.75;
+  letter-spacing: 0.01em;
+}
+
+.adv-lang-kn .adv-section-title {
+  line-height: 1.45;
+}
+
+.adv-lang-kn .adv-paragraph,
+.adv-lang-kn .adv-list-item {
+  line-height: 1.75;
+}
+
+/* English Readability */
+.adv-lang-en .adv-paragraph,
+.adv-lang-en .adv-list-item {
+  line-height: 1.62;
+}
+
+/* Section Card */
+.adv-section-card {
+  background: #0f172a;
+  border: 1px solid #293548;
+  border-radius: 10px;
+  padding: 0.85rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+.adv-layout-grid .adv-section-card {
+  padding: 1rem 1.2rem;
+  gap: 0.65rem;
+}
+
+/* Semantic Card Variants */
+.adv-variant-overview {
+  border-left: 4px solid #10b981;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, #0f172a 100%);
+}
+
+.adv-variant-science {
+  border-left: 4px solid #38bdf8;
+}
+
+.adv-variant-spread {
+  border-left: 4px solid #818cf8;
+}
+
+.adv-variant-symptoms {
+  border-left: 4px solid #f59e0b;
+}
+
+.adv-variant-management {
+  border-left: 4px solid #10b981;
+}
+
+.adv-variant-organic {
+  border-left: 4px solid #34d399;
+}
+
+.adv-variant-prevention {
+  border-left: 4px solid #2dd4bf;
+}
+
+.adv-variant-kvk {
+  border: 1px solid rgba(59, 130, 246, 0.5);
+  border-left: 5px solid #3b82f6;
+  background: rgba(30, 58, 138, 0.14);
+}
+
+.adv-variant-warning {
+  border: 1px solid rgba(239, 68, 68, 0.65);
+  border-left: 5px solid #ef4444;
+  background: rgba(239, 68, 68, 0.11);
+}
+
+/* Section Header */
+.adv-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.adv-section-icon {
+  font-size: 1.1rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.adv-section-title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: 0.01em;
+}
+
+.adv-variant-kvk .adv-section-title {
+  color: #93c5fd;
+}
+
+.adv-variant-warning .adv-section-title {
+  color: #fca5a5;
+}
+
+.adv-variant-overview .adv-section-title {
+  color: #6ee7b7;
+}
+
+/* Section Body */
+.adv-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.adv-paragraph {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #e2e8f0;
+  word-break: break-word;
+}
+
+.adv-variant-warning .adv-paragraph,
+.adv-variant-warning .adv-list-item {
+  color: #fecaca;
+}
+
+.adv-paragraph strong,
+.adv-list-item strong {
+  color: #f8fafc;
+  font-weight: 700;
+}
+
+/* Ordered & Bullet Lists */
+.adv-ordered-list,
+.adv-bullet-list {
+  margin: 0;
+  padding-left: 1.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.adv-ordered-list {
+  list-style-type: decimal;
+}
+
+.adv-bullet-list {
+  list-style-type: disc;
+}
+
+.adv-list-item {
+  font-size: 0.89rem;
+  color: #dbeafe;
+  padding-left: 0.2rem;
+  word-break: break-word;
+}
+
+.adv-list-item::marker {
+  color: #34d399;
+  font-weight: 700;
+}
+
+.adv-variant-warning .adv-list-item::marker {
+  color: #f87171;
+}
+
+.adv-variant-science .adv-list-item::marker {
+  color: #38bdf8;
+}
+
+.adv-variant-symptoms .adv-list-item::marker {
+  color: #fbbf24;
+}
+
+/* Inline Elements */
+.adv-inline-code {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid #334155;
+  border-radius: 4px;
+  padding: 0.08rem 0.35rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84em;
+  color: #7dd3fc;
+}
+
+.adv-inline-link {
+  color: #38bdf8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Compact Safety Reminder Footer (non-warning topics) */
+.adv-compact-safety-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  font-size: 0.78rem;
+  color: #fcd34d;
+  line-height: 1.5;
+}
+
+.adv-compact-safety-icon {
+  flex-shrink: 0;
+  line-height: 1.3;
+}
+
+.adv-compact-safety-text {
+  flex: 1;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 900px) {
+  .adv-structured-root.adv-layout-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .adv-section-card {
+    padding: 0.75rem 0.85rem;
+  }
+
+  .adv-section-title {
+    font-size: 0.9rem;
+  }
+
+  .adv-paragraph,
+  .adv-list-item {
+    font-size: 0.86rem;
+  }
+
+  .adv-ordered-list,
+  .adv-bullet-list {
+    padding-left: 1.25rem;
+  }
+}
