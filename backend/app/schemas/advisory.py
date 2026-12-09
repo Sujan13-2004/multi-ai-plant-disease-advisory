@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, Union
 
 
 class AdvisoryRequest(BaseModel):
@@ -15,8 +15,8 @@ class AdvisoryResponse(BaseModel):
     disease: str
     pathogen: Optional[str] = None
     symptoms: List[str]
-    causes_and_conditions: Optional[List[str]] = None
-    spread_and_transmission: Optional[List[str]] = None
+    causes_and_conditions: Optional[Union[List[str], str]] = None
+    spread_and_transmission: Optional[Union[List[str], str]] = None
     cultural_management: List[str]
     organic_biological_methods: List[str]
     preventative_measures: List[str]

@@ -7,7 +7,7 @@ import Register from './components/Register'
 import FarmerProfile from './components/FarmerProfile'
 import DiagnosisHistory from './components/DiagnosisHistory'
 import { API_BASE_URL, getFarmerProfile } from './services/api'
-import { translations, CROP_OPTIONS, CROP_NAMES_MAP, DISEASE_NAMES_MAP } from './i18n/translations'
+import { translations } from './i18n/translations'
 
 function App() {
   const [currentRoute, setCurrentRoute] = useState(window.location.pathname)
@@ -24,6 +24,7 @@ function App() {
   const [selectedLang, setSelectedLang] = useState('en')
   const [imageCount, setImageCount] = useState(2)
   const [pipelineResult, setPipelineResult] = useState(null)
+  const [pipelineError, setPipelineError] = useState('')
   const [loadingPipeline, setLoadingPipeline] = useState(false)
 
   // Farmer Authentication State
@@ -70,9 +71,20 @@ function App() {
     return () => window.removeEventListener('popstate', handlePopState)
   }, [t.authRequiredDiagnosisNotice])
 
-  const navigateTo = (path) => {
+  const navigateTo = (path, hasAuthenticatedSession = false) => {
+    const activeToken = hasAuthenticatedSession ? 'authenticated' : (token || localStorage.getItem('plantai_token'))
+    let activeUser = hasAuthenticatedSession || currentUser
+    if (!activeUser) {
+      try {
+        const saved = localStorage.getItem('plantai_user')
+        activeUser = saved ? JSON.parse(saved) : null
+      } catch {
+        activeUser = null
+      }
+    }
+
     // Intercept protected live diagnosis or history route for unauthenticated visitors
-    if ((path === '/live-diagnosis' || path === '/history') && (!token || !currentUser)) {
+    if ((path === '/live-diagnosis' || path === '/history') && (!activeToken || !activeUser)) {
       setAuthNotice(t.authRequiredDiagnosisNotice)
       window.history.pushState({}, '', '/login')
       setCurrentRoute('/login')
@@ -103,7 +115,13 @@ function App() {
         })
         .catch(() => {
           // Token expired or invalid
-          handleLogout()
+          setToken('')
+          setCurrentUser(null)
+          setAuthNotice('')
+          localStorage.removeItem('plantai_token')
+          localStorage.removeItem('plantai_user')
+          window.history.pushState({}, '', '/login')
+          setCurrentRoute('/login')
         })
     }
   }, [token])
@@ -117,7 +135,7 @@ function App() {
     if (user && user.preferred_language) {
       setSelectedLang(user.preferred_language)
     }
-    navigateTo('/live-diagnosis')
+    navigateTo('/live-diagnosis', true)
   }
 
   const handleLogout = () => {
@@ -163,6 +181,7 @@ function App() {
 
   const handleRunPipeline = async () => {
     setLoadingPipeline(true)
+    setPipelineError('')
     const label = `${selectedCrop}___${selectedDisease.replace(/ /g, '_')}`
     try {
       const response = await fetch(`${API_BASE_URL}/advisory/generate`, {
@@ -194,76 +213,14 @@ function App() {
           advisory: advisoryData
         })
       } else {
-        setPipelineResult(getFallbackPipelineResult(selectedCrop, selectedDisease, selectedLang, imageCount))
+        setPipelineResult(null)
+        setPipelineError(`${t.overviewApiError} (HTTP ${response.status})`)
       }
-    } catch {
-      setPipelineResult(getFallbackPipelineResult(selectedCrop, selectedDisease, selectedLang, imageCount))
+    } catch (err) {
+      setPipelineResult(null)
+      setPipelineError(err?.message ? `${t.overviewApiError} (${err.message})` : t.overviewApiError)
     } finally {
       setLoadingPipeline(false)
-    }
-  }
-
-  const getFallbackPipelineResult = (crop, disease, lang, count) => {
-    const isKn = lang === 'kn'
-    const cropKn = CROP_NAMES_MAP.kn[crop] || crop
-    const diseaseKn = DISEASE_NAMES_MAP.kn[disease.replace(/ /g, '_')] || disease
-
-    return {
-      crop: isKn ? cropKn : crop,
-      disease: isKn ? diseaseKn : disease,
-      language: lang,
-      images_analyzed: count,
-      consensus: count > 1 ? (isKn ? 'ಚಿತ್ರಗಳ ನಡುವೆ ಬಲವಾದ ಒಮ್ಮತ' : 'Strong Agreement across images') : (isKn ? 'ಏಕ ಚಿತ್ರದ ಬೇಸ್‌ಲೈನ್' : 'Single Image Baseline'),
-      uncertainty_level: isKn ? 'ಕಡಿಮೆ' : 'Low',
-      quality_status: isKn ? 'ಉಪಯುಕ್ತ (ಗುಣಮಟ್ಟ ಪರಿಶೀಲಿಸಲಾಗಿದೆ)' : 'Usable (Quality verified)',
-      features: {
-        leaf_coverage: '82%',
-        estimated_lesion_area: '18.5%',
-        chlorosis_index: isKn ? 'ಮಧ್ಯಮ' : 'Moderate'
-      },
-      advisory: {
-        crop: isKn ? cropKn : crop,
-        disease: isKn ? diseaseKn : disease,
-        pathogen: isKn ? 'ಆಲ್ಟರ್ನೇರಿಯಾ ಸೊಲಾನಿ (ಶಿಲೀಂಧ್ರ)' : 'Alternaria solani (Fungus)',
-        symptoms: [
-          isKn
-            ? 'ಎಲೆಗಳ ಮೇಲೆ ಕಪ್ಪು ಉಂಗುರದಂತಹ ಚುಕ್ಕೆಗಳು ಕಾಣಿಸಿಕೊಳ್ಳುವುದು.'
-            : 'Concentric dark brown to black rings forming target-like spots on leaves.',
-          isKn
-            ? 'ಕಲೆಗಳ ಸುತ್ತಲೂ ಹಳದಿ ಬಣ್ಣದ ವಲಯ.'
-            : 'Yellow chlorotic halos surrounding lesions.'
-        ],
-        cultural_management: [
-          isKn
-            ? 'ಸೋಂಕಿತ ಕೆಳಗಿನ ಎಲೆಗಳನ್ನು ಕಿತ್ತು ನಾಶಪಡಿಸಿ; ಹನಿ ನೀರಾವರಿ ಬಳಸಿ.'
-            : 'Prune infected lower foliage; use drip irrigation to keep leaf canopy dry.',
-          isKn
-            ? 'ಸಸ್ಯಗಳ ನಡುವೆ ಉತ್ತಮ ಗಾಳಿ ಸಂಚಾರವನ್ನು ಕಾಪಾಡಿಕೊಳ್ಳಿ.'
-            : 'Ensure proper plant spacing and staking for aeration.'
-        ],
-        organic_biological_methods: [
-          isKn
-            ? 'ಬೇರಿನ ವಲಯಕ್ಕೆ ಟ್ರೈಕೋಡರ್ಮಾ ಜೈವಿಕ ಶಿಲೀಂಧ್ರನಾಶಕವನ್ನು ಬಳಸಿ.'
-            : 'Apply certified bio-antagonist Trichoderma or cold-pressed neem seed extract.',
-          isKn
-            ? 'ಬೇವಿನ ಎಣ್ಣೆ ಆಧಾರಿತ ಜೈವಿಕ ದ್ರಾವಣದ ಸಿಂಪಡಣೆ.'
-            : 'Deploy botanical neem formulations as a protective foliar barrier.'
-        ],
-        preventative_measures: [
-          isKn
-            ? 'ಕನಿಷ್ಠ ೨ ರಿಂದ ೩ ವರ್ಷಗಳ ಕಾಲ ಬೆಳೆ ಪರಿವರ್ತನೆ ಮಾಡಿ.'
-            : 'Practice 2-3 year crop rotation with non-solanaceous crops.',
-          isKn
-            ? 'ರೋಗಮುಕ್ತ ಪ್ರಮಾಣೀಕೃತ ಬೀಜಗಳನ್ನು ಬಳಸಿ.'
-            : 'Plant certified disease-free seeds and resistant varieties.'
-        ],
-        expert_consultation_guidance: isKn
-          ? 'ರೋಗ ಲಕ್ಷಣಗಳು ತೀವ್ರಗೊಂಡರೆ ನಿಮ್ಮ ಹತ್ತಿರದ ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರ ಅಥವಾ ಕೃಷಿ ಅಧಿಕಾರಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ.'
-          : 'Consult your local Krishi Vigyan Kendra (KVK) or State Agricultural Extension Officer if symptoms spread rapidly.',
-        safety_notice: isKn
-          ? 'ಎಚ್ಚರಿಕೆ: ಈ ವ್ಯವಸ್ಥೆಯು ಯಾವುದೇ ಅನುಮೋದಿತವಲ್ಲದ ರಾಸಾಯನಿಕ ಅಥವಾ ಕೀಟನಾಶಕಗಳ ಪ್ರಮಾಣವನ್ನು ಶಿಫಾರಸು ಮಾಡುವುದಿಲ್ಲ.'
-          : 'Strict agronomic policy: This system does not generate unsupported chemical or pesticide dosages.'
-      }
     }
   }
 
@@ -376,7 +333,6 @@ function App() {
           <LiveDiagnosis
             key={currentUser?.id ? `live-${currentUser.id}` : 'live-guest'}
             globalLang={selectedLang}
-            onLangChange={setSelectedLang}
             onNavigate={navigateTo}
             currentUser={currentUser}
             token={token}
@@ -600,6 +556,13 @@ function App() {
                   </button>
                 </div>
               </div>
+
+              {pipelineError && (
+                <div className="pipeline-error-alert" role="alert">
+                  <span>⚠️</span>
+                  <span>{pipelineError}</span>
+                </div>
+              )}
 
               {pipelineResult && (
                 <div className="pipeline-output">

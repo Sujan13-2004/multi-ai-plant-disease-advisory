@@ -60,6 +60,8 @@ body {
 
 .nav-links {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
 }
 
@@ -588,4 +590,45 @@ body {
   background: rgba(239, 68, 68, 0.2);
   color: #fee2e2;
   border-color: rgba(239, 68, 68, 0.5);
+}
+
+.pipeline-error-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 768px) {
+  .app-container {
+    padding: 0.75rem 1rem 2rem;
+  }
+
+  .navbar {
+    padding: 0.75rem 1rem;
+  }
+
+  .nav-links {
+    width: 100%;
+    gap: 0.4rem;
+  }
+
+  .nav-lang-group,
+  .nav-auth-group,
+  .nav-user-group {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: none;
+    flex-wrap: wrap;
+  }
+
+  .header-title {
+    font-size: 1.55rem;
+  }
 }

@@ -148,6 +148,12 @@ export const translations = {
     uncertaintyHigh: 'High Uncertainty',
     healthyStatus: 'Healthy Plant Foliage (No Pathogen Detected)',
     diseasedStatus: 'Pathological Disease Manifestation Detected',
+    reuploadStatus: 'Clearer Leaf Photograph Required',
+    uncertainStatus: 'Inconclusive / Conflicting Signals',
+    reuploadHeroCrop: 'Image Quality Check',
+    reuploadHeroTitle: 'Please Re-upload Clearer Leaf Photo',
+    reuploadRecommendationLabel: 'Recommended Action:',
+    overviewApiError: 'Unable to retrieve advisory from the backend API. Please confirm FastAPI is running on port 8000.',
     decisionReasoning: 'Agronomic Rationale & Evidence Trail:',
 
     // Component 1 & 2 Card
@@ -499,6 +505,12 @@ export const translations = {
     uncertaintyHigh: 'ಹೆಚ್ಚಿನ ಅನಿಶ್ಚಿತತೆ',
     healthyStatus: 'ಆರೋಗ್ಯಕರ ಸಸ್ಯದ ಎಲೆ (ಯಾವುದೇ ರೋಗಕಾರಕವಿಲ್ಲ)',
     diseasedStatus: 'ಸಸ್ಯ ರೋಗದ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿವೆ',
+    reuploadStatus: 'ಮತ್ತೊಂದು ಸ್ಪಷ್ಟ ಎಲೆಯ ಚಿತ್ರದ ಅಗತ್ಯವಿದೆ',
+    uncertainStatus: 'ಅನಿಶ್ಚಿತ / ಪರಸ್ಪರ ವಿರೋಧಾಭಾಸದ ಫಲಿತಾಂಶ',
+    reuploadHeroCrop: 'ಚಿತ್ರದ ಗುಣಮಟ್ಟ ಪರಿಶೀಲನೆ',
+    reuploadHeroTitle: 'ದಯವಿಟ್ಟು ಸ್ಪಷ್ಟವಾದ ಎಲೆಯ ಫೋಟೋವನ್ನು ಮರು-ಅಪ್‌ಲೋಡ್ ಮಾಡಿ',
+    reuploadRecommendationLabel: 'ಶಿಫಾರಸು ಮಾಡಿದ ಕ್ರಮ:',
+    overviewApiError: 'ಬ್ಯಾಕೆಂಡ್ ಎಪಿಐನಿಂದ ಕೃಷಿ ಸಲಹೆಯನ್ನು ಪಡೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಪೋರ್ಟ್ 8000 ನಲ್ಲಿ FastAPI ಚಾಲನೆಯಲ್ಲಿದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ.',
     decisionReasoning: 'ಕೃಷಿ ತಾರ್ಕಿಕ ವಿವರ ಮತ್ತು ಸಾಕ್ಷ್ಯಗಳು:',
 
     // Component 1 & 2 Card
@@ -811,3 +823,66 @@ export const DISEASE_NAMES_MAP = {
     Leaf_scorch: 'ಎಲೆ ಕಮರುವಿಕೆ ರೋಗ',
   },
 };
+
+function normalizeLookupKey(raw) {
+  return String(raw || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, '_');
+}
+
+export function localizeCropName(cropName, lang = 'en') {
+  const isKn = String(lang || 'en').toLowerCase().startsWith('kn');
+  if (!cropName) return isKn ? 'ಅಪರಿಚಿತ' : 'Unknown';
+  const langMap = isKn ? CROP_NAMES_MAP.kn : CROP_NAMES_MAP.en;
+  if (langMap[cropName]) return langMap[cropName];
+
+  const targetNorm = normalizeLookupKey(cropName);
+  for (const [key, value] of Object.entries(langMap)) {
+    if (normalizeLookupKey(key) === targetNorm) {
+      return value;
+    }
+  }
+  return String(cropName).replace(/_/g, ' ');
+}
+
+export function localizeDiseaseName(diseaseName, lang = 'en', className = '') {
+  const isKn = String(lang || 'en').toLowerCase().startsWith('kn');
+  const langMap = isKn ? DISEASE_NAMES_MAP.kn : DISEASE_NAMES_MAP.en;
+
+  // Prefer canonical suffix from PlantVillage class_name (preserves exact spacing/underscores)
+  if (className && String(className).includes('___')) {
+    const suffix = String(className).split('___')[1];
+    if (langMap[suffix]) return langMap[suffix];
+    const suffixNorm = normalizeLookupKey(suffix);
+    for (const [key, value] of Object.entries(langMap)) {
+      if (normalizeLookupKey(key) === suffixNorm) {
+        return value;
+      }
+    }
+  }
+
+  if (!diseaseName) return isKn ? 'ಅಪರಿಚಿತ' : 'Unknown';
+  const trimmed = String(diseaseName).trim();
+  const lower = trimmed.toLowerCase();
+
+  if (lower === 'healthy' || lower === 'healthy plant') {
+    return langMap.healthy || (isKn ? 'ಆರೋಗ್ಯಕರ ಬೆಳೆ' : 'Healthy Plant');
+  }
+  if (lower.includes('ambiguous') || lower.includes('inconclusive')) {
+    return isKn ? 'ಅಸ್ಪಷ್ಟ / ಅನಿಶ್ಚಿತ' : trimmed;
+  }
+
+  if (langMap[trimmed]) return langMap[trimmed];
+  const underscored = trimmed.replace(/ /g, '_');
+  if (langMap[underscored]) return langMap[underscored];
+
+  const targetNorm = normalizeLookupKey(trimmed);
+  for (const [key, value] of Object.entries(langMap)) {
+    if (normalizeLookupKey(key) === targetNorm) {
+      return value;
+    }
+  }
+
+  return trimmed.replace(/_/g, ' ');
+}

@@ -3,8 +3,8 @@ import './DiagnosisHistory.css';
 import { getDiagnosisHistory } from '../services/api';
 import {
   translations,
-  CROP_NAMES_MAP,
-  DISEASE_NAMES_MAP,
+  localizeCropName,
+  localizeDiseaseName,
 } from '../i18n/translations';
 
 export default function DiagnosisHistory({
@@ -95,15 +95,11 @@ export default function DiagnosisHistory({
 
   // Localize crop and disease labels
   const getLocalizedCrop = (cropName) => {
-    if (!cropName) return isKn ? 'ಅಪರಿಚಿತ' : 'Unknown';
-    const langMap = isKn ? CROP_NAMES_MAP.kn : CROP_NAMES_MAP.en;
-    return langMap[cropName] || cropName;
+    return localizeCropName(cropName, language);
   };
 
   const getLocalizedDisease = (diseaseName) => {
-    if (!diseaseName) return isKn ? 'ಅಪರಿಚಿತ' : 'Unknown';
-    const langMap = isKn ? DISEASE_NAMES_MAP.kn : DISEASE_NAMES_MAP.en;
-    return langMap[diseaseName] || diseaseName;
+    return localizeDiseaseName(diseaseName, language);
   };
 
   return (

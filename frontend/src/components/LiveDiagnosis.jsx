@@ -6,8 +6,8 @@ import AdvisoryResponseRenderer from './AdvisoryResponseRenderer';
 import {
   translations,
   CROP_OPTIONS,
-  CROP_NAMES_MAP,
-  DISEASE_NAMES_MAP,
+  localizeCropName,
+  localizeDiseaseName,
 } from '../i18n/translations';
 import { predictPipeline } from '../services/api';
 import { downloadDiagnosisPdfReport } from '../utils/pdfReportGenerator';
@@ -15,7 +15,6 @@ import './LiveDiagnosis.css';
 
 export default function LiveDiagnosis({
   globalLang = 'en',
-  onLangChange,
   onNavigate,
   currentUser,
   token,
@@ -28,7 +27,7 @@ export default function LiveDiagnosis({
   const [analysisResult, setAnalysisResult] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
   const [selectedImageTab, setSelectedImageTab] = useState(0);
-  const [voiceTranscript, setVoiceTranscript] = useState('');
+  const [, setVoiceTranscript] = useState('');
   const [isExportingPdf, setIsExportingPdf] = useState(false);
 
   const t = translations[lang] || translations.en;
@@ -115,19 +114,28 @@ export default function LiveDiagnosis({
       ? primaryPrediction.confidence
       : 0.95;
 
-  const currentCrop =
-    activeBundle?.crop ||
-    (lang === 'kn'
-      ? decision.crop_localized || CROP_NAMES_MAP.kn[decision.crop] || decision.crop
-      : decision.crop_localized || decision.crop || 'Tomato');
+  const needsReupload = Boolean(
+    decision.needs_reupload ||
+      decision.decision === 'request_another_image' ||
+      decision.decision === 'uncertain_result'
+  );
+  const isReuploadOnly = decision.decision === 'request_another_image';
 
-  const currentDisease =
-    activeBundle?.disease ||
-    (lang === 'kn'
-      ? decision.disease_category_localized ||
-        DISEASE_NAMES_MAP.kn[decision.disease_category] ||
-        decision.disease_category
-      : decision.disease_category_localized || decision.disease_category || 'Early Blight');
+  const currentCrop = isReuploadOnly
+    ? t.reuploadHeroCrop
+    : activeBundle?.crop ||
+      (lang === 'kn'
+        ? decision.crop_localized || localizeCropName(decision.crop, 'kn')
+        : decision.crop_localized || localizeCropName(decision.crop, 'en'));
+
+  const currentDisease = isReuploadOnly
+    ? t.reuploadHeroTitle
+    : activeBundle?.disease ||
+      (lang === 'kn'
+        ? decision.disease_category_localized ||
+          localizeDiseaseName(decision.disease_category, 'kn', decision.plantvillage_label)
+        : decision.disease_category_localized ||
+          localizeDiseaseName(decision.disease_category, 'en', decision.plantvillage_label));
 
   const currentUncertainty =
     activeBundle?.uncertainty ||
@@ -415,14 +423,28 @@ export default function LiveDiagnosis({
                 {currentCrop} &bull; <span className="disease-name">{currentDisease}</span>
               </h2>
               <p className="hero-label-sub">
-                <code>{decision.plantvillage_label || primaryPrediction.plantvillage_label}</code>
+                {(decision.plantvillage_label || primaryPrediction.plantvillage_label) && !isReuploadOnly && (
+                  <code>{decision.plantvillage_label || primaryPrediction.plantvillage_label}</code>
+                )}
                 <span className="pathogen-tag">
-                  {primaryPrediction.is_healthy ? t.healthyStatus : t.diseasedStatus}
+                  {isReuploadOnly
+                    ? t.reuploadStatus
+                    : decision.decision === 'uncertain_result'
+                    ? t.uncertainStatus
+                    : primaryPrediction.is_healthy
+                    ? t.healthyStatus
+                    : t.diseasedStatus}
                 </span>
               </p>
               <div className="hero-reasoning">
-                <strong>{t.decisionReasoning}</strong>
-                <p>{currentReasoning}</p>
+                <strong>{needsReupload ? t.reuploadRecommendationLabel : t.decisionReasoning}</strong>
+                <p>
+                  {needsReupload
+                    ? (lang === 'kn'
+                        ? decision.recommendation_localized || decision.final_conclusion_localized
+                        : decision.recommendation || decision.final_conclusion) || currentReasoning
+                    : currentReasoning}
+                </p>
               </div>
             </div>
 
@@ -551,19 +573,11 @@ export default function LiveDiagnosis({
                   const pct = (prob * 100).toFixed(2);
                   const isTop = idx === 0;
 
-                  const candidateCropText =
-                    lang === 'kn'
-                      ? CROP_NAMES_MAP.kn[candidate.crop] || candidate.crop
-                      : CROP_NAMES_MAP.en[candidate.crop] || candidate.crop;
+                  const candidateCropText = localizeCropName(candidate.crop, lang);
 
-                  const candidateDiseaseText =
-                    candidate.is_healthy
-                      ? (lang === 'kn' ? 'ಆರೋಗ್ಯಕರ ಬೆಳೆ' : 'Healthy Plant')
-                      : lang === 'kn'
-                      ? DISEASE_NAMES_MAP.kn[candidate.disease_name] ||
-                        candidate.disease_name.replace(/_/g, ' ')
-                      : DISEASE_NAMES_MAP.en[candidate.disease_name] ||
-                        candidate.disease_name.replace(/_/g, ' ');
+                  const candidateDiseaseText = candidate.is_healthy
+                    ? (lang === 'kn' ? 'ಆರೋಗ್ಯಕರ ಬೆಳೆ' : 'Healthy Plant')
+                    : localizeDiseaseName(candidate.disease_name, lang, candidate.class_name);
 
                   return (
                     <div key={idx} className={`top5-item ${isTop ? 'top-match' : ''}`}>
