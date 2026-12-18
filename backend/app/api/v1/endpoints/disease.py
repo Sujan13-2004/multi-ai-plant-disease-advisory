@@ -107,7 +107,7 @@ def get_model_info():
 )
 async def classify_single_leaf(
     file: UploadFile = File(..., description="Single leaf photograph (JPEG/PNG/WEBP)"),
-    crop_hint: Optional[str] = Form("Tomato", description="Optional crop hint (e.g., Tomato, Potato)"),
+    crop_hint: Optional[str] = Form(None, description="Optional crop hint (omitted during automatic EfficientNet-B0 38-class detection)"),
     current_farmer: Dict[str, Any] = Depends(get_current_farmer),
 ):
     """
@@ -121,7 +121,7 @@ async def classify_single_leaf(
     content = await _validate_and_read_image(file)
 
     try:
-        prediction = pipeline.detection_model.predict(content, crop_hint=crop_hint if crop_hint else "Tomato")
+        prediction = pipeline.detection_model.predict(content, crop_hint=crop_hint)
     except Exception as e:
         logger.error(f"Inference failed on uploaded file '{file.filename}': {e}")
         raise HTTPException(
@@ -161,7 +161,7 @@ async def classify_single_leaf(
 )
 async def analyze_plant_disease(
     files: List[UploadFile] = File(..., description="1 to 3 leaf photographs (JPEG/PNG/WEBP)"),
-    crop_hint: Optional[str] = Form("Tomato", description="Optional crop hint (e.g., Tomato, Potato)"),
+    crop_hint: Optional[str] = Form(None, description="Optional crop hint (omitted during automatic EfficientNet-B0 38-class detection)"),
     language: Optional[str] = Form("en", description="Target language ('en' for English, 'kn' for Kannada)"),
     current_farmer: Dict[str, Any] = Depends(get_current_farmer),
 ):
@@ -193,7 +193,7 @@ async def analyze_plant_disease(
     # Run the 7-component multi-agent pipeline
     result = pipeline.process_submission(
         images_bytes=images_bytes,
-        crop_hint=crop_hint if crop_hint else "Tomato",
+        crop_hint=crop_hint,
         language=language if language else "en"
     )
 
@@ -213,7 +213,7 @@ async def analyze_plant_disease(
 
         # Record diagnosis if pipeline completed and not an unusable image request
         if pipeline_status == "completed" and decision_type != "request_another_image":
-            crop_name = decision.get("crop") or localized_result.get("crop") or crop_hint or "Tomato"
+            crop_name = decision.get("crop") or localized_result.get("crop") or crop_hint or "Unknown"
             disease_name = decision.get("disease_category") or localized_result.get("disease") or "Unknown"
             conf_raw = decision.get("confidence_level")
             confidence = float(conf_raw) if conf_raw is not None else 0.0

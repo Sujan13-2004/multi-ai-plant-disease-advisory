@@ -665,3 +665,277 @@ def test_speech_text_sanitization():
     assert "[" not in clean and "]" not in clean
     assert "Management (Potato) 1. Prune and destroy infected lower foliage. 2. Water via drip irrigation. Expert Guidance Contact your local Krishi Vigyan Kendra (KVK) immediately." == clean
 
+
+def test_english_qa_crop_monitoring(advisory_agent):
+    res_dis = advisory_agent.answer_farmer_question(
+        crop="Tomato",
+        disease="Early Blight",
+        question="How often should I monitor my crops?",
+        confidence=95.0,
+        language="en",
+    )
+    assert res_dis["topic"] == "crop_monitoring"
+    assert res_dis["language"] == "en"
+    assert "24–48 hours" in res_dis["answer"] or "24" in res_dis["answer"]
+    assert "Crop Monitoring Schedule" in res_dis["answer"]
+
+    res_healthy = advisory_agent.answer_farmer_question(
+        crop="Tomato",
+        disease="healthy",
+        question="How often should I monitor my crops?",
+        confidence=98.0,
+        language="en",
+    )
+    assert res_healthy["topic"] == "crop_monitoring"
+    assert "2 times per week" in res_healthy["answer"]
+
+
+def test_kannada_qa_crop_monitoring_and_script_preservation(advisory_agent):
+    kn_q = "ನನ್ನ ಬೆಳೆಯನ್ನು ಎಷ್ಟು ಬಾರಿ ಪರಿಶೀಲಿಸಬೇಕು?"
+    res_kn = advisory_agent.answer_farmer_question(
+        crop="Tomato",
+        disease="Early Blight",
+        question=kn_q,
+        confidence=95.0,
+        language="kn",
+    )
+    assert res_kn["question"] == kn_q
+    assert res_kn["language"] == "kn"
+    assert res_kn["topic"] == "crop_monitoring"
+    assert "ಮೇಲ್ವಿಚಾರಣೆ ವೇಳಾಪಟ್ಟಿ" in res_kn["answer"]
+
+    # Spoken Kannada still yields Kannada answer even if UI flag was 'en'
+    res_auto = advisory_agent.answer_farmer_question(
+        crop="Tomato",
+        disease="Early Blight",
+        question="ಈ ರೋಗವನ್ನು ಹೇಗೆ ನಿಯಂತ್ರಿಸುವುದು?",
+        confidence=95.0,
+        language="en",
+    )
+    assert res_auto["language"] == "kn"
+    assert res_auto["topic"] == "cultural_management"
+    assert "ಟೊಮೇಟೊ" in res_auto["answer"]
+
+
+def test_distinct_answers_for_all_five_core_farmer_questions(advisory_agent):
+    from fastapi.testclient import TestClient
+    from backend.app.main import app
+    from backend.app.db.database import init_db, get_farmer_by_email
+
+    init_db(force=True)
+    demo = get_farmer_by_email("demo@plantai.org")
+    token = create_access_token(subject=demo["email"])
+    http_client = TestClient(app)
+
+    questions = [
+        ("How can I control this disease?", "cultural_management"),
+        ("What causes this disease?", "causes_and_pathogen"),
+        ("What organic remedies can I use?", "organic_biological_methods"),
+        ("How can I prevent this disease?", "prevention"),
+        ("How often should I monitor my crops?", "crop_monitoring"),
+    ]
+    answers = []
+    topics = []
+    for q_text, expected_topic in questions:
+        resp = http_client.post(
+            "/api/v1/advisory/chat",
+            json={
+                "crop": "Tomato",
+                "disease": "Early Blight",
+                "plantvillage_label": "Tomato___Early_blight",
+                "confidence": 95.0,
+                "question": q_text,
+                "language": "en",
+            },
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["question"] == q_text
+        assert body["topic"] == expected_topic
+        topics.append(body["topic"])
+        answers.append(body["answer"])
+
+    assert len(set(topics)) == 5
+    assert len(set(answers)) == 5
+
+
+# ==============================================================================
+# 7. Agricultural Topic Relevance Validation & Out-of-Scope Filtering
+# ==============================================================================
+
+
+def _get_auth_headers():
+    from backend.app.db.database import init_db, get_farmer_by_email
+
+    init_db(force=True)
+    demo = get_farmer_by_email("demo@plantai.org")
+    token = create_access_token(subject=demo["email"])
+    return {"Authorization": f"Bearer {token}"}
+
+
+def test_relevance_accepts_core_agricultural_and_general_agronomy_questions():
+    from fastapi.testclient import TestClient
+    from backend.app.main import app
+
+    http_client = TestClient(app)
+    headers = _get_auth_headers()
+
+    # 1. Explicit disease question overrides stale dropdown context
+    r1 = http_client.post(
+        "/api/v1/advisory/chat",
+        json={"crop": "Potato", "disease": "Late Blight", "question": "How can I control tomato early blight?", "language": "en"},
+        headers=headers,
+    )
+    assert r1.status_code == 200
+    b1 = r1.json()
+    assert b1["in_scope"] is True
+    assert b1["relevance_status"] == "in_scope"
+    assert b1["topic"] == "cultural_management"
+    assert b1["crop"] == "Tomato"
+    assert "Tomato" in b1["answer"]
+
+    # 2. Leaf yellowing causes accepted
+    r2 = http_client.post(
+        "/api/v1/advisory/chat",
+        json={"crop": "Tomato", "disease": "Early Blight", "question": "What causes leaf yellowing?", "language": "en"},
+        headers=headers,
+    )
+    assert r2.status_code == 200
+    b2 = r2.json()
+    assert b2["in_scope"] is True
+    assert b2["topic"] == "leaf_yellowing_diagnostics"
+    assert any(k in b2["answer"].lower() for k in ("nutrient", "nitrogen", "overwatering", "chlorosis"))
+
+    # 3. Soil health improvement accepted
+    r3 = http_client.post(
+        "/api/v1/advisory/chat",
+        json={"crop": "Tomato", "disease": "Early Blight", "question": "How can I improve soil health?", "language": "en"},
+        headers=headers,
+    )
+    assert r3.status_code == 200
+    b3 = r3.json()
+    assert b3["in_scope"] is True
+    assert b3["topic"] == "soil_and_nutrition"
+    assert any(k in b3["answer"].lower() for k in ("compost", "vermicompost", "organic matter", "soil"))
+
+
+def test_relevance_rejects_unrelated_english_and_keyword_traps():
+    from fastapi.testclient import TestClient
+    from backend.app.main import app
+
+    http_client = TestClient(app)
+    headers = _get_auth_headers()
+
+    cases = [
+        ("Who is the Prime Minister?", "trivia"),
+        ("Who is the Prime Minister of India?", "trivia"),
+        ("Write a Java program.", "programming"),
+        ("Write a Python program to print plant names.", "programming"),
+        ("Tell me a joke.", "entertainment"),
+        ("How do I crop a photo in Photoshop?", "other"),
+        ("Explain how a nuclear power plant works.", "other"),
+        ("What does turn over a new leaf mean?", "other"),
+    ]
+    for q_text, _expected_cat in cases:
+        resp = http_client.post(
+            "/api/v1/advisory/chat",
+            json={"crop": "Tomato", "disease": "Early Blight", "question": q_text, "language": "en"},
+            headers=headers,
+        )
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["in_scope"] is False, f"Expected rejection for: {q_text}"
+        assert body["relevance_status"] == "out_of_scope"
+        assert body["topic"] == "out_of_scope"
+        assert "Early Blight" not in body["answer"]
+        if "Java" in q_text or "Python" in q_text:
+            assert "programming assistance is outside my scope" in body["answer"]
+
+
+def test_relevance_context_dependent_prevention_and_clarification():
+    from fastapi.testclient import TestClient
+    from backend.app.main import app
+
+    http_client = TestClient(app)
+    headers = _get_auth_headers()
+
+    # 7. With diagnosis context: "How can I prevent this disease?" -> Accepted
+    ok_ctx = http_client.post(
+        "/api/v1/advisory/chat",
+        json={"crop": "Tomato", "disease": "Early Blight", "question": "How can I prevent this disease?", "language": "en"},
+        headers=headers,
+    )
+    assert ok_ctx.status_code == 200
+    assert ok_ctx.json()["relevance_status"] == "in_scope"
+    assert ok_ctx.json()["topic"] == "prevention"
+
+    # Without diagnosis context: deictic phrase -> asks for clarification
+    no_ctx = http_client.post(
+        "/api/v1/advisory/chat",
+        json={"crop": "Unknown", "disease": "Unknown", "question": "How can I prevent this disease?", "language": "en"},
+        headers=headers,
+    )
+    assert no_ctx.status_code == 200
+    assert no_ctx.json()["relevance_status"] == "clarification_needed"
+    assert no_ctx.json()["topic"] == "clarification_needed"
+
+    # 10. Ambiguous / unclear fragments ("leaf", "help", "what is this?") -> Clarification
+    for ambiguous in ("leaf", "crop", "help", "what is this?"):
+        r_amb = http_client.post(
+            "/api/v1/advisory/chat",
+            json={"crop": "Tomato", "disease": "Early Blight", "question": ambiguous, "language": "en"},
+            headers=headers,
+        )
+        assert r_amb.status_code == 200
+        assert r_amb.json()["relevance_status"] == "clarification_needed"
+        assert "clarify" in r_amb.json()["answer"].lower() or "detail" in r_amb.json()["answer"].lower()
+
+
+def test_relevance_kannada_accept_reject_and_mixed_questions():
+    from fastapi.testclient import TestClient
+    from backend.app.main import app
+
+    http_client = TestClient(app)
+    headers = _get_auth_headers()
+
+    # 8. Kannada agriculture question -> Accepted in Kannada
+    kn_ag = http_client.post(
+        "/api/v1/advisory/chat",
+        json={"crop": "Tomato", "disease": "Early Blight", "question": "ಮಣ್ಣಿನ ಫಲವತ್ತತೆ ಹೇಗೆ ಸುಧಾರಿಸುವುದು?", "language": "kn"},
+        headers=headers,
+    )
+    assert kn_ag.status_code == 200
+    assert kn_ag.json()["relevance_status"] == "in_scope"
+    assert kn_ag.json()["language"] == "kn"
+    assert kn_ag.json()["topic"] == "soil_and_nutrition"
+
+    # 9. Kannada unrelated question -> Rejected in exact Kannada
+    kn_oos = http_client.post(
+        "/api/v1/advisory/chat",
+        json={"crop": "Tomato", "disease": "Early Blight", "question": "ಭಾರತದ ಪ್ರಧಾನ ಮಂತ್ರಿ ಯಾರು?", "language": "kn"},
+        headers=headers,
+    )
+    assert kn_oos.status_code == 200
+    b_kn_oos = kn_oos.json()
+    assert b_kn_oos["in_scope"] is False
+    assert b_kn_oos["relevance_status"] == "out_of_scope"
+    assert b_kn_oos["language"] == "kn"
+    assert "ನಾನು PlantAI ಕೃಷಿ ಸಹಾಯಕ" in b_kn_oos["answer"]
+
+    # Mixed EN question: answers ONLY the agricultural slice
+    mixed = http_client.post(
+        "/api/v1/advisory/chat",
+        json={"crop": "Potato", "disease": "Late Blight", "question": "Tell me a joke and how can I control tomato early blight?", "language": "en"},
+        headers=headers,
+    )
+    assert mixed.status_code == 200
+    b_mix = mixed.json()
+    assert b_mix["in_scope"] is True
+    assert b_mix["relevance_status"] == "mixed_in_scope"
+    assert b_mix["topic"] == "cultural_management"
+    assert "agricultural part" in b_mix["answer"]
+    assert "Tomato" in b_mix["answer"]
+
+
+

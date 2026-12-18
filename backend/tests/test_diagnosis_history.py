@@ -14,6 +14,7 @@ Validates:
 """
 
 import io
+from pathlib import Path
 import pytest
 import numpy as np
 from PIL import Image
@@ -554,4 +555,131 @@ def test_11_url_parameter_tampering_immunity():
     assert tamper_res_3.json()["total"] >= 2
     for item in tamper_res_3.json()["items"]:
         assert item["farmer_id"] == 1
+
+
+def test_12_predict_and_classify_without_crop_hint_real_images():
+    """Verify /predict and /classify run EfficientNet-B0 without crop_hint and do not force Tomato."""
+    farmer = create_farmer(
+        full_name="No Crop Hint Farmer",
+        email="history_farmer_predict@test.com",
+        mobile_number="9845077777",
+        hashed_password=get_password_hash("Secret@123"),
+        preferred_language="en",
+    )
+    token = create_access_token(subject=farmer["email"])
+
+    repo_root = Path(__file__).resolve().parents[2]
+    tomato_img = (repo_root / "frontend" / "public" / "images" / "leaf-diseased-scan.jpg").read_bytes()
+    corn_img = (repo_root / "frontend" / "public" / "images" / "leaf-macro.jpg").read_bytes()
+
+    # 1. Single Tomato leaf without crop_hint -> /predict
+    res_tomato = client.post(
+        "/api/v1/disease/predict",
+        headers={"Authorization": f"Bearer {token}"},
+        files=[("files", ("leaf-diseased-scan.jpg", tomato_img, "image/jpeg"))],
+        data={"language": "en"},
+    )
+    assert res_tomato.status_code == 200
+    t_json = res_tomato.json()
+    assert t_json["pipeline_status"] == "completed"
+    assert t_json["per_image_evaluations"][0]["prediction"]["weights_loaded"] is True
+    assert t_json["decision"]["crop"] == "Tomato"
+    assert t_json["decision"]["plantvillage_label"] == "Tomato___Early_blight"
+    assert len(t_json["advisory"]["cultural_management"]) > 0
+
+    # 2. Corn leaf image without crop_hint -> /predict (must not force Tomato)
+    res_corn = client.post(
+        "/api/v1/disease/predict",
+        headers={"Authorization": f"Bearer {token}"},
+        files=[("files", ("leaf-macro.jpg", corn_img, "image/jpeg"))],
+        data={"language": "en"},
+    )
+    assert res_corn.status_code == 200
+    c_json = res_corn.json()
+    assert c_json["pipeline_status"] == "completed"
+    assert c_json["per_image_evaluations"][0]["prediction"]["weights_loaded"] is True
+    assert c_json["decision"]["crop"] == "Corn"
+    assert c_json["decision"]["crop"] != "Tomato"
+    assert c_json["decision"]["plantvillage_label"] == "Corn___Cercospora_leaf_spot Gray_leaf_spot"
+    assert len(c_json["advisory"]["cultural_management"]) > 0
+
+    # 3. Direct /classify without crop_hint
+    res_classify = client.post(
+        "/api/v1/disease/classify",
+        headers={"Authorization": f"Bearer {token}"},
+        files=[("file", ("leaf-macro.jpg", corn_img, "image/jpeg"))],
+    )
+    assert res_classify.status_code == 200
+    cls_json = res_classify.json()
+    assert cls_json["weights_loaded"] is True
+    assert cls_json["crop"] == "Corn"
+
+    # 4. PostgreSQL history saved with actual predicted crop names
+    hist = get_farmer_diagnosis_history(farmer_id=farmer["id"], limit=10, offset=0)
+    assert hist["total"] == 2
+    saved_crops = [item["crop_name"] for item in hist["items"]]
+    assert saved_crops == ["Corn", "Tomato"]
+
+
+def test_13_predict_without_crop_hint_tomato_potato_corn_pipeline(monkeypatch):
+    """Verify Tomato, Potato, and Corn classifications through /predict without crop_hint."""
+    import agents.disease_detection_model as ddm_mod
+
+    farmer = create_farmer(
+        full_name="Multi Crop Pipeline Farmer",
+        email="history_farmer_predict@test.com",
+        mobile_number="9845077778",
+        hashed_password=get_password_hash("Secret@123"),
+        preferred_language="en",
+    )
+    token = create_access_token(subject=farmer["email"])
+    leaf_bytes = _create_synthetic_leaf(seed=101)
+
+    scenarios = [
+        (29, "Tomato___Early_blight", "Tomato", "Early Blight"),
+        (21, "Potato___Late_blight", "Potato", "Late Blight"),
+        (8, "Corn___Common_rust", "Corn", "Common Rust"),
+    ]
+
+    for class_idx, pv_label, expected_crop, expected_disease in scenarios:
+        def _fake_predict_tensor(model, tensor, idx_to_class, topk=5, device=None, _idx=class_idx, _pv=pv_label, _crop=expected_crop, _dis=expected_disease):
+            cand = {
+                "class_index": _idx,
+                "class_name": _pv,
+                "crop": _crop,
+                "disease_name": _dis,
+                "is_healthy": False,
+                "confidence": 0.94,
+            }
+            return {
+                "model_version": "EfficientNet-B0-PlantVillage-v1.0",
+                "predicted_class": _pv,
+                "plantvillage_label": _pv,
+                "crop": _crop,
+                "disease_name": _dis,
+                "is_healthy": False,
+                "confidence": 0.94,
+                "top_5_predictions": [cand],
+                "top_candidates": [cand],
+            }
+
+        monkeypatch.setattr(ddm_mod, "predict_tensor", _fake_predict_tensor)
+
+        res = client.post(
+            "/api/v1/disease/predict",
+            headers={"Authorization": f"Bearer {token}"},
+            files=[("files", (f"{expected_crop.lower()}.jpg", leaf_bytes, "image/jpeg"))],
+            data={"language": "en"},
+        )
+        assert res.status_code == 200
+        payload = res.json()
+        assert payload["pipeline_status"] == "completed"
+        assert payload["decision"]["crop"] == expected_crop
+        assert payload["decision"]["plantvillage_label"] == pv_label
+        assert payload["advisory"]["crop"] == expected_crop
+        assert len(payload["advisory"]["cultural_management"]) > 0
+
+    hist = get_farmer_diagnosis_history(farmer_id=farmer["id"], limit=10, offset=0)
+    assert hist["total"] == 3
+    assert [item["crop_name"] for item in hist["items"]] == ["Corn", "Potato", "Tomato"]
 

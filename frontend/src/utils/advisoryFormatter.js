@@ -17,6 +17,7 @@ export const CANONICAL_SECTION_ORDER = [
   'spread',
   'symptoms',
   'management',
+  'monitoring',
   'organic',
   'prevention',
   'kvk',
@@ -58,6 +59,13 @@ export const SECTION_METADATA = {
     icon: '🌾',
     titleEn: 'Disease Management',
     titleKn: 'ರೋಗ ನಿರ್ವಹಣೆ ಮತ್ತು ಕೃಷಿ ಕ್ರಮಗಳು',
+    variant: 'management',
+  },
+  monitoring: {
+    key: 'monitoring',
+    icon: '🔎',
+    titleEn: 'Crop Monitoring Schedule',
+    titleKn: 'ಬೆಳೆ ಮೇಲ್ವಿಚಾರಣೆ ವೇಳಾಪಟ್ಟಿ',
     variant: 'management',
   },
   organic: {
@@ -177,10 +185,24 @@ export function classifySectionHeading(rawHeading) {
   }
 
   if (
+    lower.includes('monitor') ||
+    lower.includes('scout') ||
+    cleaned.includes('ಮೇಲ್ವಿಚಾರಣೆ')
+  ) {
+    return 'monitoring';
+  }
+
+  if (
+    lower.includes('soil') ||
+    lower.includes('nutrition') ||
+    cleaned.includes('ಮಣ್ಣಿನ') ||
+    cleaned.includes('ಪೋಷಕಾಂಶ') ||
     lower.includes('management') ||
     lower.includes('cultural') ||
+    lower.includes('irrigation') ||
     cleaned.includes('ನಿರ್ವಹಣೆ') ||
-    cleaned.includes('ಕೃಷಿ ಕ್ರಮ')
+    cleaned.includes('ಕೃಷಿ ಕ್ರಮ') ||
+    cleaned.includes('ನೀರಾವರಿ')
   ) {
     return 'management';
   }

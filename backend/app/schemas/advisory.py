@@ -50,3 +50,5 @@ class AdvisoryChatResponse(BaseModel):
     topic: str
     language: str
     safety_notice: str
+    in_scope: bool = True
+    relevance_status: str = "in_scope"

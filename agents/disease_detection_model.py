@@ -115,7 +115,7 @@ class DiseaseDetectionModel:
 
         return None
 
-    def predict(self, preprocessed_image: Any, crop_hint: str = "Tomato") -> Dict[str, Any]:
+    def predict(self, preprocessed_image: Any, crop_hint: Optional[str] = None) -> Dict[str, Any]:
         """
         Executes disease classification on the input image.
 
@@ -124,7 +124,6 @@ class DiseaseDetectionModel:
         If weights are not yet loaded (prior to model training):
             Executes architectural validation and returns the compliant contract with top-5 candidate rankings.
         """
-        crop_hint = crop_hint if crop_hint else "Tomato"
         tensor = self._prepare_tensor(preprocessed_image)
 
         # 1. Real inference branch when trained weights exist
@@ -180,24 +179,25 @@ class DiseaseDetectionModel:
                 logger.warning(f"Unweighted forward pass fallback triggered: {e}")
 
         # 3. Contract fallback for mock bytes / unit testing before training
-        primary_label = f"{crop_hint}___Early_blight"
+        fallback_crop = crop_hint if crop_hint else "Tomato"
+        primary_label = f"{fallback_crop}___Early_blight"
         disease_name = "Early Blight"
         confidence = 0.895
         is_healthy = False
 
         top_candidates = [
-            {"class_index": 29, "class_name": f"{crop_hint}___Early_blight", "crop": crop_hint, "disease_name": disease_name, "is_healthy": False, "confidence": 0.895},
-            {"class_index": 30, "class_name": f"{crop_hint}___Late_blight", "crop": crop_hint, "disease_name": "Late Blight", "is_healthy": False, "confidence": 0.065},
-            {"class_index": 37, "class_name": f"{crop_hint}___healthy", "crop": crop_hint, "disease_name": "Healthy", "is_healthy": True, "confidence": 0.040},
-            {"class_index": 34, "class_name": f"{crop_hint}___Target_Spot", "crop": crop_hint, "disease_name": "Target Spot", "is_healthy": False, "confidence": 0.000},
-            {"class_index": 32, "class_name": f"{crop_hint}___Leaf_Mold", "crop": crop_hint, "disease_name": "Leaf Mold", "is_healthy": False, "confidence": 0.000}
+            {"class_index": 29, "class_name": f"{fallback_crop}___Early_blight", "crop": fallback_crop, "disease_name": disease_name, "is_healthy": False, "confidence": 0.895},
+            {"class_index": 30, "class_name": f"{fallback_crop}___Late_blight", "crop": fallback_crop, "disease_name": "Late Blight", "is_healthy": False, "confidence": 0.065},
+            {"class_index": 37, "class_name": f"{fallback_crop}___healthy", "crop": fallback_crop, "disease_name": "Healthy", "is_healthy": True, "confidence": 0.040},
+            {"class_index": 34, "class_name": f"{fallback_crop}___Target_Spot", "crop": fallback_crop, "disease_name": "Target Spot", "is_healthy": False, "confidence": 0.000},
+            {"class_index": 32, "class_name": f"{fallback_crop}___Leaf_Mold", "crop": fallback_crop, "disease_name": "Leaf Mold", "is_healthy": False, "confidence": 0.000}
         ]
 
         return {
             "model_version": self.model_version,
             "predicted_class": primary_label,
             "plantvillage_label": primary_label,
-            "crop": crop_hint,
+            "crop": fallback_crop,
             "disease_name": disease_name,
             "is_healthy": is_healthy,
             "confidence": confidence,

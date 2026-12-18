@@ -15,7 +15,7 @@ Decision Rules:
 - ELSE (evidence is consistent)         -> final disease / healthy conclusion
 """
 
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 
 
 class DecisionAgent:
@@ -31,7 +31,7 @@ class DecisionAgent:
         quality_evaluations: List[Dict[str, Any]],
         feature_evaluations: List[Dict[str, Any]],
         multi_image_summary: Dict[str, Any],
-        fallback_crop: str = "Tomato"
+        fallback_crop: Optional[str] = None
     ) -> Dict[str, Any]:
         """
         Execute core decision rules combining all upstream evidence.
@@ -67,9 +67,14 @@ class DecisionAgent:
         # Rule 3: Evidence is consistent - synthesize final conclusion
         primary_label = multi_image_summary.get("primary_label")
         if not primary_label:
-            primary_label = f"{fallback_crop}___Early_blight"
+            resolved_fallback = fallback_crop or "Unknown"
+            primary_label = f"{resolved_fallback}___Early_blight"
 
-        crop = primary_label.split("___")[0].replace("_", " ") if "___" in primary_label else fallback_crop
+        crop = (
+            primary_label.split("___")[0].replace("_", " ")
+            if "___" in primary_label
+            else (fallback_crop or "Unknown")
+        )
         raw_disease = primary_label.split("___")[1].replace("_", " ") if "___" in primary_label else "Early Blight"
         is_healthy = "healthy" in raw_disease.lower()
 

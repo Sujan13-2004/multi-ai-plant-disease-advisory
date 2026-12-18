@@ -13,6 +13,7 @@ Responsibility:
 
 import re
 from typing import Dict, Any, Optional, Tuple, List
+from backend.app.services.agronomic_relevance import validate_agricultural_relevance
 from agents.knowledge_base.curated_advisory_kb import get_curated_advisory, CURATED_KNOWLEDGE_BASE
 from agents.knowledge_base.kannada_advisory_kb import (
     get_kannada_advisory,
@@ -230,6 +231,35 @@ def normalize_disease_label(
     return candidate, False
 
 
+def _extract_explicit_label_from_question(question: str) -> Optional[str]:
+    """
+    If the farmer explicitly names both a crop and a supported disease inside
+    their question (e.g. 'How can I control tomato early blight?'), resolve the
+    canonical PlantVillage label directly.
+    """
+    q_norm = re.sub(r"[,_-]+", " ", (question or "").lower())
+    q_norm = " ".join(q_norm.split())
+    if not q_norm:
+        return None
+
+    sorted_aliases = sorted(
+        COMMON_ALIASES.items(),
+        key=lambda kv: len(kv[0][0]) + len(kv[0][1]),
+        reverse=True,
+    )
+    for (crop_alias, disease_alias), canonical in sorted_aliases:
+        if len(disease_alias) < 4:
+            continue
+        if crop_alias in q_norm and disease_alias in q_norm:
+            return canonical
+
+    for kn_label, kn_title in KANNADA_DISEASES.items():
+        if kn_title and kn_title in question:
+            return kn_label
+
+    return None
+
+
 def ensure_list(val: Any) -> List[str]:
     """Ensures input value is converted to a clean list of individual recommendation strings."""
     if not val:
@@ -434,15 +464,40 @@ class AdvisoryAgent:
         if not clean_q:
             raise ValueError("Farmer question cannot be empty.")
 
-        is_kn = (language or "en").lower().startswith("kn")
-        target_lang = "kn" if is_kn else "en"
-
-        # Determine canonical label and verification status
-        canonical_label, is_verified_known = normalize_disease_label(
+        # Defense-in-depth topic relevance guard (also enforced upstream by /advisory/chat)
+        relevance = validate_agricultural_relevance(
+            question=clean_q,
             crop=crop,
             disease=disease,
-            plantvillage_label=plantvillage_label
+            plantvillage_label=plantvillage_label,
+            language=language or "en",
         )
+        if not relevance.is_relevant:
+            return {
+                "question": clean_q,
+                "answer": relevance.response_message or "",
+                "crop": crop or "",
+                "disease": disease or "",
+                "topic": relevance.status,
+                "language": relevance.language,
+                "safety_notice": "",
+            }
+
+        working_q = relevance.effective_question or clean_q
+        has_kannada_script = bool(re.search(r"[\u0C80-\u0CFF]", working_q))
+        is_kn = (language or "en").lower().startswith("kn") or has_kannada_script
+        target_lang = "kn" if is_kn else "en"
+
+        # If the question explicitly names a PlantVillage crop+disease, prioritize it
+        explicit_label = _extract_explicit_label_from_question(working_q)
+        if explicit_label:
+            canonical_label, is_verified_known = explicit_label, True
+        else:
+            canonical_label, is_verified_known = normalize_disease_label(
+                crop=crop,
+                disease=disease,
+                plantvillage_label=plantvillage_label
+            )
 
         # 1. Fallback for completely unverified or unknown abnormalities
         if not is_verified_known:
@@ -509,40 +564,86 @@ class AdvisoryAgent:
 
         is_healthy = "healthy" in canonical_label.lower() or "healthy" in disease_display.lower() or "ಆರೋಗ್ಯಕರ" in disease_display
 
-        q_lower = clean_q.lower()
+        q_lower = working_q.lower()
 
-        # Classification via keyword matching
-        chem_keywords_en = ["chemical", "pesticide", "fungicide", "spray dosage", "how much to spray", "dosage", "medicine", "insecticide", "poison"]
-        chem_keywords_kn = ["ರಾಸಾಯನಿಕ", "ಕೀಟನಾಶಕ", "ಶಿಲೀಂಧ್ರನಾಶಕ", "ಔಷಧ ಪ್ರಮಾಣ", "ಪ್ರಮಾಣ ಎಷ್ಟು", "ಔಷಧಿ", "ವಿಷ", "ಸ್ಪ್ರೇ ಪ್ರಮಾಣ"]
-        is_chemical = any(k in q_lower for k in (chem_keywords_kn if is_kn else chem_keywords_en))
+        # Classification via bilingual keyword matching (supports spoken Kannada or English in either UI mode)
+        chem_keywords = [
+            "chemical", "pesticide", "fungicide", "spray dosage", "how much to spray", "dosage", "medicine", "insecticide", "poison",
+            "ರಾಸಾಯನಿಕ", "ಕೀಟನಾಶಕ", "ಶಿಲೀಂಧ್ರನಾಶಕ", "ಔಷಧ ಪ್ರಮಾಣ", "ಪ್ರಮಾಣ ಎಷ್ಟು", "ಔಷಧಿ", "ವಿಷ", "ಸ್ಪ್ರೇ ಪ್ರಮಾಣ",
+        ]
+        is_chemical = any(k in q_lower for k in chem_keywords)
 
-        kvk_keywords_en = ["kvk", "expert", "officer", "extension", "university", "contact", "severe", "when to call", "emergency", "scientist", "help"]
-        kvk_keywords_kn = ["ಕೆವಿಕೆ", "ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರ", "ತಜ್ಞ", "ಅಧಿಕಾರಿ", "ಸಂಪರ್ಕ", "ವಿಶ್ವವಿದ್ಯಾಲಯ", "ತೀವ್ರ", "ತುರ್ತು", "ವಿಜ್ಞಾನಿ", "ಸಹಾಯ"]
-        is_kvk = any(k in q_lower for k in (kvk_keywords_kn if is_kn else kvk_keywords_en))
+        soil_keywords = [
+            "soil health", "improve soil", "soil fertility", "soil ph", "compost", "vermicompost",
+            "manure", "fertilizer", "fertiliser", "nutrient", "nutrients", "nutrition",
+            "nitrogen", "phosphorus", "potassium", "npk", "organic matter",
+            "ಮಣ್ಣಿನ ಫಲವತ್ತತೆ", "ಮಣ್ಣಿನ ಆರೋಗ್ಯ", "ಮಣ್ಣು ಸುಧಾರಿಸ", "ಸಾವಯವ ಗೊಬ್ಬರ", "ಎರೆಹುಳು ಗೊಬ್ಬರ", "ಕಾಂಪೋಸ್ಟ್", "ಪೋಷಕಾಂಶ",
+        ]
+        is_soil_health = any(k in q_lower for k in soil_keywords)
 
-        spread_keywords_en = ["how does it spread", "spread", "transmission", "transmit", "vector", "wind", "rain splash", "airborne", "how is it transmitted", "dispersal"]
-        spread_keywords_kn = ["ಹೇಗೆ ಹರಡುತ್ತದೆ", "ಹರಡುವಿಕೆ", "ಹರಡು", "ಪ್ರಸಾರ", "ವಾಹಕ", "ಗಾಳಿ", "ಮಳೆ ಹನಿ"]
-        is_spread = any(k in q_lower for k in (spread_keywords_kn if is_kn else spread_keywords_en))
+        yellowing_keywords = [
+            "yellowing", "yellow leaf", "yellow leaves", "leaf yellowing", "chlorosis",
+            "ಹಳದಿ ಎಲೆ", "ಎಲೆ ಹಳದಿ", "ಎಲೆಗಳು ಹಳದಿ",
+        ]
+        is_leaf_yellowing = (
+            any(k in q_lower for k in yellowing_keywords)
+            and "yellow_leaf_curl" not in canonical_label.lower()
+        )
 
-        organic_keywords_en = ["organic", "biological", "natural", "neem", "bio", "trichoderma", "bacillus", "home remedy", "botanical", "eco"]
-        organic_keywords_kn = ["ಸಾವಯವ", "ಜೈವಿಕ", "ನೈಸರ್ಗಿಕ", "ಬೇವಿನ ಎಣ್ಣೆ", "ಟ್ರೈಕೋಡರ್ಮಾ", "ಬ್ಯಾಸಿಲಸ್", "ಮನೆಮದ್ದು", "ಪರಿಸರ ಸ್ನೇಹಿ"]
-        is_organic = any(k in q_lower for k in (organic_keywords_kn if is_kn else organic_keywords_en))
+        irrigation_keywords = [
+            "irrigation", "watering schedule", "water my crop", "water crops", "drip irrigation",
+            "waterlogging", "how much water", "overwatering",
+            "ನೀರಾವರಿ", "ನೀರು ಹಾಯಿಸ", "ಎಷ್ಟು ನೀರು", "ತೇವಾಂಶ",
+        ]
+        is_irrigation = any(k in q_lower for k in irrigation_keywords)
 
-        prevent_keywords_en = ["prevent", "avoid", "future", "next season", "rotation", "seed", "runner", "resistant", "stop spreading", "prophylactic"]
-        prevent_keywords_kn = ["ತಡೆಗಟ್ಟು", "ಮುನ್ನೆಚ್ಚರಿಕೆ", "ಮುಂದಿನ ಬೆಳೆ", "ಬೆಳೆ ಪರಿವರ್ತನೆ", "ಬೀಜ", "ರೋಗ ನಿರೋಧಕ", "ಹರಡದಂತೆ"]
-        is_prevention = any(k in q_lower for k in (prevent_keywords_kn if is_kn else prevent_keywords_en))
+        kvk_keywords = [
+            "kvk", "expert", "officer", "extension", "university", "contact", "severe", "when to call", "emergency", "scientist", "help",
+            "ಕೆವಿಕೆ", "ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರ", "ತಜ್ಞ", "ಅಧಿಕಾರಿ", "ಸಂಪರ್ಕ", "ವಿಶ್ವವಿದ್ಯಾಲಯ", "ತೀವ್ರ", "ತುರ್ತು", "ವಿಜ್ಞಾನಿ", "ಸಹಾಯ",
+        ]
+        is_kvk = any(k in q_lower for k in kvk_keywords)
 
-        causes_keywords_en = ["cause", "why", "pathogen", "fungus", "bacteria", "virus", "occur", "origin", "source", "how does it come", "conditions", "weather", "humidity"]
-        causes_keywords_kn = ["ಕಾರಣ", "ಏಕೆ", "ರೋಗಾಣು", "ಶಿಲೀಂಧ್ರ", "ಬ್ಯಾಕ್ಟೀರಿಯಾ", "ವೈರಸ್", "ಮೂಲ", "ಹೇಗೆ ಬರುತ್ತದೆ", "ಯಾಕೆ ಬಂತು", "ಪರಿಸ್ಥಿತಿ"]
-        is_cause = any(k in q_lower for k in (causes_keywords_kn if is_kn else causes_keywords_en))
+        spread_keywords = [
+            "how does it spread", "spread", "transmission", "transmit", "vector", "wind", "rain splash", "airborne", "how is it transmitted", "dispersal",
+            "ಹೇಗೆ ಹರಡುತ್ತದೆ", "ಹರಡುವಿಕೆ", "ಹರಡು", "ಪ್ರಸಾರ", "ವಾಹಕ", "ಗಾಳಿ", "ಮಳೆ ಹನಿ",
+        ]
+        is_spread = any(k in q_lower for k in spread_keywords)
 
-        symptoms_keywords_en = ["symptom", "identify", "look like", "looks like", "sign", "appearance", "recognize", "detect", "how to tell", "visual feature", "visual signs"]
-        symptoms_keywords_kn = ["ಲಕ್ಷಣ", "ಗುರುತಿಸು", "ಹೇಗಿರುತ್ತದೆ", "ಗುರುತು", "ಕಾಣಿಸುತ್ತದೆ"]
-        is_symptom = any(k in q_lower for k in (symptoms_keywords_kn if is_kn else symptoms_keywords_en))
+        organic_keywords = [
+            "organic", "biological", "natural", "neem", "bio", "trichoderma", "bacillus", "home remedy", "botanical", "eco",
+            "ಸಾವಯವ", "ಜೈವಿಕ", "ನೈಸರ್ಗಿಕ", "ಬೇವಿನ ಎಣ್ಣೆ", "ಟ್ರೈಕೋಡರ್ಮಾ", "ಬ್ಯಾಸಿಲಸ್", "ಮನೆಮದ್ದು", "ಪರಿಸರ ಸ್ನೇಹಿ",
+        ]
+        is_organic = any(k in q_lower for k in organic_keywords)
 
-        control_keywords_en = ["control", "manage", "cure", "cultural", "prun", "irrigation", "water", "drain", "spacing", "air", "mulch", "soil", "field", "treatment", "how to"]
-        control_keywords_kn = ["ನಿಯಂತ್ರಿಸು", "ನಿರ್ವಹಣೆ", "ಕೃಷಿ", "ಪರಿಹಾರ", "ನೀರಾವರಿ", "ನೀರು", "ಕತ್ತರಿಸು", "ಗಾಳಿ", "ಮಲ್ಚಿಂಗ್", "ನೆಲ", "ಏನು ಮಾಡಬೇಕು", "ಹೇಗೆ"]
-        is_control = any(k in q_lower for k in (control_keywords_kn if is_kn else control_keywords_en))
+        monitor_keywords = [
+            "how often", "monitor", "monitoring", "scout", "scouting", "inspect", "inspection", "how frequent", "frequency", "check my crop", "check crops",
+            "ಎಷ್ಟು ಬಾರಿ", "ಎಷ್ಟು ಸಲ", "ಮೇಲ್ವಿಚಾರಣ", "ಪರಿಶೀಲಿಸ", "ಪರಿಶೀಲನೆ", "ತಪಾಸಣೆ", "ಗಮನಿಸ",
+        ]
+        is_monitoring = any(k in q_lower for k in monitor_keywords)
+
+        prevent_keywords = [
+            "prevent", "avoid", "future", "next season", "rotation", "seed", "runner", "resistant", "stop spreading", "prophylactic",
+            "ತಡೆಗಟ್ಟ", "ಮುನ್ನೆಚ್ಚರಿಕೆ", "ಮುಂದಿನ ಬೆಳೆ", "ಬೆಳೆ ಪರಿವರ್ತನೆ", "ಬೀಜ", "ರೋಗ ನಿರೋಧಕ", "ಹರಡದಂತೆ",
+        ]
+        is_prevention = any(k in q_lower for k in prevent_keywords)
+
+        causes_keywords = [
+            "cause", "why", "pathogen", "fungus", "bacteria", "virus", "occur", "origin", "source", "how does it come", "conditions", "weather", "humidity",
+            "ಕಾರಣ", "ಏಕೆ", "ಯಾಕೆ", "ರೋಗಾಣು", "ಶಿಲೀಂಧ್ರ", "ಬ್ಯಾಕ್ಟೀರಿಯಾ", "ವೈರಸ್", "ಮೂಲ", "ಹೇಗೆ ಬರುತ್ತದೆ", "ಯಾಕೆ ಬಂತು", "ಪರಿಸ್ಥಿತಿ",
+        ]
+        is_cause = any(k in q_lower for k in causes_keywords)
+
+        symptoms_keywords = [
+            "symptom", "identify", "look like", "looks like", "sign", "appearance", "recognize", "detect", "how to tell", "visual feature", "visual signs",
+            "ಲಕ್ಷಣ", "ಗುರುತಿಸ", "ಹೇಗಿರುತ್ತದೆ", "ಗುರುತು", "ಕಾಣಿಸುತ್ತದೆ",
+        ]
+        is_symptom = any(k in q_lower for k in symptoms_keywords)
+
+        control_keywords = [
+            "control", "manage", "cure", "cultural", "prun", "irrigation", "water", "drain", "spacing", "air", "mulch", "soil", "field", "treatment", "remedy", "remedies", "how to",
+            "ನಿಯಂತ್ರ", "ನಿರ್ವಹಣೆ", "ಕೃಷಿ", "ಪರಿಹಾರ", "ನೀರಾವರಿ", "ನೀರು", "ಕತ್ತರಿಸ", "ಗಾಳಿ", "ಮಲ್ಚಿಂಗ್", "ನೆಲ", "ಏನು ಮಾಡಬೇಕು", "ಹೇಗೆ",
+        ]
+        is_control = any(k in q_lower for k in control_keywords)
 
         # Pre-extract data lists
         raw_cultural = ensure_list(kn_info.get("cultural_management", []) if is_kn else en_info.get("cultural_management", []))
@@ -672,7 +773,97 @@ class AdvisoryAgent:
                     )
                 sections = [sec_kvk, sec_safety]
 
-        # 3. Causes & Pathogen
+        # 3. Soil Health & Plant Nutrition (General Agronomy)
+        elif is_soil_health:
+            topic = "soil_and_nutrition"
+            if is_kn:
+                sec_soil = format_numbered_section(
+                    f"ಮಣ್ಣಿನ ಆರೋಗ್ಯ ಮತ್ತು ಪೋಷಕಾಂಶ ನಿರ್ವಹಣೆ ({crop_display})",
+                    [
+                        "ಬೆಳೆ ಬಿತ್ತನೆಗೂ ಮುನ್ನ ಚೆನ್ನಾಗಿ ಕಳಿತ ಕೊಟ್ಟಿಗೆ ಗೊಬ್ಬರ, ಕಾಂಪೋಸ್ಟ್ ಅಥವಾ ಎರೆಹುಳು ಗೊಬ್ಬರ ಸೇರಿಸಿ ಮಣ್ಣಿನ ಸಾವಯವ ಇಂಗಾಲವನ್ನು ಹೆಚ್ಚಿಸಿ.",
+                        "ಮಣ್ಣಿನಲ್ಲಿರುವ ಬೆಳೆಗೆ ಉಪಯುಕ್ತ ಸೂಕ್ಷ್ಮಾಣುಜೀವಿಗಳನ್ನು ಬಲಪಡಿಸಲು ಟ್ರೈಕೋಡರ್ಮಾ ಮಿಶ್ರಿತ ಸಾವಯವ ಗೊಬ್ಬರ ಬಳಸಿ.",
+                        "ತೇವಾಂಶವನ್ನು ಕಾಪಾಡಲು ಮತ್ತು ಮಣ್ಣಿನ ಸವಕಳಿ ತಡೆಯಲು ಸಾಲುಗಳ ನಡುವೆ ಒಣ ಹುಲ್ಲು ಅಥವಾ ಎಲೆಗಳಿಂದ ಮಲ್ಚಿಂಗ್ ಮಾಡಿ.",
+                        "ನೀರು ನಿಲ್ಲದಂತೆ ಹೊಲದಲ್ಲಿ ಸಮರ್ಪಕ ಬಸಿದು ಹೋಗುವ ಕಾಲುವೆಗಳನ್ನು ನಿರ್ಮಿಸಿ ಮತ್ತು ದ್ವಿದಳ ಧಾನ್ಯಗಳೊಂದಿಗೆ ಬೆಳೆ ಪರಿವರ್ತನೆ ಅನುಸರಿಸಿ.",
+                    ],
+                )
+                sec_kvk = format_paragraph_section(
+                    "ತಜ್ಞರ ಮಾರ್ಗದರ್ಶನ",
+                    "ಯಾವುದೇ ರಾಸಾಯನಿಕ ಗೊಬ್ಬರವನ್ನು ಹಾಕುವ ಮೊದಲು ನಿಮ್ಮ ಹತ್ತಿರದ ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರ (KVK) ದಲ್ಲಿ ಮಣ್ಣಿನ pH ಮತ್ತು ಪೋಷಕಾಂಶ ಪರೀಕ್ಷೆ (Soil Health Card) ಮಾಡಿಸಿ.",
+                )
+            else:
+                sec_soil = format_numbered_section(
+                    f"Soil Health & Plant Nutrition ({crop_display})",
+                    [
+                        "Incorporate well-decomposed farmyard manure, compost, or vermicompost before planting to build soil organic matter and beneficial microbial activity.",
+                        "Enrich organic compost with bio-inoculants such as Trichoderma to suppress soil-borne fungal pathogens naturally.",
+                        "Apply organic mulch around root zones to moderate soil temperature, preserve moisture, and reduce rain-splash pathogen transfer.",
+                        "Rotate crops with legumes or non-host species each season and maintain well-drained raised beds to prevent root suffocation.",
+                    ],
+                )
+                sec_kvk = format_paragraph_section(
+                    "Expert Guidance",
+                    "Get a laboratory soil test (pH, EC, organic carbon, and NPK) through your local Krishi Vigyan Kendra (KVK) or Soil Health Card center before applying mineral fertilizers.",
+                )
+            sections = [sec_soil, sec_kvk]
+
+        # 4. Leaf Yellowing (Chlorosis) Differential Diagnostics
+        elif is_leaf_yellowing:
+            topic = "leaf_yellowing_diagnostics"
+            rel_cause = deduplicate_recommendations(raw_causes)[:1]
+            if is_kn:
+                yel_pts = [
+                    "ಪೋಷಕಾಂಶಗಳ ಕೊರತೆ: ಹಳೆಯ ಕೆಳಗಿನ ಎಲೆಗಳು ಹಳದಿಯಾಗುತ್ತಿದ್ದರೆ ಸಾರಜನಕ (Nitrogen) ಅಥವಾ ಮೆಗ್ನೀಸಿಯಮ್ ಕೊರತೆಯ ಸೂಚನೆಯಾಗಿರಬಹುದು; ಹೊಸ ಕುಡಿಗಳು ಹಳದಿಯಾಗಿದ್ದರೆ ಕಬ್ಬಿಣ (Iron) ಕೊರತೆ ಇರಬಹುದು.",
+                    "ನೀರಾವರಿ ಮತ್ತು ಬೇರಿನ ಒತ್ತಡ: ಅತಿಯಾದ ನೀರು ಅಥವಾ ಮಣ್ಣಿನಲ್ಲಿ ನೀರು ನಿಲ್ಲುವುದರಿಂದ ಬೇರುಗಳಿಗೆ ಆಮ್ಲಜನಕದ ಕೊರತೆಯಾಗಿ ಎಲೆಗಳು ಹಳದಿಯಾಗುತ್ತವೆ.",
+                    f"ರೋಗ ಮತ್ತು ಕೀಟ ಬಾಧೆ: {crop_display} ಬೆಳೆಯಲ್ಲಿ ಶಿಲೀಂಧ್ರ ಚುಕ್ಕೆಗಳು, ಬೇರು ಕೊಳೆ ಅಥವಾ ಬಿಳಿನೊಣ/ನುಸಿಗಳಂತಹ ರಸ ಹೀರುವ ಕೀಟಗಳಿಂದಲೂ ಎಲೆಗಳು ಹಳದಿಯಾಗಬಹುದು ({pathogen}).",
+                ]
+                for rc in rel_cause:
+                    yel_pts.append(f"ಪ್ರಸ್ತುತ ದಾಖಲೆ ಸಂದರ್ಭ ({disease_display}): {rc}")
+                sec_yel = format_numbered_section(f"ಎಲೆ ಹಳದಿಯಾಗಲು ಪ್ರಮುಖ ಕಾರಣಗಳು ({crop_display})", yel_pts)
+                sec_kvk = format_paragraph_section(
+                    "ತಜ್ಞರ ಮಾರ್ಗದರ್ಶನ",
+                    f"ಎಲೆಗಳ ಕೆಳಭಾಗದಲ್ಲಿ ಕೀಟಗಳು ಅಥವಾ ಚುಕ್ಕೆಗಳಿವೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ. ನಿಖರ ಪೋಷಕಾಂಶ ಮತ್ತು ರೋಗ ಪರೀಕ್ಷೆಗೆ PlantAI ನಲ್ಲಿ ಸ್ಪಷ್ಟ ಎಲೆಯ ಫೋಟೋ ಪರೀಕ್ಷಿಸಿ ಅಥವಾ KVK ಸಂಪರ್ಕಿಸಿ. {kvk_guidance}",
+                )
+            else:
+                yel_pts = [
+                    "Nutrient Deficiencies: Uniform yellowing starting on older lower leaves often indicates nitrogen or magnesium deficiency, whereas interveinal yellowing on young upper shoots points toward iron deficiency or soil pH lockup.",
+                    "Water & Root Zone Stress: Overwatering, compacted soil, or poor drainage suffocates feeder roots and rapidly triggers foliar chlorosis.",
+                    f"Foliar Disease & Sap-Sucking Pests: Fungal leaf spots/blights, vascular wilt, spider mites, whiteflies, and viral infections (including conditions tracked in {crop_display}, such as {disease_display}) frequently start with chlorotic yellowing.",
+                ]
+                for rc in rel_cause:
+                    yel_pts.append(f"Context Note ({disease_display}): {rc}")
+                sec_yel = format_numbered_section(f"Causes of Leaf Yellowing ({crop_display})", yel_pts)
+                sec_kvk = format_paragraph_section(
+                    "Expert Guidance",
+                    f"Check leaf undersides for mites/whiteflies, feel the root zone for waterlogging, and upload 1–3 clear daylight leaf photos in Live Diagnosis or visit your local KVK for soil and foliar testing. {kvk_guidance}",
+                )
+            sections = [sec_yel, sec_kvk]
+
+        # 5. Irrigation & Water Management
+        elif is_irrigation and not is_control and not is_cause and not is_symptom:
+            topic = "irrigation_management"
+            if is_kn:
+                sec_irr = format_numbered_section(
+                    f"ನೀರಾವರಿ ಮತ್ತು ತೇವಾಂಶ ನಿರ್ವಹಣೆ ({crop_display})",
+                    [
+                        "ಎಲೆಗಳನ್ನು ತೋಯಿಸುವ ಓವರ್‌ಹೆಡ್ ಸಿಂಪಡಣೆಗಿಂತ ನೇರವಾಗಿ ಬೇರಿನ ಭಾಗಕ್ಕೆ ಹನಿ ನೀರಾವರಿ (Drip Irrigation) ಬಳಸಿ — ಇದು ಎಲೆ ರೋಗಗಳನ್ನು ಗಮನಾರ್ಹವಾಗಿ ಕಡಿಮೆ ಮಾಡುತ್ತದೆ.",
+                        "ಬೆಳಗಿನ ಜಾವ ನೀರು ಹಾಯಿಸಿ, ಇದರಿಂದ ಸೂರ್ಯನ ಬಿಸಿಲಿನಲ್ಲಿ ಎಲೆಗಳ ಮೇಲಿನ ತೇವಾಂಶ ಬೇಗನೆ ಒಣಗುತ್ತದೆ.",
+                        "ಮುಂದಿನ ನೀರಾವರಿಗೂ ಮುನ್ನ ಮಣ್ಣಿನ ಮೇಲ್ಭಾಗ ಸ್ವಲ್ಪ ಒಣಗಿದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ ನೀರು ನಿಲ್ಲದಂತೆ ನೋಡಿಕೊಳ್ಳಿ.",
+                    ],
+                )
+                sec_kvk = format_paragraph_section("ತಜ್ಞರ ಮಾರ್ಗದರ್ಶನ", f"{kvk_guidance}")
+            else:
+                sec_irr = format_numbered_section(
+                    f"Irrigation & Water Management ({crop_display})",
+                    [
+                        "Prefer ground-level drip or furrow irrigation at the plant base rather than overhead sprinklers so foliage stays dry.",
+                        "Irrigate during early morning hours so any moisture evaporates rapidly after sunrise, limiting fungal and bacterial infection windows.",
+                        "Monitor topsoil moisture depth before watering and maintain drainage channels to prevent root-zone waterlogging.",
+                    ],
+                )
+                sec_kvk = format_paragraph_section("Expert Guidance", f"{kvk_guidance}")
+            sections = [sec_irr, sec_kvk]
+
+        # 6. Causes & Pathogen
         elif is_cause:
             topic = "causes_and_pathogen"
             if is_healthy:
@@ -888,7 +1079,61 @@ class AdvisoryAgent:
                     )
                 sections = [sec_sym, sec_kvk]
 
-        # 8. Cultural Management / How to Control
+        # 8. Crop Monitoring & Scouting Frequency
+        elif is_monitoring:
+            topic = "crop_monitoring"
+            if is_healthy:
+                if is_kn:
+                    mon_pts = [
+                        f"ನಿಯಮಿತ ತಪಾಸಣೆ: ನಿಮ್ಮ ಆರೋಗ್ಯಕರ {crop_display} ಬೆಳೆಯನ್ನು ವಾರಕ್ಕೆ ಕನಿಷ್ಠ ೨ ಬಾರಿ (ಪ್ರತಿ ೩–೪ ದಿನಗಳಿಗೊಮ್ಮೆ) ಬೆಳಗಿನ ಸಮಯದಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.",
+                        "ಮಳೆಗಾಲ ಅಥವಾ ಹೆಚ್ಚಿನ ತೇವಾಂಶವಿರುವ ದಿನಗಳಲ್ಲಿ ಪ್ರತಿ ೨ ದಿನಗಳಿಗೊಮ್ಮೆ ಎಲೆಗಳ ಕೆಳಭಾಗ ಮತ್ತು ಕಾಂಡಗಳನ್ನು ಗಮನಿಸಿ.",
+                        *(deduplicate_recommendations(raw_prevent)[:1]),
+                    ]
+                    sec_mon = format_numbered_section(f"ಬೆಳೆ ಮೇಲ್ವಿಚಾರಣೆ ವೇಳಾಪಟ್ಟಿ ({crop_display})", mon_pts)
+                    sec_kvk = format_paragraph_section("ತಜ್ಞರ ಮಾರ್ಗದರ್ಶನ", "ಪ್ರತಿ ಸುತ್ತಿನಲ್ಲೂ ಆರಂಭಿಕ ಚುಕ್ಕೆಗಳು ಅಥವಾ ಕೀಟಗಳು ಕಂಡುಬಂದರೆ ತಕ್ಷಣ ಫೋಟೋ ತೆಗೆದು PlantAI ನಲ್ಲಿ ಪರೀಕ್ಷಿಸಿ.")
+                else:
+                    mon_pts = [
+                        f"Routine Scouting Cadence: Inspect your healthy {crop_display} field at least 2 times per week (every 3–4 days) during early morning light.",
+                        "After heavy rainfall, overhead irrigation, or prolonged high humidity, step up canopy and lower-leaf checks to every 2 days.",
+                        *(deduplicate_recommendations(raw_prevent)[:1]),
+                    ]
+                    sec_mon = format_numbered_section(f"Crop Monitoring Schedule ({crop_display})", mon_pts)
+                    sec_kvk = format_paragraph_section("Expert Guidance", "Keep a brief log of weather shifts and immediately re-scan any suspicious leaf changes in PlantAI.")
+                sections = [sec_mon, sec_kvk]
+            else:
+                watch_signs = deduplicate_recommendations(raw_symptoms)[:2]
+                trigger_conds = deduplicate_recommendations(raw_causes, seen_corpus=watch_signs)[:1]
+                if is_kn:
+                    mon_pts = [
+                        f"ಸಕ್ರಿಯ ರೋಗ ಮೇಲ್ವಿಚಾರಣೆ: {crop_display} ಬೆಳೆಯಲ್ಲಿ {disease_display} ಪತ್ತೆಯಾಗಿರುವುದರಿಂದ ಮುಂದಿನ ೧೦–೧೪ ದಿನಗಳವರೆಗೆ ಪ್ರತಿ ೨೪ ರಿಂದ ೪೮ ಗಂಟೆಗಳಿಗೊಮ್ಮೆ (ಪ್ರತಿ ೧–೨ ದಿನಕ್ಕೊಮ್ಮೆ) ಹೊಲವನ್ನು ಪರಿಶೀಲಿಸಿ.",
+                        "ಬಾಧಿತ ಗಿಡಗಳ ಕೆಳಗಿನ ಎಲೆಗಳು ಮತ್ತು ಪಕ್ಕದ ಆರೋಗ್ಯಕರ ಸಾಲುಗಳಲ್ಲಿ ಹೊಸ ಕಲೆಗಳು ಕಾಣಿಸಿಕೊಳ್ಳುತ್ತಿವೆಯೇ ಎಂದು ಎಚ್ಚರಿಕೆಯಿಂದ ಗಮನಿಸಿ.",
+                    ]
+                    for w in watch_signs:
+                        mon_pts.append(f"ಗಮನಿಸಬೇಕಾದ ಲಕ್ಷಣ: {w}")
+                    for c in trigger_conds:
+                        mon_pts.append(f"ಹೆಚ್ಚಿನ ನಿಗಾ ವಹಿಸಬೇಕಾದ ಪರಿಸ್ಥಿತಿ: {c}")
+                    sec_mon = format_numbered_section(f"ಬೆಳೆ ಮೇಲ್ವಿಚಾರಣೆ ವೇಳಾಪಟ್ಟಿ ({crop_display})", mon_pts)
+                    sec_kvk = format_paragraph_section(
+                        "ತಜ್ಞರ ಮಾರ್ಗದರ್ಶನ",
+                        f"ಎರಡು ಸತತ ತಪಾಸಣೆಗಳಲ್ಲಿ ರೋಗದ ಹರಡುವಿಕೆ ಹೆಚ್ಚಾದರೆ ತಕ್ಷಣ ನಿಮ್ಮ ಹತ್ತಿರದ ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರ (KVK) ಸಂಪರ್ಕಿಸಿ. {kvk_guidance}",
+                    )
+                else:
+                    mon_pts = [
+                        f"Active Outbreak Cadence: Because {disease_display} is present in {crop_display}, inspect affected rows and neighboring healthy plants every 24–48 hours for the next 10–14 days.",
+                        "Check lower canopy foliage, leaf undersides, and plant borders first—re-scan 1–3 leaves after 3–5 days to track whether spread is slowing.",
+                    ]
+                    for w in watch_signs:
+                        mon_pts.append(f"Early Sign to Watch For: {w}")
+                    for c in trigger_conds:
+                        mon_pts.append(f"High-Risk Weather Trigger: {c}")
+                    sec_mon = format_numbered_section(f"Crop Monitoring Schedule ({crop_display})", mon_pts)
+                    sec_kvk = format_paragraph_section(
+                        "Expert Guidance",
+                        f"If new lesions expand across fresh upper leaves over two consecutive checks, consult your local Krishi Vigyan Kendra (KVK). {kvk_guidance}",
+                    )
+                sections = [sec_mon, sec_kvk]
+
+        # 9. Cultural Management / How to Control
         elif is_control:
             topic = "cultural_management"
             if is_healthy:
@@ -938,7 +1183,7 @@ class AdvisoryAgent:
                     sec_kvk = format_paragraph_section("Expert Guidance", f"{kvk_guidance}")
                 sections = [s for s in [sec_mgmt, sec_prev, sec_kvk] if s]
 
-        # 9. General Overview / Other Questions
+        # 10. General Overview / Other Questions
         else:
             topic = "general_overview"
             if is_healthy:

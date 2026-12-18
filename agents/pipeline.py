@@ -37,7 +37,7 @@ class PlantDiseasePipeline:
     def process_submission(
         self,
         images_bytes: List[bytes],
-        crop_hint: str = "Tomato",
+        crop_hint: Optional[str] = None,
         language: str = "en"
     ) -> Dict[str, Any]:
         """

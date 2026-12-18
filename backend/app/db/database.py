@@ -7,6 +7,7 @@ Maintains backward compatibility with synchronous callers.
 
 import logging
 import threading
+from datetime import datetime, timezone
 from typing import Optional, Dict, Any
 import psycopg2
 from psycopg2.extras import RealDictCursor
@@ -136,6 +137,30 @@ def init_db(force: bool = False):
             );
         """)
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_farmers_email ON farmers(email);")
+        # Minimal non-destructive mobile verification columns (preserves all existing records)
+        cursor.execute("ALTER TABLE farmers ADD COLUMN IF NOT EXISTS mobile_verified BOOLEAN NOT NULL DEFAULT FALSE;")
+        cursor.execute("ALTER TABLE farmers ADD COLUMN IF NOT EXISTS mobile_verified_at TIMESTAMP WITHOUT TIME ZONE;")
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS mobile_verification_sessions (
+                id SERIAL PRIMARY KEY,
+                session_token_hash VARCHAR(64) UNIQUE NOT NULL,
+                phone_e164 VARCHAR(20) NOT NULL,
+                otp_hash VARCHAR(64),
+                otp_provider VARCHAR(20) NOT NULL DEFAULT 'dev',
+                send_count INTEGER NOT NULL DEFAULT 0,
+                last_sent_at TIMESTAMP WITHOUT TIME ZONE,
+                verify_attempts INTEGER NOT NULL DEFAULT 0,
+                verified_at TIMESTAMP WITHOUT TIME ZONE,
+                expires_at TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+                consumed_at TIMESTAMP WITHOUT TIME ZONE,
+                client_ip VARCHAR(64),
+                created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
+            );
+        """)
+        cursor.execute("ALTER TABLE mobile_verification_sessions ADD COLUMN IF NOT EXISTS otp_hash VARCHAR(64);")
+        cursor.execute("ALTER TABLE mobile_verification_sessions ADD COLUMN IF NOT EXISTS otp_provider VARCHAR(20) NOT NULL DEFAULT 'dev';")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_otp_sessions_phone_sent ON mobile_verification_sessions(phone_e164, last_sent_at);")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_otp_sessions_ip_sent ON mobile_verification_sessions(client_ip, last_sent_at);")
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS diagnosis_history (
                 id SERIAL PRIMARY KEY,
@@ -184,7 +209,7 @@ def get_farmer_by_email(email: str) -> Optional[Dict[str, Any]]:
         cursor = conn.cursor()
         cursor.execute(
             """
-            SELECT id, full_name, email, mobile_number, hashed_password, preferred_language, is_active, created_at
+            SELECT id, full_name, email, mobile_number, mobile_verified, mobile_verified_at, hashed_password, preferred_language, is_active, created_at
             FROM farmers
             WHERE LOWER(email) = LOWER(%s)
             """,
@@ -206,7 +231,7 @@ def get_farmer_by_id(farmer_id: int) -> Optional[Dict[str, Any]]:
         cursor = conn.cursor()
         cursor.execute(
             """
-            SELECT id, full_name, email, mobile_number, hashed_password, preferred_language, is_active, created_at
+            SELECT id, full_name, email, mobile_number, mobile_verified, mobile_verified_at, hashed_password, preferred_language, is_active, created_at
             FROM farmers
             WHERE id = %s
             """,
@@ -226,6 +251,8 @@ def create_farmer(
     mobile_number: str,
     hashed_password: str,
     preferred_language: str = "en",
+    mobile_verified: bool = False,
+    mobile_verified_at: Optional[datetime] = None,
 ) -> Dict[str, Any]:
     """Create a new farmer record in the database."""
     init_db()
@@ -234,14 +261,16 @@ def create_farmer(
         cursor = conn.cursor()
         cursor.execute(
             """
-            INSERT INTO farmers (full_name, email, mobile_number, hashed_password, preferred_language, is_active)
-            VALUES (%s, %s, %s, %s, %s, TRUE)
-            RETURNING id, full_name, email, mobile_number, preferred_language, is_active, created_at;
+            INSERT INTO farmers (full_name, email, mobile_number, mobile_verified, mobile_verified_at, hashed_password, preferred_language, is_active)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, TRUE)
+            RETURNING id, full_name, email, mobile_number, mobile_verified, mobile_verified_at, preferred_language, is_active, created_at;
             """,
             (
                 full_name.strip(),
                 email.strip().lower(),
                 mobile_number.strip(),
+                bool(mobile_verified),
+                mobile_verified_at,
                 hashed_password,
                 preferred_language,
             ),
@@ -249,6 +278,282 @@ def create_farmer(
         created_row = cursor.fetchone()
         conn.commit()
         return dict(created_row)
+    finally:
+        conn.close()
+
+
+def _utc_now_naive() -> datetime:
+    """Return timezone-naive UTC datetime for consistent PostgreSQL TIMESTAMP comparisons."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def get_latest_otp_send_at(phone_e164: str) -> Optional[datetime]:
+    """Return the most recent OTP send timestamp for a given phone number."""
+    init_db()
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT MAX(last_sent_at) AS latest_sent
+            FROM mobile_verification_sessions
+            WHERE phone_e164 = %s
+            """,
+            (phone_e164,),
+        )
+        row = cursor.fetchone()
+        return row["latest_sent"] if row and row["latest_sent"] else None
+    finally:
+        conn.close()
+
+
+def count_recent_otp_sends(
+    phone_e164: str,
+    client_ip: str,
+    since_dt: datetime,
+) -> Dict[str, int]:
+    """Count total OTP send events in the rolling window for phone and IP."""
+    init_db()
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT COALESCE(SUM(send_count), 0) AS phone_sends
+            FROM mobile_verification_sessions
+            WHERE phone_e164 = %s AND last_sent_at >= %s
+            """,
+            (phone_e164, since_dt),
+        )
+        phone_sends = int(cursor.fetchone()["phone_sends"] or 0)
+
+        ip_sends = 0
+        if client_ip:
+            cursor.execute(
+                """
+                SELECT COALESCE(SUM(send_count), 0) AS ip_sends
+                FROM mobile_verification_sessions
+                WHERE client_ip = %s AND last_sent_at >= %s
+                """,
+                (client_ip, since_dt),
+            )
+            ip_sends = int(cursor.fetchone()["ip_sends"] or 0)
+
+        return {"phone_sends": phone_sends, "ip_sends": ip_sends}
+    finally:
+        conn.close()
+
+
+def create_or_refresh_otp_session(
+    session_token_hash: str,
+    phone_e164: str,
+    expires_at: datetime,
+    sent_at: datetime,
+    client_ip: str = "",
+    existing_token_hash: Optional[str] = None,
+    otp_hash: Optional[str] = None,
+    otp_provider: str = "dev",
+) -> Dict[str, Any]:
+    """
+    Create a new hashed OTP verification session, or refresh an existing unconsumed session
+    belonging to the exact same phone number. Never stores plaintext session tokens or OTP codes.
+    """
+    init_db()
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        if existing_token_hash:
+            cursor.execute(
+                """
+                UPDATE mobile_verification_sessions
+                SET session_token_hash = %s,
+                    otp_hash = %s,
+                    otp_provider = %s,
+                    send_count = send_count + 1,
+                    last_sent_at = %s,
+                    verify_attempts = 0,
+                    verified_at = NULL,
+                    expires_at = %s,
+                    client_ip = %s
+                WHERE session_token_hash = %s
+                  AND phone_e164 = %s
+                  AND consumed_at IS NULL
+                RETURNING id, phone_e164, otp_provider, send_count, last_sent_at, verify_attempts, verified_at, expires_at, consumed_at;
+                """,
+                (
+                    session_token_hash,
+                    otp_hash,
+                    otp_provider,
+                    sent_at,
+                    expires_at,
+                    client_ip[:64],
+                    existing_token_hash,
+                    phone_e164,
+                ),
+            )
+            updated = cursor.fetchone()
+            if updated:
+                conn.commit()
+                return dict(updated)
+
+        cursor.execute(
+            """
+            INSERT INTO mobile_verification_sessions (
+                session_token_hash, phone_e164, otp_hash, otp_provider, send_count, last_sent_at,
+                verify_attempts, verified_at, expires_at, consumed_at, client_ip, created_at
+            )
+            VALUES (%s, %s, %s, %s, 1, %s, 0, NULL, %s, NULL, %s, %s)
+            RETURNING id, phone_e164, otp_provider, send_count, last_sent_at, verify_attempts, verified_at, expires_at, consumed_at;
+            """,
+            (session_token_hash, phone_e164, otp_hash, otp_provider, sent_at, expires_at, client_ip[:64], sent_at),
+        )
+        row = cursor.fetchone()
+        conn.commit()
+        return dict(row)
+    finally:
+        conn.close()
+
+
+def get_otp_session_by_token_hash(session_token_hash: str) -> Optional[Dict[str, Any]]:
+    """Retrieve a mobile verification session using its SHA-256 token digest."""
+    init_db()
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT id, phone_e164, otp_hash, otp_provider, send_count, last_sent_at, verify_attempts,
+                   verified_at, expires_at, consumed_at, client_ip, created_at
+            FROM mobile_verification_sessions
+            WHERE session_token_hash = %s
+            """,
+            (session_token_hash,),
+        )
+        row = cursor.fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def increment_otp_verify_attempt(session_id: int, max_attempts: int) -> Optional[int]:
+    """
+    Atomically increment verify_attempts if below max_attempts.
+    Returns the new attempt count, or None if the limit was already reached.
+    """
+    init_db()
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            UPDATE mobile_verification_sessions
+            SET verify_attempts = verify_attempts + 1
+            WHERE id = %s
+              AND verify_attempts < %s
+              AND consumed_at IS NULL
+            RETURNING verify_attempts;
+            """,
+            (session_id, max_attempts),
+        )
+        row = cursor.fetchone()
+        conn.commit()
+        return int(row["verify_attempts"]) if row else None
+    finally:
+        conn.close()
+
+
+def mark_otp_session_verified(
+    session_id: int,
+    verified_at: datetime,
+    expires_at: datetime,
+) -> bool:
+    """Mark an unconsumed verification session as verified and purge any OTP hash."""
+    init_db()
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            UPDATE mobile_verification_sessions
+            SET verified_at = %s,
+                expires_at = %s,
+                otp_hash = NULL
+            WHERE id = %s
+              AND consumed_at IS NULL
+              AND verified_at IS NULL
+            RETURNING id;
+            """,
+            (verified_at, expires_at, session_id),
+        )
+        row = cursor.fetchone()
+        conn.commit()
+        return bool(row)
+    finally:
+        conn.close()
+
+
+def register_verified_farmer(
+    session_token_hash: str,
+    phone_e164: str,
+    full_name: str,
+    email: str,
+    hashed_password: str,
+    preferred_language: str = "en",
+) -> Optional[Dict[str, Any]]:
+    """
+    Atomically consume a verified, unexpired, unused OTP session bound to the exact
+    phone_e164 and insert the new farmer row in ONE PostgreSQL transaction.
+    Returns None if the session is missing, unverified, expired, mismatched, or already used.
+    Rolls back session consumption automatically if the INSERT fails.
+    """
+    init_db()
+    now_dt = _utc_now_naive()
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            UPDATE mobile_verification_sessions
+            SET consumed_at = %s
+            WHERE session_token_hash = %s
+              AND phone_e164 = %s
+              AND verified_at IS NOT NULL
+              AND consumed_at IS NULL
+              AND expires_at > %s
+            RETURNING id, verified_at;
+            """,
+            (now_dt, session_token_hash, phone_e164, now_dt),
+        )
+        consumed = cursor.fetchone()
+        if not consumed:
+            conn.rollback()
+            return None
+
+        cursor.execute(
+            """
+            INSERT INTO farmers (
+                full_name, email, mobile_number, mobile_verified, mobile_verified_at,
+                hashed_password, preferred_language, is_active
+            )
+            VALUES (%s, %s, %s, TRUE, %s, %s, %s, TRUE)
+            RETURNING id, full_name, email, mobile_number, mobile_verified, mobile_verified_at,
+                      preferred_language, is_active, created_at;
+            """,
+            (
+                full_name.strip(),
+                email.strip().lower(),
+                phone_e164,
+                consumed["verified_at"],
+                hashed_password,
+                preferred_language,
+            ),
+        )
+        created_row = cursor.fetchone()
+        conn.commit()
+        return dict(created_row)
+    except Exception:
+        conn.rollback()
+        raise
     finally:
         conn.close()
 

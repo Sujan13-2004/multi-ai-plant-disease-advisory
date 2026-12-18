@@ -1,0 +1,100 @@
+/* Original PlantAI Brand Wordmark & SVG Logo Styles */
+
+.plantai-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  user-select: none;
+}
+
+.plantai-logo-svg-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(3, 59, 39, 0.24);
+}
+
+.plantai-wordmark-col {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  min-width: 0;
+}
+
+.plantai-wordmark-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.plantai-wordmark-text {
+  font-size: 1.18rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.size-sm .plantai-wordmark-text {
+  font-size: 1.04rem;
+}
+
+.size-lg .plantai-wordmark-text {
+  font-size: 1.38rem;
+}
+
+.tone-light .plantai-wordmark-text {
+  color: var(--text-forest);
+}
+
+.tone-light .plantai-wordmark-ai {
+  color: var(--emerald-secondary);
+}
+
+.tone-on-dark .plantai-wordmark-text {
+  color: #ffffff;
+}
+
+.tone-on-dark .plantai-wordmark-ai {
+  color: var(--lime-accent);
+}
+
+.plantai-brand-chip {
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.12rem 0.46rem;
+  border-radius: 9999px;
+}
+
+.tone-light .plantai-brand-chip {
+  background: var(--light-green);
+  color: var(--forest-primary);
+  border: 1px solid var(--border-green);
+}
+
+[data-theme='dark'] .tone-light .plantai-brand-chip {
+  color: var(--lime-accent);
+}
+
+.tone-on-dark .plantai-brand-chip {
+  background: rgba(163, 230, 53, 0.18);
+  color: #ecfccb;
+  border: 1px solid rgba(163, 230, 53, 0.45);
+}
+
+.plantai-wordmark-sub {
+  font-size: 0.71rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tone-light .plantai-wordmark-sub {
+  color: var(--text-muted);
+}
+
+.tone-on-dark .plantai-wordmark-sub {
+  color: #bbf7d0;
+}

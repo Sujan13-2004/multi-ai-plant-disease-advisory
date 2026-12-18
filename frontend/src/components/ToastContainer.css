@@ -1,0 +1,100 @@
+/* Toast Notification Stack & ErrorBoundary Fallback */
+
+.plant-toast-stack {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-width: 360px;
+  pointer-events: none;
+}
+
+.plant-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.78rem 1rem;
+  border-radius: 12px;
+  background: var(--deep-forest);
+  color: #ffffff;
+  border: 1px solid rgba(163, 230, 53, 0.45);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.plant-toast.toast-success .toast-icon {
+  color: var(--lime-accent);
+}
+
+.plant-toast.toast-info .toast-icon {
+  color: #6ee7b7;
+}
+
+.plant-toast.toast-error {
+  background: #7f1d1d;
+  border-color: #fca5a5;
+}
+
+.plant-toast.toast-error .toast-icon {
+  color: #fecaca;
+}
+
+.toast-msg {
+  flex: 1;
+}
+
+.toast-close {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+  display: inline-flex;
+  padding: 0.2rem;
+}
+
+.plant-error-boundary {
+  padding: 2rem 1rem;
+  display: flex;
+  justify-content: center;
+}
+
+.eb-card {
+  max-width: 480px;
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+}
+
+.eb-icon {
+  color: var(--danger-text);
+  margin-bottom: 0.65rem;
+}
+
+.eb-card h2 {
+  margin: 0 0 0.45rem 0;
+  font-size: 1.15rem;
+  color: var(--text-main);
+}
+
+.eb-card p {
+  margin: 0 0 1.2rem 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 600px) {
+  .plant-toast-stack {
+    left: 1rem;
+    right: 1rem;
+    max-width: none;
+  }
+}

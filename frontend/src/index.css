@@ -1,107 +1,514 @@
+@font-face {
+  font-family: 'Noto Sans';
+  src: url('/fonts/NotoSans-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Sans';
+  src: url('/fonts/NotoSans-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Sans Kannada';
+  src: url('/fonts/NotoSansKannada-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Sans Kannada';
+  src: url('/fonts/NotoSansKannada-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  /* PlantAI Brand Green Palette (Exact Design System Specification) */
+  --sidebar-bg: #064e32;
+  --sidebar-hover: #087a45;
+  --sidebar-active: #16a34a;
+  --forest-primary: #064e32;
+  --deep-forest: #043d27;
+  --emerald-secondary: #087a45;
+  --bright-green: #16a34a;
+  --lime-accent: #a3e635;
+  --light-green: #e9f8ee;
+  --bg-app: #f0f8f1;
+  --bg-surface: #ffffff;
+  --bg-subtle: #e9f8ee;
+  --bg-muted: #f7fbf8;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --forest-950: #043d27;
+  --forest-900: #064e32;
+  --forest-800: #08683c;
+  --forest-700: #087a45;
+  --green-600: #16a34a;
+  --green-500: #22c55e;
+  --green-200: #bbf7d0;
+  --green-100: #e9f8ee;
+  --green-50: #f0f8f1;
+  --lime-soft: #ecfccb;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
+  --text-main: #173b2a;
+  --text-forest: #064e32;
+  --text-body: #254837;
+  --text-muted: #668071;
+
+  --border-light: #dce9df;
+  --border-green: #b7dfc4;
+
+  --danger-text: #b91c1c;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+
+  --warn-text: #b45309;
+  --warn-bg: #fffbeb;
+  --warn-border: #fde68a;
+
+  --info-text: #047857;
+  --info-bg: #ecfdf5;
+  --info-border: #a7f3d0;
+
+  --shadow-xs: 0 1px 2px rgba(6, 78, 50, 0.04);
+  --shadow-sm: 0 2px 10px rgba(6, 78, 50, 0.05), 0 1px 2px rgba(6, 78, 50, 0.03);
+  --shadow-md: 0 8px 24px rgba(6, 78, 50, 0.08);
+  --shadow-lg: 0 16px 38px rgba(6, 78, 50, 0.12);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  /* Reusable Agricultural Glassmorphism Tokens */
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-bg-soft: rgba(240, 248, 241, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.76);
+  --glass-blur: blur(14px) saturate(135%);
+  --glass-shadow: 0 12px 32px rgba(6, 56, 36, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --page-scrim: linear-gradient(
+    180deg,
+    rgba(240, 248, 241, 0.14) 0%,
+    rgba(240, 248, 241, 0.24) 45%,
+    rgba(240, 248, 241, 0.44) 100%
+  );
+  --public-hero-scrim: linear-gradient(
+    180deg,
+    rgba(4, 44, 28, 0.58) 0%,
+    rgba(6, 52, 34, 0.24) 40%,
+    rgba(240, 248, 241, 0.16) 100%
+  );
+
+  --font-sans: 'Inter', 'Noto Sans', 'Noto Sans Kannada', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  color-scheme: light;
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  color: var(--text-main);
+  background-color: var(--bg-app);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-app: #041911;
+  --bg-surface: #09261b;
+  --bg-subtle: #0e3526;
+  --bg-muted: #061d14;
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+  --forest-950: #02120c;
+  --forest-900: #064e32;
+  --forest-800: #076b43;
+  --forest-700: #078a50;
+  --green-200: #165e3d;
+  --green-100: #0e3b28;
+  --green-50: #082a1c;
+  --lime-soft: rgba(163, 230, 53, 0.14);
+
+  --text-main: #ecfdf5;
+  --text-forest: #a3e635;
+  --text-body: #cde5d7;
+  --text-muted: #86ab95;
+
+  --border-light: #164431;
+  --border-green: #1d5d43;
+
+  --danger-text: #fca5a5;
+  --danger-bg: rgba(185, 28, 28, 0.18);
+  --danger-border: rgba(248, 113, 113, 0.35);
+
+  --warn-text: #fcd34d;
+  --warn-bg: rgba(180, 83, 9, 0.2);
+  --warn-border: rgba(251, 191, 36, 0.35);
+
+  --info-text: #6ee7b7;
+  --info-bg: rgba(7, 138, 80, 0.2);
+  --info-border: rgba(110, 231, 183, 0.3);
+
+  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.38);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 46px rgba(0, 0, 0, 0.55);
+
+  --glass-bg: rgba(9, 38, 27, 0.62);
+  --glass-bg-strong: rgba(9, 38, 27, 0.76);
+  --glass-bg-soft: rgba(6, 28, 20, 0.54);
+  --glass-border: rgba(233, 248, 238, 0.18);
+  --glass-blur: blur(14px) saturate(128%);
+  --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --page-scrim: linear-gradient(
+    180deg,
+    rgba(4, 25, 17, 0.24) 0%,
+    rgba(4, 25, 17, 0.32) 48%,
+    rgba(4, 25, 17, 0.46) 100%
+  );
+  --public-hero-scrim: linear-gradient(
+    180deg,
+    rgba(3, 28, 18, 0.58) 0%,
+    rgba(4, 25, 17, 0.32) 44%,
+    rgba(4, 25, 17, 0.5) 100%
+  );
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
 body {
   margin: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  transition: background-color 0.22s ease, color 0.22s ease;
 }
 
 #root {
   width: 100%;
-  min-height: 100svh;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+:focus-visible {
+  outline: 2px solid var(--emerald-secondary);
+  outline-offset: 2px;
+}
+
+/* Shared Progress & Motion Utilities */
+.motion-progress-track {
+  width: 100%;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-light);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.motion-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--forest-primary) 0%, var(--emerald-secondary) 65%, var(--lime-accent) 100%);
+}
+
+.motion-progress-fill.bar-lime {
+  background: linear-gradient(90deg, var(--emerald-secondary) 0%, var(--lime-accent) 100%);
+}
+
+.motion-progress-fill.bar-amber {
+  background: linear-gradient(90deg, #d97706 0%, #fbbf24 100%);
+}
+
+.motion-progress-fill.bar-danger {
+  background: linear-gradient(90deg, #dc2626 0%, #f87171 100%);
+}
+
+/* Floating Botanical Backdrop Elements */
+.floating-botanical-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.botanical-orb {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(163, 230, 53, 0.24) 0%, rgba(7, 138, 80, 0.04) 70%, transparent 100%);
+}
+
+.botanical-orb.orb-1 {
+  width: 240px;
+  height: 240px;
+  top: -70px;
+  right: 12%;
+}
+
+.botanical-orb.orb-2 {
+  width: 180px;
+  height: 180px;
+  bottom: -60px;
+  left: 8%;
+}
+
+/* Loading Skeletons */
+.plant-skeleton-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.plant-skeleton-line {
+  width: 100%;
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    90deg,
+    var(--bg-subtle) 0%,
+    var(--green-100) 50%,
+    var(--bg-subtle) 100%
+  );
+  background-size: 200% 100%;
+  animation: plantSkeleton 1.4s ease-in-out infinite;
+}
+
+@keyframes plantSkeleton {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
   }
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
+
+@keyframes plantFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
-p {
+
+.page-transition {
+  animation: plantFadeUp 0.24s ease-out;
+}
+
+/* Shared Full-Page Agricultural Photo Backdrop & Glassmorphism System */
+.agri-backdrop-shell {
+  position: relative;
+  min-height: 100%;
+  background-color: var(--bg-app);
+  background-image: var(--page-scrim), var(--page-bg-url);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  --bg-surface: rgba(255, 255, 255, 0.78);
+  --bg-muted: rgba(244, 250, 245, 0.68);
+  --bg-subtle: rgba(233, 248, 238, 0.68);
+  --border-light: rgba(255, 255, 255, 0.74);
+  --shadow-sm: var(--glass-shadow);
+  --shadow-md: 0 16px 40px rgba(6, 56, 36, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.76);
+}
+
+[data-theme='dark'] .agri-backdrop-shell {
+  --bg-surface: rgba(9, 38, 27, 0.6);
+  --bg-muted: rgba(6, 28, 20, 0.54);
+  --bg-subtle: rgba(14, 53, 38, 0.58);
+  --border-light: rgba(233, 248, 238, 0.18);
+  --shadow-sm: var(--glass-shadow);
+  --shadow-md: 0 20px 44px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+@media (min-width: 961px) {
+  .agri-backdrop-shell {
+    background-attachment: fixed;
+  }
+}
+
+.agri-backdrop-shell.hero-scrim {
+  background-image: var(--public-hero-scrim), var(--page-bg-url);
+}
+
+.agri-section-band {
+  position: relative;
+  width: 100%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-image: var(--page-scrim), var(--section-bg-url);
+  padding: 2.85rem 0;
+  --bg-surface: rgba(255, 255, 255, 0.8);
+  --bg-muted: rgba(244, 250, 245, 0.72);
+  --bg-subtle: rgba(233, 248, 238, 0.72);
+  --border-light: rgba(255, 255, 255, 0.76);
+  --shadow-sm: var(--glass-shadow);
+}
+
+[data-theme='dark'] .agri-section-band {
+  --bg-surface: rgba(9, 38, 27, 0.62);
+  --bg-muted: rgba(6, 28, 20, 0.56);
+  --bg-subtle: rgba(14, 53, 38, 0.6);
+  --border-light: rgba(233, 248, 238, 0.18);
+  --shadow-sm: var(--glass-shadow);
+}
+
+.agri-section-band .app-container {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.agri-section-band .home-section-heading,
+.agri-section-band .home-section-sub {
+  display: table;
+}
+
+.agri-section-band .agri-band-head {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 0.9rem 1.25rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--glass-shadow);
+}
+
+.agri-section-band .agri-band-head .home-section-heading {
   margin: 0;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+.agri-section-band .agri-band-head .home-section-sub {
+  margin: 0;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+/* Unified frosted glass blur across top-level page surfaces */
+.agri-backdrop-shell .dash-page-header,
+.agri-backdrop-shell .crops-page-header,
+.agri-backdrop-shell .voice-page-header,
+.agri-backdrop-shell .profile-page-header,
+.agri-backdrop-shell .settings-page-header,
+.agri-backdrop-shell .diagnosis-header-row,
+.agri-section-band .home-gallery-card,
+.agri-section-band .card,
+.agri-section-band .home-how-glass-panel,
+.agri-backdrop-shell .dash-stat-card,
+.agri-backdrop-shell .dash-panel,
+.agri-backdrop-shell .adv-explorer-card,
+.agri-backdrop-shell .adv-results-card,
+.agri-backdrop-shell .adv-loading-card,
+.agri-backdrop-shell .adv-photo-crop-card,
+.agri-backdrop-shell .adv-login-qa-banner,
+.agri-backdrop-shell .history-card,
+.agri-backdrop-shell .crop-card,
+.agri-backdrop-shell .crops-empty-box,
+.agri-backdrop-shell .crops-backend-note,
+.agri-backdrop-shell .profile-card,
+.agri-backdrop-shell .settings-card,
+.agri-backdrop-shell .voice-hub-card,
+.agri-backdrop-shell .voice-context-head,
+.agri-backdrop-shell .voice-login-prompt,
+.agri-backdrop-shell .voice-lang-card,
+.agri-backdrop-shell .image-uploader-wrapper,
+.agri-backdrop-shell .live-scanner-stage-card,
+.agri-backdrop-shell .diag-mode-switch,
+.agri-backdrop-shell .result-section-tabs,
+.agri-backdrop-shell .controls-row,
+.agri-backdrop-shell .pipeline-progress-box,
+.agri-backdrop-shell .help-support-section,
+.agri-backdrop-shell .qa-container,
+.agri-backdrop-shell .diagnosis-hero-card,
+.agri-backdrop-shell .section-card,
+.agri-backdrop-shell .card,
+.agri-section-band .home-feature-card,
+.agri-section-band .home-how-glass-panel,
+.agri-section-band .home-step-card,
+.agri-section-band .home-benefit-card,
+.agri-section-band .home-crop-photo-card,
+.agri-section-band .home-crop-pill,
+.agri-section-band .components-bar,
+.agri-section-band .card {
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+/* Crisp frosted header strip for authenticated workspace pages over vivid photo backdrops */
+.saas-main-column.agri-backdrop-shell .dash-page-header,
+.saas-main-column.agri-backdrop-shell .adv-page-header,
+.saas-main-column.agri-backdrop-shell .crops-page-header,
+.saas-main-column.agri-backdrop-shell .voice-page-header,
+.saas-main-column.agri-backdrop-shell .profile-page-header,
+.saas-main-column.agri-backdrop-shell .settings-page-header,
+.saas-main-column.agri-backdrop-shell .diagnosis-header-row {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 1.05rem 1.35rem;
+  box-shadow: var(--glass-shadow);
+}
+
+.saas-main-column.agri-backdrop-shell .footer {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1.25rem;
+  margin-top: 1.75rem;
+}
+
+/* AI Scan Laser Animation */
+@keyframes aiScanSweep {
+  0% {
+    top: 4%;
+    opacity: 0.9;
+  }
+  50% {
+    top: 88%;
+    opacity: 1;
+  }
+  100% {
+    top: 4%;
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -62,6 +62,7 @@ export default function AdvisoryResponseRenderer({
   layout = 'stack', // 'stack' (chat bubbles) or 'grid' (full diagnosis view)
   showSafetyNotice = true,
   safetyNoticeText = '',
+  filterKeys = null,
 }) {
   const isKn = String(language || 'en').toLowerCase().startsWith('kn');
 
@@ -76,10 +77,15 @@ export default function AdvisoryResponseRenderer({
     sections = parseAdvisoryMarkdownResponse(markdownText, language);
   }
 
-  // Optionally suppress safety section when parent handles banner separately
-  const visibleSections = showSafetyNotice
+  // Optionally suppress safety section or narrow to active tab keys
+  const baseSections = showSafetyNotice
     ? sections
     : sections.filter((sec) => sec.key !== 'safety_warning');
+
+  const visibleSections =
+    Array.isArray(filterKeys) && filterKeys.length > 0
+      ? baseSections.filter((sec) => filterKeys.includes(sec.key))
+      : baseSections;
 
   if (visibleSections.length === 0) {
     if (!markdownText) return null;

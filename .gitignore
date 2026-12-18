@@ -236,6 +236,7 @@ yarn-error.log*
 # Deep Learning Weights & Checkpoints
 *.pth
 *.pt
+*.ckpt
 *.bin
 *.onnx
 *.safetensors
@@ -261,6 +262,7 @@ Thumbs.db
 *.sqlite
 *.sqlite3
 *.bak
+*.dump
 database/*.db*
 database/backups/
 

@@ -28,6 +28,16 @@ export const CROP_VOICE_KEYWORDS = {
 };
 
 /**
+ * Returns true when a spoken or typed question contains meaningful textual content
+ * (at least 2 non-whitespace characters including at least one letter or digit).
+ */
+export function hasMeaningfulQuestionText(raw) {
+  const cleaned = String(raw || '').trim();
+  if (cleaned.length < 2) return false;
+  return /[\p{L}\p{N}]/u.test(cleaned);
+}
+
+/**
  * Checks if browser supports Speech Recognition.
  */
 export function isSpeechRecognitionSupported() {
@@ -76,13 +86,13 @@ export function getBestVoice(lang = 'en') {
   if (!voices || voices.length === 0) return null;
 
   if (lang === 'kn') {
-    // Prefer Kannada voice (kn-IN)
+    // Prefer Kannada voice (kn-IN); return null if unavailable so browser honors utterance.lang
     const knVoice = voices.find(
       (v) =>
         v.lang.toLowerCase().startsWith('kn') ||
         v.name.toLowerCase().includes('kannada')
     );
-    if (knVoice) return knVoice;
+    return knVoice || null;
   }
 
   // English: prefer Indian English (en-IN), then any English (en-US, en-GB, etc.)
@@ -90,10 +100,10 @@ export function getBestVoice(lang = 'en') {
     const enInVoice = voices.find((v) => v.lang.toLowerCase().startsWith('en-in'));
     if (enInVoice) return enInVoice;
     const enVoice = voices.find((v) => v.lang.toLowerCase().startsWith('en'));
-    if (enVoice) return enVoice;
+    return enVoice || null;
   }
 
-  return voices[0] || null;
+  return null;
 }
 
 /**

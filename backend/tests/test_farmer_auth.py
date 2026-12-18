@@ -14,6 +14,9 @@ Validates:
 10. Existing disease prediction functionality after authentication.
 """
 
+import hashlib
+import secrets
+from datetime import datetime, timedelta, timezone
 import pytest
 from pydantic import ValidationError
 from fastapi import HTTPException
@@ -31,6 +34,28 @@ from backend.app.db.database import get_farmer_by_email, get_connection, init_db
 from backend.app.core.security import create_access_token, verify_password, get_password_hash
 
 
+def _issue_verified_otp_token(phone_e164: str) -> str:
+    """Create a real verified PostgreSQL OTP session token for registration unit tests."""
+    raw_token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+    now_dt = datetime.now(timezone.utc).replace(tzinfo=None)
+    exp_dt = now_dt + timedelta(minutes=15)
+    conn = get_connection()
+    conn.execute(
+        """
+        INSERT INTO mobile_verification_sessions (
+            session_token_hash, phone_e164, send_count, last_sent_at,
+            verify_attempts, verified_at, expires_at, consumed_at, client_ip, created_at
+        )
+        VALUES (%s, %s, 1, %s, 1, %s, %s, NULL, '127.0.0.1', %s)
+        """,
+        (token_hash, phone_e164, now_dt, now_dt, exp_dt, now_dt),
+    )
+    conn.commit()
+    conn.close()
+    return raw_token
+
+
 @pytest.fixture(autouse=True)
 def setup_db():
     init_db(force=True)
@@ -40,6 +65,12 @@ def setup_db():
         "testfarmer@karnataka.org",
         "newfarmer@domain.com",
         "duplicate@domain.com"
+    ))
+    conn.execute("DELETE FROM mobile_verification_sessions WHERE phone_e164 IN (%s, %s, %s, %s)", (
+        "+919845012345",
+        "+919845011111",
+        "+919845022222",
+        "+919845055555",
     ))
     conn.commit()
     conn.close()
@@ -59,20 +90,23 @@ def test_seed_demo_farmer_login():
 
 
 def test_farmer_registration_success():
-    """Requirement 1: Successful registration with all mandatory fields."""
+    """Requirement 1: Successful registration with all mandatory fields and verified OTP session."""
+    otp_token = _issue_verified_otp_token("+919845012345")
     farmer_in = FarmerCreate(
         full_name="Ramesh Gowda",
         email="testfarmer@karnataka.org",
         mobile_number="9845012345",
         password="SecurePassword@123",
         confirm_password="SecurePassword@123",
-        preferred_language="kn"
+        preferred_language="kn",
+        verification_session_token=otp_token,
     )
     res = register(farmer_in)
     assert isinstance(res, FarmerProfileResponse)
     assert res.full_name == "Ramesh Gowda"
     assert res.email == "testfarmer@karnataka.org"
-    assert res.mobile_number == "9845012345"
+    assert res.mobile_number == "+919845012345"
+    assert res.mobile_verified is True
     assert res.preferred_language == "kn"
     assert res.id > 0
     assert res.is_active is True
@@ -81,29 +115,34 @@ def test_farmer_registration_success():
     db_farmer = get_farmer_by_email("testfarmer@karnataka.org")
     assert db_farmer is not None
     assert db_farmer["full_name"] == "Ramesh Gowda"
+    assert db_farmer["mobile_verified"] is True
     assert verify_password("SecurePassword@123", db_farmer["hashed_password"]) is True
 
 
 def test_duplicate_email_rejection():
     """Requirement 1: Prevent duplicate email registrations (HTTP 400)."""
+    otp_token1 = _issue_verified_otp_token("+919845011111")
     farmer_in = FarmerCreate(
         full_name="Duplicate First",
         email="duplicate@domain.com",
         mobile_number="9845011111",
         password="Password@123",
         confirm_password="Password@123",
-        preferred_language="en"
+        preferred_language="en",
+        verification_session_token=otp_token1,
     )
     register(farmer_in)
 
     # Attempt second registration with same email
+    otp_token2 = _issue_verified_otp_token("+919845022222")
     farmer_dup = FarmerCreate(
         full_name="Duplicate Second",
         email="duplicate@domain.com",
         mobile_number="9845022222",
         password="Password@456",
         confirm_password="Password@456",
-        preferred_language="kn"
+        preferred_language="kn",
+        verification_session_token=otp_token2,
     )
     with pytest.raises(HTTPException) as exc_info:
         register(farmer_dup)
@@ -121,7 +160,8 @@ def test_registration_validation_password_mismatch():
             mobile_number="9845033333",
             password="Password@123",
             confirm_password="DifferentPassword@456",
-            preferred_language="en"
+            preferred_language="en",
+            verification_session_token="dummy-session-token-123456",
         )
     assert "Passwords do not match" in str(exc_info.value)
 
@@ -135,7 +175,8 @@ def test_registration_validation_invalid_mobile():
             mobile_number="123",  # Too short
             password="Password@123",
             confirm_password="Password@123",
-            preferred_language="en"
+            preferred_language="en",
+            verification_session_token="dummy-session-token-123456",
         )
 
 
@@ -148,20 +189,23 @@ def test_registration_validation_empty_name():
             mobile_number="9845044444",
             password="Password@123",
             confirm_password="Password@123",
-            preferred_language="en"
+            preferred_language="en",
+            verification_session_token="dummy-session-token-123456",
         )
 
 
 def test_farmer_login_success():
     """Requirement 2: Successful login returning JWT and farmer profile."""
     # Register first
+    otp_token = _issue_verified_otp_token("+919845055555")
     farmer_in = FarmerCreate(
         full_name="Suresh Kumar",
         email="newfarmer@domain.com",
         mobile_number="9845055555",
         password="ValidPassword@2026",
         confirm_password="ValidPassword@2026",
-        preferred_language="kn"
+        preferred_language="kn",
+        verification_session_token=otp_token,
     )
     register(farmer_in)
 
@@ -172,7 +216,8 @@ def test_farmer_login_success():
     assert auth_res.token_type == "bearer"
     assert auth_res.user.full_name == "Suresh Kumar"
     assert auth_res.user.preferred_language == "kn"
-    assert auth_res.user.mobile_number == "9845055555"
+    assert auth_res.user.mobile_number == "+919845055555"
+    assert auth_res.user.mobile_verified is True
 
 
 def test_incorrect_password_rejection():

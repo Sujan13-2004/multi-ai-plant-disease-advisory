@@ -1,4 +1,11 @@
-import { useState, useEffect, useRef } from 'react';
+import {
+  useState,
+  useEffect,
+  useRef,
+  forwardRef,
+  useImperativeHandle,
+} from 'react';
+import { Volume2, Square, Trash2, Send } from 'lucide-react';
 import { translations } from '../i18n/translations';
 import { askAdvisoryQuestion } from '../services/api';
 import {
@@ -6,6 +13,7 @@ import {
   createSpeechRecognizer,
   playSpeech,
   isSpeechSynthesisSupported,
+  hasMeaningfulQuestionText,
 } from '../services/voiceAssistant';
 import AdvisoryResponseRenderer from './AdvisoryResponseRenderer';
 import { sanitizeMarkdownForSpeech } from '../utils/advisoryFormatter';
@@ -16,14 +24,16 @@ import './InteractiveQA.css';
  * Post-diagnosis context-aware conversational Q&A for authenticated farmers.
  * Supports English and authentic Kannada text and voice playback.
  */
-export default function InteractiveQA({
+const InteractiveQA = forwardRef(function InteractiveQA({
   crop,
   disease,
   plantvillage_label,
   confidence,
   lang = 'en',
   token,
-}) {
+  quickPrompt = '',
+  onLoadingChange = null,
+}, ref) {
   const [question, setQuestion] = useState('');
   const [chatHistory, setChatHistory] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -46,6 +56,13 @@ export default function InteractiveQA({
     }
   }, [chatHistory, isLoading]);
 
+  // Populate question cleanly when user clicks a sample card in VoiceAssistantPage
+  useEffect(() => {
+    if (quickPrompt && typeof quickPrompt === 'object' && quickPrompt.text) {
+      setQuestion(quickPrompt.text);
+    }
+  }, [quickPrompt]);
+
   // Clean up speech synthesis when component unmounts or language changes
   useEffect(() => {
     return () => {
@@ -65,7 +82,7 @@ export default function InteractiveQA({
 
   const handleSend = async (questionToSend) => {
     const text = (questionToSend !== undefined ? questionToSend : question).trim();
-    if (!text) {
+    if (!hasMeaningfulQuestionText(text)) {
       setErrorMessage(t.qaEmptyQuestionError);
       return;
     }
@@ -80,8 +97,11 @@ export default function InteractiveQA({
     };
 
     setChatHistory((prev) => [...prev, farmerMsg]);
-    setQuestion('');
+    if (questionToSend === undefined) {
+      setQuestion('');
+    }
     setIsLoading(true);
+    if (onLoadingChange) onLoadingChange(true);
 
     try {
       const payload = {
@@ -102,6 +122,8 @@ export default function InteractiveQA({
         topic: response.topic,
         language: response.language || lang,
         safety_notice: response.safety_notice,
+        in_scope: response.in_scope !== false,
+        relevance_status: response.relevance_status || 'in_scope',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
 
@@ -111,7 +133,25 @@ export default function InteractiveQA({
       setErrorMessage(err.message || 'Failed to get answer from the Advisory Agent.');
     } finally {
       setIsLoading(false);
+      if (onLoadingChange) onLoadingChange(false);
     }
+  };
+
+  useImperativeHandle(ref, () => ({
+    submitQuestion: (textToSubmit) => handleSend(textToSubmit),
+  }));
+
+  const handleClearHistory = () => {
+    if (activePlayerRef.current) {
+      activePlayerRef.current.stop();
+      activePlayerRef.current = null;
+    }
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeakingMessageId(null);
+    setChatHistory([]);
+    setErrorMessage(null);
   };
 
   const handleKeyDown = (e) => {
@@ -249,6 +289,16 @@ export default function InteractiveQA({
               </span>
             </div>
           )}
+          <button
+            type="button"
+            className="btn-clear-chat"
+            onClick={handleClearHistory}
+            disabled={isLoading || (chatHistory.length === 0 && !errorMessage)}
+            title={t.qaClearHistoryBtn}
+          >
+            <Trash2 size={14} />
+            <span>{t.qaClearHistoryBtn}</span>
+          </button>
         </div>
       </div>
 
@@ -300,7 +350,11 @@ export default function InteractiveQA({
                     disease={disease}
                     language={msg.language || lang}
                     layout="stack"
-                    showSafetyNotice={true}
+                    showSafetyNotice={
+                      msg.relevance_status !== 'out_of_scope' &&
+                      msg.relevance_status !== 'clarification_needed' &&
+                      Boolean(msg.safety_notice)
+                    }
                     safetyNoticeText={msg.safety_notice || ''}
                   />
                 ) : (
@@ -312,8 +366,28 @@ export default function InteractiveQA({
               {msg.sender === 'ai' && (
                 <div className="bubble-footer">
                   {msg.topic && (
-                    <span className="topic-tag">
-                      {t.qaTopicBadge} {msg.topic.replace(/_/g, ' ')}
+                    <span
+                      className={`topic-tag ${
+                        msg.relevance_status === 'out_of_scope' ||
+                        msg.relevance_status === 'clarification_needed'
+                          ? 'out-of-scope'
+                          : ''
+                      }`}
+                    >
+                      {t.qaTopicBadge}{' '}
+                      {msg.topic === 'out_of_scope'
+                        ? t.qaTopicOutOfScope
+                        : msg.topic === 'clarification_needed'
+                        ? t.qaTopicClarification
+                        : msg.topic === 'soil_and_nutrition'
+                        ? t.qaTopicSoilNutrition
+                        : msg.topic === 'irrigation_management'
+                        ? t.qaTopicIrrigation
+                        : msg.topic === 'leaf_yellowing_diagnostics'
+                        ? t.qaTopicYellowing
+                        : msg.topic === 'crop_monitoring'
+                        ? t.qaTopicMonitoring
+                        : msg.topic.replace(/_/g, ' ')}
                     </span>
                   )}
 
@@ -326,11 +400,12 @@ export default function InteractiveQA({
                     {speakingMessageId === msg.id ? (
                       <>
                         <span className="speaking-wave"></span>
+                        <Square size={13} />
                         <span>{t.qaStopListeningAnswerBtn}</span>
                       </>
                     ) : (
                       <>
-                        <span>🔊</span>
+                        <Volume2 size={15} />
                         <span>{t.qaListenAnswerBtn}</span>
                       </>
                     )}
@@ -394,18 +469,20 @@ export default function InteractiveQA({
           type="button"
           className="btn btn-primary btn-qa-send"
           onClick={() => handleSend()}
-          disabled={isLoading || !question.trim()}
+          disabled={isLoading || !hasMeaningfulQuestionText(question)}
         >
           {isLoading ? (
             <span className="spinner-small"></span>
           ) : (
             <>
               <span>{t.qaSendBtn}</span>
-              <span>➤</span>
+              <Send size={15} />
             </>
           )}
         </button>
       </div>
     </section>
   );
-}
+});
+
+export default InteractiveQA;

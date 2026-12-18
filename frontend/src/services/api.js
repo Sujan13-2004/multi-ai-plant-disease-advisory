@@ -24,17 +24,29 @@ export const API_BASE_URL = resolveApiBaseUrl();
 async function handleResponse(response) {
   if (!response.ok) {
     let errorDetail = `HTTP ${response.status}: ${response.statusText}`;
+    let errorCode = '';
+    let retryAfterSeconds = null;
     try {
       const errData = await response.json();
       if (errData && errData.detail) {
-        errorDetail = typeof errData.detail === 'string' 
-          ? errData.detail 
-          : JSON.stringify(errData.detail);
+        if (typeof errData.detail === 'string') {
+          errorDetail = errData.detail;
+        } else if (typeof errData.detail === 'object') {
+          errorDetail = errData.detail.message || JSON.stringify(errData.detail);
+          errorCode = errData.detail.code || '';
+          if (typeof errData.detail.retry_after_seconds === 'number') {
+            retryAfterSeconds = errData.detail.retry_after_seconds;
+          }
+        }
       }
     } catch {
       // response was not JSON
     }
-    throw new Error(errorDetail);
+    const err = new Error(errorDetail);
+    err.status = response.status;
+    err.code = errorCode;
+    err.retryAfterSeconds = retryAfterSeconds;
+    throw err;
   }
   return response.json();
 }
@@ -61,7 +73,7 @@ export async function getModelInfo() {
  * @param {string} cropHint - Optional crop hint (e.g. 'Tomato')
  * @param {string} token - Optional JWT token (if empty, pulls from localStorage)
  */
-export async function classifySingleImage(file, cropHint = 'Tomato', token = '') {
+export async function classifySingleImage(file, cropHint = '', token = '') {
   const authToken = token || localStorage.getItem('plantai_token') || '';
   const formData = new FormData();
   formData.append('file', file);
@@ -90,7 +102,7 @@ export async function classifySingleImage(file, cropHint = 'Tomato', token = '')
  * @param {string} language - 'en' for English, 'kn' for Kannada
  * @param {string} token - Optional JWT token (if empty, pulls from localStorage)
  */
-export async function predictPipeline(files, cropHint = 'Tomato', language = 'en', token = '') {
+export async function predictPipeline(files, cropHint = '', language = 'en', token = '') {
   if (!files || files.length === 0) {
     throw new Error('Please select at least 1 leaf photograph (up to 3).');
   }
@@ -138,8 +150,39 @@ export async function generateAdvisory(crop, disease, plantvillageLabel, languag
 }
 
 /**
- * 6. POST /auth/register - Register a new farmer account.
- * @param {Object} farmerData - { full_name, email, mobile_number, password, confirm_password, preferred_language }
+ * 6a. POST /auth/send-otp - Request an SMS OTP through Twilio Verify API.
+ * @param {string} mobileNumber - 10-digit Indian mobile number or +91XXXXXXXXXX
+ * @param {string|null} verificationSessionToken - Optional session token when resending
+ */
+export async function sendRegistrationOtp(mobileNumber, verificationSessionToken = null) {
+  const payload = { mobile_number: mobileNumber };
+  if (verificationSessionToken) {
+    payload.verification_session_token = verificationSessionToken;
+  }
+  const response = await fetch(`${API_BASE_URL}/auth/send-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse(response);
+}
+
+/**
+ * 6b. POST /auth/verify-otp - Verify a 6-digit SMS OTP through Twilio Verify API.
+ * @param {Object} payload - { mobile_number, otp_code, verification_session_token }
+ */
+export async function verifyRegistrationOtp(payload) {
+  const response = await fetch(`${API_BASE_URL}/auth/verify-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse(response);
+}
+
+/**
+ * 6. POST /auth/register - Register a new farmer account (requires verified OTP session).
+ * @param {Object} farmerData - { full_name, email, mobile_number, password, confirm_password, preferred_language, verification_session_token }
  */
 export async function registerFarmer(farmerData) {
   const response = await fetch(`${API_BASE_URL}/auth/register`, {
@@ -243,6 +286,8 @@ export default {
   classifySingleImage,
   predictPipeline,
   generateAdvisory,
+  sendRegistrationOtp,
+  verifyRegistrationOtp,
   registerFarmer,
   loginFarmer,
   getFarmerProfile,

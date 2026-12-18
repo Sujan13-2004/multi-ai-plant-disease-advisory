@@ -8,30 +8,225 @@
 export const translations = {
   en: {
     // Navigation
-    navBrand: 'PlantAI Support System',
-    navProjectBadge: 'PRJ-17',
-    navOverview: 'Overview & Architecture',
-    navLiveDiagnosis: 'Live Leaf Diagnosis',
+    navBrand: 'PlantAI',
+    navBrandSub: 'Crop Health Intelligence',
+    navProjectBadge: '',
+    navOverview: 'Home',
+    navFeatures: 'Features',
+    navAbout: 'About',
+    navCrops: 'Crops',
+    navDashboard: 'Dashboard',
+    navLiveDiagnosis: 'Live Diagnosis',
+    navAdvisory: 'Advisory Library',
+    navMyCrops: 'My Crops',
+    navVoiceAssistant: 'Voice Assistant',
+    navSettings: 'Settings',
     navPhase2: 'Phase 2 Results',
+    navSidebarSection: 'Workspace',
+    navAccountSection: 'Account',
+    navMenuToggle: 'Toggle navigation menu',
+    navCollapseSidebar: 'Collapse sidebar',
+    navExpandSidebar: 'Expand sidebar',
+    navSearchPlaceholder: 'Search crops, diseases, pages...',
+    navSearchEmpty: 'No matching crops or pages found.',
+    navNotifications: 'Notifications',
+    navNotifEmpty: 'No recent alerts. Your PlantAI workspace is ready.',
+    navNotifDiseaseAlert: 'Disease Detected',
+    navNotifHealthyScan: 'Healthy Check',
+    themeLight: 'Light Mode',
+    themeDark: 'Dark Mode',
     selectLanguage: 'Language:',
     langEnglish: 'English',
-    langKannada: 'Kannada',
+    langKannada: 'ಕನ್ನಡ',
+
+    // Farmer Dashboard
+    dashWelcomeGreeting: 'Welcome back',
+    dashWelcomeBadge: 'Farmer Command Center',
+    dashWelcomeSub: 'Monitor your crop health, run multi-angle AI diagnostics, and explore KVK-verified agronomic guidance.',
+    dashQuickScanTitle: 'New Leaf Diagnosis',
+    dashQuickScanDesc: 'Upload 1 to 3 leaf photographs for instant EfficientNet-B0 analysis, multi-image consensus, and bilingual advisory.',
+    dashQuickScanBtn: 'Start Live Diagnosis →',
+    dashExploreAdvisoryBtn: 'Explore Advisories',
+    dashStatTotal: 'Total Diagnoses',
+    dashStatTotalSub: 'Saved in PostgreSQL history',
+    dashStatCrops: 'Crops Analyzed',
+    dashStatCropsSub: 'Unique crops in your records',
+    dashStatHealthy: 'Healthy Scans',
+    dashStatHealthySub: 'Recent history records',
+    dashStatDiseased: 'Diseases Detected',
+    dashStatDiseasedSub: 'Pathogen detections in records',
+    dashStatAvgConf: 'Avg Confidence',
+    dashStatAvgConfSub: 'Mean prediction score',
+    dashStatSystem: 'AI Pipeline',
+    dashStatSystemOnline: 'Online (7 Agents)',
+    dashStatSystemChecking: 'Checking...',
+    dashStatSystemSub: 'EfficientNet-B0 • 38 Classes',
+    dashTrendsTitle: 'Diagnosis Trends & Activity',
+    dashTrendsSub: 'Healthy vs. disease detections across your recent scans',
+    dashCropStatsTitle: 'Crop-Wise Statistics',
+    dashCropStatsSub: 'Distribution across crops you analyzed',
+    dashRecentNotifTitle: 'Recent Notifications',
+    dashRecentTitle: 'Recent Diagnosis Activity',
+    dashRecentViewAll: 'View All History →',
+    dashRecentEmptyTitle: 'No Diagnoses Recorded Yet',
+    dashRecentEmptyDesc: 'Run your first leaf analysis to track crop health trends and build your field history.',
+    dashQuickAccessTitle: 'Quick Access Tools',
+    dashAdvisoryCardTitle: 'Agricultural Advisory Preview',
+    dashAdvisoryCardSub: 'Live curated guidance from the backend knowledge base',
+    dashAdvisoryOpenBtn: 'Open Advisory Library →',
+    dashAdvisoryCropLabel: 'Featured Crop Guidance',
+
+    // My Crops Page
+    myCropsTitle: 'My Crops & Field Monitor',
+    myCropsSubtitle: 'Track health history per crop and launch targeted diagnostics or curated crop advisories.',
+    myCropsYourFields: 'Your Analyzed Crops',
+    myCropsCatalog: 'Supported EfficientNet-B0 Crops (14 Crops)',
+    myCropsScanThis: 'Scan Leaf',
+    myCropsViewAdv: 'Advisory Guide',
+    myCropsScansLabel: 'Scans',
+    myCropsLastScan: 'Last Condition',
+    myCropsAvgConfLabel: 'Avg Confidence',
+    myCropsNoScansYet: 'You have not analyzed this crop yet.',
+
+    // Voice Assistant Page
+    voicePageTitle: 'Multilingual Agricultural Voice Assistant',
+    voicePageSubtitle: 'Speak crop names or ask farming questions in English or Kannada with live waveform feedback and audio playback.',
+    voiceDictateForDiagnosis: 'Speak to Launch Crop Scan',
+    voiceAskAgentBtn: 'Ask Agricultural Advisor by Voice or Tap a Question',
+    voiceSuggestedFarmingQs: 'Suggested Farming Questions',
+    voicePermissionGuide: 'Grant microphone permission in your browser settings if prompted.',
+    voiceLoginRequiredQa: 'Sign in to ask voice follow-up questions to the AI Advisory Agent.',
+    voiceLaunchDiagnosisForCrop: 'Diagnose This Crop',
+
+    // Settings Page
+    settingsTitle: 'Workspace & Preferences',
+    settingsSubtitle: 'Customize appearance, language, accessibility motion, notification preferences, and inspect system telemetry.',
+    settingsAppearance: 'Appearance & Accessibility',
+    settingsMotionLabel: 'Reduced Motion Animations',
+    settingsMotionDesc: 'Minimize UI animations across dashboards, charts, and transitions.',
+    settingsLanguageSection: 'Preferred Interface Language',
+    settingsNotifications: 'In-App Notification Preferences',
+    settingsNotifDiseaseLabel: 'Disease Alert Highlights',
+    settingsNotifDiseaseDesc: 'Show high-priority alert badges when diseases are detected.',
+    settingsNotifSystemLabel: 'Pipeline Health Notices',
+    settingsNotifSystemDesc: 'Display backend and EfficientNet-B0 model status notices.',
+    settingsAccountSection: 'Account Editing & Password Management',
+    settingsAccountNote: 'Your account profile is served via GET /api/v1/auth/me. Direct profile editing and password update endpoints are not enabled in the current FastAPI backend schema, so no simulated updates are performed.',
+    settingsSystemTelemetry: 'Live Backend & Model Telemetry',
+
+    // Agricultural Advisory Page
+    advPageBadge: 'Curated Agronomic Knowledge Base',
+    advPageTitle: 'Agricultural Advisory Library',
+    advPageSubtitle: 'Search verified symptoms, causes, spread, cultural management, organic controls, preventative measures, and KVK referral protocols across all 38 PlantVillage classes.',
+    advSearchPlaceholder: 'Search by crop, disease, or condition...',
+    advCategoryAll: 'All Classes',
+    advCategoryFungal: 'Fungal',
+    advCategoryBacterial: 'Bacterial',
+    advCategoryViralPest: 'Viral & Pests',
+    advCategoryHealthy: 'Healthy',
+    advBrowseGridTitle: 'Browse Curated Knowledge Base',
+    advShowingClasses: 'classes matching filters',
+    advSelectCrop: 'Select Crop Species',
+    advSelectCondition: 'Select Disease / Health Condition',
+    advLoadBtn: 'Load Verified Advisory',
+    advLoadingBtn: 'Fetching Advisory...',
+    advLoginForQaNotice: 'Sign in to ask interactive follow-up questions to the Advisory Agent.',
+    advVerifiedBadge: 'Zero Unsupported Chemical Dosages',
 
     // Hero / Page Header
-    headerBadge: 'MCA FINAL-YEAR PROJECT • PRJ-17',
-    headerTitle: 'Live Multi-AI Plant Disease Diagnosis & Advisory',
+    headerBadge: 'PlantAI Intelligent Diagnostics',
+    headerTitle: 'Live Disease Diagnosis',
     headerSubtitle:
-      'Upload 1 to 3 real leaf photographs for instant multi-agent analysis through the seven approved cooperating AI components with authentic Kannada and English advisory.',
+      'Upload a clear leaf photograph to detect plant diseases, inspect confidence scores, and receive bilingual agricultural advice.',
 
-    // Overview Page
-    overviewTitle: 'Multi-AI Agent Architecture for Plant Disease Prediction and Advisory',
+    // Overview Page (Reference Panel 1)
+    overviewTitle: 'AI-Powered Plant Disease Prediction & Advisory System',
+    homeSmartAgBadge: 'Smart Agriculture with AI',
+    homeHeroTitlePrefix: 'AI-Powered Plant Disease Prediction & ',
+    homeHeroTitleHighlight: 'Advisory System',
+    homeHowStep1Short: 'Upload Leaf Images',
+    homeHowStep1Sub: 'Capture or select clear leaf photos',
+    homeHowStep2Short: 'AI Analysis',
+    homeHowStep2Sub: 'Detect and classify diseases',
+    homeHowStep3Short: 'Get Advisory',
+    homeHowStep3Sub: 'Receive verified treatment & care',
+    homeHowStep4Short: 'Track & Improve',
+    homeHowStep4Sub: 'Monitor crop health over time',
     overviewSubtitle:
-      'Approved Seven-Component Pipeline • Curated Knowledge Base • Kannada & English Localization',
-    overviewCtaBadge: 'PHASE 3 OPERATIONAL • LIVE INFERENCE READY',
+      'Detect plant diseases, understand crop health and receive agricultural guidance using intelligent image analysis.',
+    overviewCtaBadge: 'AI Vision • English & Kannada Support',
     overviewCtaTitle: 'Live Leaf Diagnosis: 1 to 3 Real Photographs • EfficientNet-B0',
     overviewCtaDesc:
       'Upload leaf photographs from your camera or gallery to evaluate quality, extract lesion features, compare multi-angle consensus, and receive authentic agronomic advisory.',
     overviewCtaBtn: 'Launch Live Diagnosis →',
+    homeGetStartedBtn: 'Get Started',
+    homeExploreFeaturesBtn: 'Learn More',
+    homeAiScanVisualLabel: 'Live AI Leaf-Scanning',
+    homeFeaturesTitle: 'Key Capabilities',
+    homeFeat1Title: 'AI Disease Detection',
+    homeFeat1Desc: 'High-accuracy EfficientNet-B0 vision model across 38 crop disease and healthy classes.',
+    homeFeat2Title: 'Multi-Image Comparison',
+    homeFeat2Desc: 'Compare 1 to 3 leaf angles side-by-side to verify consensus or flag uncertainty.',
+    homeFeat3Title: 'Agricultural Advisory',
+    homeFeat3Desc: 'Verified treatment, prevention, and organic options with zero unsupported dosages.',
+    homeFeat4Title: 'Voice Assistant',
+    homeFeat4Desc: 'Ask crop questions and listen to guidance naturally in English or Kannada.',
+    homeCropsTitle: '14 Supported PlantVillage Crops',
+    homeCropsSub: 'Covering 38 pathological and healthy classes across vegetable, orchard, and field crops.',
+    homeBenefitsTitle: 'How PlantAI Empowers Farmers',
+    homeBen1Title: 'Zero Guesswork Treatment',
+    homeBen1Desc: 'Explicitly alerts farmers when photos are blurry or signals conflict instead of guessing.',
+    homeBen2Title: 'Private PostgreSQL Records',
+    homeBen2Desc: 'Every authenticated crop scan is stored privately per farmer account with CSV & PDF export.',
+    homeBen3Title: 'Safe Agronomic Guidance',
+    homeBen3Desc: 'Strictly avoids unverified chemical or pesticide dosage hallucinations.',
+    homeGalleryTitle: 'From Soil & Seedling to Harvest',
+    homeGallerySub: 'Real-world field care, close-up leaf inspection, and precision scouting across every growth stage.',
+    homeGalCap1: 'Early Seedling Care',
+    homeGalCap2: 'Close-Up Leaf Inspection',
+    homeGalCap3: 'Healthy Row Cultivation',
+    homeGalCap4: 'Precision Field Scouting',
+    homeGalCap5: 'Sunlit Agricultural Landscapes',
+    homeGalCap6: 'Quality Produce at Harvest',
+    dashScoutBannerTag: 'Precision Field Scouting',
+    dashScoutBannerTitle: 'Inspect leaves early before symptoms spread across rows',
+    dashScoutBannerDesc: 'Capture 1 to 3 clear daylight leaf photos for multi-angle analysis and bilingual farmer guidance.',
+    dashDataSourceReal: 'Live PostgreSQL Records',
+    dashDistributionTitle: 'Crop Distribution Chart',
+    dashDistributionSub: 'Share of your analyzed samples per crop',
+    historyModalTitle: 'Diagnosis Record & Curated Advisory',
+    historyModalCloseBtn: 'Close Details',
+    historyModalLoadingAdv: 'Loading curated agronomic guidance...',
+    myCropsMonitoredConditions: 'Monitored Classes',
+    toastThemeChanged: 'Theme updated',
+    toastLangChanged: 'Interface language updated',
+    toastCsvExported: 'Diagnosis history exported to CSV',
+
+    homeHeroDetectedTag: 'Disease Focus • Tomato Early Blight',
+    homeHowTitle: 'How PlantAI Works',
+    homeHowSub: 'Seven cooperating AI agents transform leaf photography into verified bilingual guidance in seconds.',
+    homeStep1Title: '1. Upload 1–3 Leaf Photos',
+    homeStep1Desc: 'Submit single or multi-angle foliage photographs cleanly from field camera or gallery.',
+    homeStep2Title: '2. Image & Lesion Check',
+    homeStep2Desc: 'Automated blur/exposure screening, leaf canopy segmentation, and lesion area measurement.',
+    homeStep3Title: '3. EfficientNet-B0 Vision',
+    homeStep3Desc: 'Deep neural classifier evaluates 38 PlantVillage classes with Top-5 confidence calibration.',
+    homeStep4Title: '4. Verified Advisory & Voice',
+    homeStep4Desc: 'Curated KVK/ICAR disease treatments, preventative care, and natural audio in EN & ಕನ್ನಡ.',
+    homeScoutingBannerTitle: 'Built for Real-World Field & Greenhouse Scouting',
+    homeScoutingBannerDesc: 'Designed around transparent confidence scoring, multi-angle cross-verification, and non-hallucinated crop protocols.',
+
+    authShowcaseBadge: 'Multi-AI Plant Health Platform',
+    authLoginShowcaseTitle: 'Smart Crop Disease Detection & Guidance',
+    authLoginShowcaseDesc: 'Analyze 1 to 3 leaf photographs, view confidence scores, and access bilingual English and Kannada agricultural advice.',
+    authRegShowcaseTitle: 'Join PlantAI Digital Agriculture',
+    authRegShowcaseDesc: 'Create your private farmer account to record PostgreSQL diagnosis history and consult the interactive advisory assistant.',
+    authShowcaseBullet1: 'EfficientNet-B0 • 38 PlantVillage Classes',
+    authShowcaseBullet2: '1–3 Leaf Angle Consensus Check',
+    authShowcaseBullet3: 'English & ಕನ್ನಡ Voice Guidance',
+    dashFieldBannerBadge: 'Field Scouting Ready',
+    dashFieldBannerTitle: 'Scan Leaf Lesions in Seconds',
+    dashFieldBannerDesc: 'Upload 1–3 clear photographs from any angle.',
 
     phase2BannerBadge: 'PHASE 2 COMPLETED • PLANTVILLAGE DATASET',
     phase2BannerTitle: '54,305 Leaf Photographs Prepared for EfficientNet-B0 • Zero Data Leakage',
@@ -76,7 +271,7 @@ export const translations = {
     simConsensusAgreed: 'Strong Agreement across images',
     simConsensusBaseline: 'Single Image Baseline',
     simDecisionTitle: 'Decision Agent Conclusion:',
-    footerText: 'PRJ-17 • Master of Computer Applications • Chanakya University',
+    footerText: '© 2026 PlantAI • Plant Disease Prediction & Agricultural Advisory',
 
     // Component Pill Bar
     pillComp1: '1. Image Processing',
@@ -103,15 +298,20 @@ export const translations = {
     dragDropText: 'Drag & drop leaf photos here, or click to browse',
     supportedFormats: 'Supported formats: JPEG, PNG, WEBP (Max 3 images, up to 10MB each)',
     btnBrowse: 'Browse Files',
-    primaryLeaf: 'Image 1 (Primary Leaf)',
+    primaryLeaf: 'Image 1 (Primary)',
     angleLeaf2: 'Image 2 (Angle 2)',
     angleLeaf3: 'Image 3 (Angle 3)',
     addImagePrefix: 'Add Image',
     optionalTag: '(Optional)',
     removeImage: 'Remove',
+    replaceImage: 'Replace',
     clearAll: 'Clear All Images',
     selectedLeafPhotos: 'Selected Leaf Photographs',
     imagesWord: 'Images',
+    aiScanningLabel: 'AI Scanning Foliage...',
+    sideBySideComparisonTitle: 'Side-by-Side Leaf Comparison',
+    individualPredictionLabel: 'Individual Prediction:',
+    reuploadWarningBanner: 'Uncertainty / Quality Caution: Verify image clarity or consult your KVK agronomist before field intervention.',
     selectCropHint: 'Crop Type (Optional Hint):',
     allCrops: 'Auto-Detect (All 14 Crops)',
     btnAnalyze: 'Analyze with 7-Component AI Pipeline',
@@ -221,45 +421,100 @@ export const translations = {
     safetyPolicyText:
       'Strict safety protocol: This system strictly provides cultural, preventative, and biological guidance. It does NOT generate unsupported synthetic chemical or pesticide dosages. Always consult your local KVK or agricultural extension officer for regulated chemical treatments.',
 
+    // Mode Switch & Multi-Image Comparison
+    diagModeSingle: 'Single Leaf Diagnosis',
+    diagModeCompare: 'Multi-Image Comparison (1–3)',
+    compareTitle: 'Multi-Image Comparison',
+    compareSubtitle: 'Upload up to 3 leaf images to cross-compare predictions and verify visual consensus.',
+    compareBtnRun: 'Compare Images',
+    compareResultsTitle: 'Comparison Summary',
+    resTabOverview: 'Overview',
+    resTabSymptoms: 'Symptoms',
+    resTabCauses: 'Causes',
+    resTabTreatment: 'Treatment',
+    resTabPrevention: 'Prevention',
+    resTabOrganic: 'Organic Options',
+    resTabPipeline: 'Multi-Image & AI',
+    resTabAll: 'Expand All',
+
     // Auth & Farmer Profile (English)
     navLogin: 'Login',
     navRegister: 'Register',
-    navFarmerProfile: 'Farmer Profile',
+    navFarmerProfile: 'My Profile',
     navLogout: 'Logout',
+    backToHome: 'Back to Home',
 
     // Login
-    loginTitle: 'Farmer Login',
-    loginSubtitle: 'Access personalized multi-agent crop disease advisory and diagnostics.',
+    loginTitle: 'Welcome Back',
+    loginSubtitle: 'Sign in to your PlantAI account to continue.',
     loginEmailLabel: 'Email Address',
     loginEmailPlaceholder: 'e.g. farmer@example.com',
     loginPasswordLabel: 'Password',
     loginPasswordPlaceholder: 'Enter your password',
-    loginSubmitBtn: 'Sign In to PlantAI',
-    loginLoadingBtn: 'Authenticating...',
+    loginRememberMe: 'Remember Me',
+    loginForgotPassword: 'Forgot Password?',
+    loginForgotNotice: 'Password recovery is managed locally by your PlantAI administrator or you may register a new farmer account.',
+    loginSubmitBtn: 'Login',
+    loginLoadingBtn: 'Signing in...',
     loginNoAccountPrompt: "Don't have an account?",
-    loginRegisterLink: 'Register Here',
+    loginRegisterLink: 'Register',
     loginSuccessMsg: 'Welcome back! Login successful.',
 
     // Registration
-    registerTitle: 'Farmer Registration',
-    registerSubtitle: 'Create your free account for bilingual plant disease diagnosis and agronomic advisories.',
+    registerTitle: 'Create Farmer Account',
+    registerSubtitle: 'Join PlantAI for AI leaf disease detection and bilingual agronomic advice.',
     registerFullNameLabel: 'Full Name',
     registerFullNamePlaceholder: 'e.g. Ramesh Gowda',
     registerEmailLabel: 'Email Address',
     registerEmailPlaceholder: 'e.g. ramesh@karnataka.org',
     registerMobileLabel: 'Mobile Number',
-    registerMobilePlaceholder: 'e.g. 9845012345 (10 digits)',
+    registerMobilePlaceholder: '9845012345 (10 digits)',
+    otpSendBtn: 'Send OTP',
+    otpSendingBtn: 'Sending...',
+    otpResendBtn: 'Resend OTP',
+    otpResendInPrefix: 'Resend in',
+    otpInputLabel: 'Enter 6-digit Verification OTP',
+    otpInputPlaceholder: '6-digit code',
+    otpVerifyBtn: 'Verify OTP',
+    otpVerifyingBtn: 'Verifying...',
+    otpVerifiedBadge: 'Mobile Number Verified ✓',
+    otpChangeNumberBtn: 'Change',
+    otpVerifyHint: 'Verify your mobile number with a 6-digit OTP to enable registration.',
+    otpSentSuccessMsg: 'OTP sent successfully via SMS to your mobile number.',
+    otpTestModeBadge: 'TEST MODE — No SMS sent',
+    otpTestModeHint: 'TEST MODE: Verification code generated locally (no SMS was sent).',
+    otpTestManualHint: 'TEST MODE: Check server test configuration for the active verification code.',
+    otpTestCodeLabel: 'Test OTP:',
+    otpUseCodeBtn: 'Fill',
+    otpVerifiedSuccessMsg: 'Mobile number verified successfully.',
+    otpErrInvalidMobile: 'Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.',
+    otpErrInvalidCode: 'Invalid OTP. Please check the 6-digit code and try again.',
+    otpErrExpired: 'OTP expired (5-minute limit). Please request a new OTP.',
+    otpErrTooManyAttempts: 'Too many attempts. Please wait and request a new OTP later.',
+    otpErrCooldown: 'Please wait before requesting another OTP.',
+    otpErrNotConfigured: 'SMS verification service is not configured yet. Please contact the administrator.',
+    otpErrVerifyServiceNotFound: 'Twilio Verify Service SID is invalid or not found. Please check server TWILIO_VERIFY_SERVICE_SID.',
+    otpErrTrialUnverified: 'This mobile number is not yet verified in the Twilio trial account.',
+    otpErrBackendUnreachable: 'Cannot reach the PlantAI backend server (http://localhost:8000). Please start or restart the FastAPI backend and try again.',
+    otpErrDeliveryFailed: 'Unable to send SMS OTP right now. Please try again shortly.',
+    otpErrPhoneMismatch: 'Mobile number changed. Please verify the new mobile number.',
+    otpErrNotVerified: 'Please verify your mobile number via OTP before registering.',
     registerPasswordLabel: 'Password',
     registerPasswordPlaceholder: 'Minimum 6 characters',
     registerConfirmPasswordLabel: 'Confirm Password',
     registerConfirmPasswordPlaceholder: 'Re-enter your password',
+    registerStrengthLabel: 'Password strength:',
+    strengthWeak: 'Weak',
+    strengthFair: 'Fair',
+    strengthGood: 'Good',
+    strengthStrong: 'Strong',
     registerLanguageLabel: 'Preferred Language',
     registerLanguageEn: 'English',
     registerLanguageKn: 'Kannada (ಕನ್ನಡ)',
-    registerSubmitBtn: 'Register Farmer Account',
+    registerSubmitBtn: 'Register',
     registerLoadingBtn: 'Creating Account...',
-    registerHasAccountPrompt: 'Already registered?',
-    registerLoginLink: 'Login Here',
+    registerHasAccountPrompt: 'Already have an account?',
+    registerLoginLink: 'Login',
     registerSuccessMsg: 'Account created successfully! You can now log in.',
 
     // Farmer Profile
@@ -327,18 +582,35 @@ export const translations = {
     qaSuggestion4: 'How can I prevent this in the future?',
     qaSuggestion5: 'When should I contact a KVK expert?',
     qaSuggestion6: 'What pesticide should I spray?',
+    qaSuggestionMonitor: 'How often should I monitor my crops?',
+    qaClearHistoryBtn: 'Clear Chat',
+    voiceTranscriptInputPlaceholder: 'Speak using the microphone above or type your farming question here...',
+    voiceTranscriptEditHint: 'Review or edit your question above, then press Enter or click Send Question.',
+    voiceClearTranscriptBtn: 'Clear',
+    voiceErrorAuthNotice: 'Please log in to submit your question to the Advisory Agent.',
     qaEmptyChatPrompt: 'No questions asked yet. Ask a question above or click a suggestion chip to consult the AI advisory agent.',
     qaListenAnswerBtn: '🔊 Listen',
     qaStopListeningAnswerBtn: '⏹ Stop',
     qaAiAgentBadge: 'Advisory Agent',
     qaFarmerBadge: 'You (Farmer)',
     qaTopicBadge: 'Topic:',
+    qaTopicOutOfScope: 'Out of Agriculture Scope',
+    qaTopicClarification: 'Clarification Requested',
+    qaTopicSoilNutrition: 'Soil Health & Nutrition',
+    qaTopicIrrigation: 'Irrigation Management',
+    qaTopicYellowing: 'Leaf Yellowing Diagnostics',
+    qaTopicMonitoring: 'Crop Monitoring',
     qaUseMicBtn: '🎤 Speak Question',
 
     // Diagnosis History
-    navHistory: 'History',
-    historyTitle: 'My Diagnosis History',
-    historySubtitle: 'View and track previous plant disease analyses and health assessments',
+    navHistory: 'Diagnosis History',
+    historyTitle: 'Diagnosis History',
+    historySubtitle: 'View your past plant disease diagnoses and recommendations.',
+    historyColImage: 'Image',
+    historyFilterAllDates: 'All Dates',
+    historyFilterToday: 'Today',
+    historyFilter7Days: 'Last 7 Days',
+    historyFilter30Days: 'Last 30 Days',
     historyEmptyTitle: 'No Diagnosis History Yet',
     historyEmptyDesc: 'You have not performed any plant disease analyses yet. Upload leaf photographs in Live Diagnosis to inspect your crops and save your records.',
     historyStartBtn: 'Launch Live Diagnosis',
@@ -361,34 +633,270 @@ export const translations = {
     historyRetryBtn: 'Retry',
     historyRefreshBtn: '🔄 Refresh',
     historyBackToProfile: '← Back to Profile',
+    historySearchPlaceholder: 'Search crop or disease...',
+    historyFilterAllCrops: 'All Crops',
+    historyFilterAllStatus: 'All Statuses',
+    historyExportCsv: 'Export CSV',
+    historyNoFilterMatch: 'No records match your current search or filter criteria.',
+    historyColActions: 'Actions',
+    historyFilterAllDiseases: 'All Diseases',
+    themeSystem: 'System',
+    sampleImagesTitle: 'Sample Images (Try with these)',
+    sampleImagesLoading: 'Loading sample leaf...',
+    comparePreviewPlaceholder: 'Comparison Result',
+    compareWaitingHint: 'Upload 1 to 3 images and click Compare Images to inspect side-by-side confidence and consensus.',
+    settingsPrivacyTitle: 'Data, Privacy & Account Security',
+    settingsPrivacyDesc: 'Diagnosis history and JWT tokens remain private inside PostgreSQL and your browser session.',
+    settingsClearPrefsBtn: 'Reset Local UI Preferences',
+    settingsSignOutAllBtn: 'Sign Out Current Session',
+    toastPrefsCleared: 'Saved UI preferences reset to defaults',
+    profileRoleLabel: 'Account Role',
+    profileRoleValue: 'Farmer',
+    profileMemberSince: 'Member Since',
+
+    // Help Center & Contact Support (Official Indian Government Agricultural Portals)
+    helpSupportOfficialPill: 'Official Indian Government Resources',
+    helpSupportHeading: 'Need Help or Support?',
+    helpSupportDesc:
+      'Have questions about plant disease diagnosis or need assistance from agricultural experts? Visit these official Indian Government crop health portals.',
+    helpCenterBadge: 'Help Center',
+    helpCenterTitle: 'ICAR-IIHR Crop Management',
+    helpCenterDesc:
+      'Explore official crop cultivation, plant disease symptoms, disease management and prevention guidance from ICAR-IIHR Bengaluru.',
+    helpCenterBtn: 'Visit Help Center →',
+    contactSupportBadge: 'Contact Support',
+    contactSupportTitle: 'Kisan Sarathi – Agricultural Expert Support',
+    contactSupportDesc:
+      'Connect with agricultural experts and Krishi Vigyan Kendras (KVKs) to receive guidance about crop diseases and farming problems.',
+    contactSupportBtn: 'Contact Agricultural Expert →',
+    govtResourceBadge: 'Government Portal',
+    govtResourceTitle: 'National Pest Surveillance System (NPSS)',
+    govtResourceDesc:
+      'Explore government-supported pest identification, crop surveillance and pest management advisories.',
+    govtResourceBtn: 'Visit Government Portal →',
   },
 
   kn: {
     // Navigation
-    navBrand: 'ಪ್ಲಾಂಟ್-ಎಐ ಬೆಂಬಲ ವ್ಯವಸ್ಥೆ',
-    navProjectBadge: 'PRJ-17',
-    navOverview: 'ಅವಲೋಕನ ಮತ್ತು ವಿನ್ಯಾಸ',
-    navLiveDiagnosis: 'ಲೈವ್ ಎಲೆ ರೋಗನಿರ್ಣಯ',
+    navBrand: 'PlantAI',
+    navBrandSub: 'ಬೆಳೆ ಆರೋಗ್ಯ ವ್ಯವಸ್ಥೆ',
+    navProjectBadge: '',
+    navOverview: 'ಮುಖಪುಟ',
+    navFeatures: 'ವೈಶಿಷ್ಟ್ಯಗಳು',
+    navAbout: 'ಬಗ್ಗೆ',
+    navCrops: 'ಬೆಳೆಗಳು',
+    navDashboard: 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್',
+    navLiveDiagnosis: 'ಲೈವ್ ರೋಗನಿರ್ಣಯ',
+    navAdvisory: 'ಕೃಷಿ ಸಲಹಾ ಗ್ರಂಥಾಲಯ',
+    navMyCrops: 'ನನ್ನ ಬೆಳೆಗಳು',
+    navVoiceAssistant: 'ಧ್ವನಿ ಸಹಾಯಕ',
+    navSettings: 'ಸೆಟ್ಟಿಂಗ್‌ಗಳು',
     navPhase2: 'ಹಂತ ೨ ಫಲಿತಾಂಶಗಳು',
+    navSidebarSection: 'ಕಾರ್ಯಕ್ಷೇತ್ರ',
+    navAccountSection: 'ಖಾತೆ',
+    navMenuToggle: 'ಮೆನು ತೆರೆಯಿರಿ ಅಥವಾ ಮುಚ್ಚಿ',
+    navCollapseSidebar: 'ಸೈಡ್‌ಬಾರ್ ಕುಗ್ಗಿಸಿ',
+    navExpandSidebar: 'ಸೈಡ್‌ಬಾರ್ ವಿಸ್ತರಿಸಿ',
+    navSearchPlaceholder: 'ಬೆಳೆಗಳು, ರೋಗಗಳು ಅಥವಾ ಪುಟಗಳನ್ನು ಹುಡುಕಿ...',
+    navSearchEmpty: 'ಹೊಂದಾಣಿಕೆಯಾಗುವ ಬೆಳೆಗಳು ಅಥವಾ ಪುಟಗಳು ಕಂಡುಬಂದಿಲ್ಲ.',
+    navNotifications: 'ಅಧಿಸೂಚನೆಗಳು',
+    navNotifEmpty: 'ಇತ್ತೀಚಿನ ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ. ನಿಮ್ಮ PlantAI ಕಾರ್ಯಕ್ಷೇತ್ರ ಸಿದ್ಧವಾಗಿದೆ.',
+    navNotifDiseaseAlert: 'ರೋಗ ಪತ್ತೆಯಾಗಿದೆ',
+    navNotifHealthyScan: 'ಆರೋಗ್ಯಕರ ಪರೀಕ್ಷೆ',
+    themeLight: 'ಬೆಳಕಿನ ಥೀಮ್',
+    themeDark: 'ಡಾರ್ಕ್ ಥೀಮ್',
     selectLanguage: 'ಭಾಷೆ:',
-    langEnglish: 'ಇಂಗ್ಲಿಷ್',
+    langEnglish: 'English',
     langKannada: 'ಕನ್ನಡ',
 
+    // Farmer Dashboard
+    dashWelcomeGreeting: 'ಮರಳಿ ಸ್ವಾಗತ',
+    dashWelcomeBadge: 'ರೈತರ ನಿಯಂತ್ರಣ ಕೇಂದ್ರ',
+    dashWelcomeSub: 'ನಿಮ್ಮ ಬೆಳೆ ಆರೋಗ್ಯವನ್ನು ಗಮನಿಸಿ, ಬಹು-ಕೋನ ಎಐ ರೋಗನಿರ್ಣಯ ನಡೆಸಿ ಮತ್ತು ಅಧಿಕೃತ ಕೃಷಿ ಸಲಹೆಗಳನ್ನು ಪಡೆಯಿರಿ.',
+    dashQuickScanTitle: 'ಹೊಸ ಎಲೆ ರೋಗನಿರ್ಣಯ',
+    dashQuickScanDesc: 'ತಕ್ಷಣದ EfficientNet-B0 ವಿಶ್ಲೇಷಣೆ, ಬಹು-ಚಿತ್ರ ಒಮ್ಮತ ಮತ್ತು ದ್ವಿಭಾಷಾ ಸಲಹೆಗಾಗಿ ೧ ರಿಂದ ೩ ಎಲೆಯ ಫೋಟೋಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
+    dashQuickScanBtn: 'ಲೈವ್ ರೋಗನಿರ್ಣಯ ಪ್ರಾರಂಭಿಸಿ →',
+    dashExploreAdvisoryBtn: 'ಸಲಹೆಗಳನ್ನು ವೀಕ್ಷಿಸಿ',
+    dashStatTotal: 'ಒಟ್ಟು ರೋಗನಿರ್ಣಯಗಳು',
+    dashStatTotalSub: 'PostgreSQL ಇತಿಹಾಸದಲ್ಲಿ ಸಂಗ್ರಹಿಸಲಾಗಿದೆ',
+    dashStatCrops: 'ವಿಶ್ಲೇಷಿಸಿದ ಬೆಳೆಗಳು',
+    dashStatCropsSub: 'ದಾಖಲೆಗಳಲ್ಲಿರುವ ವಿವಿಧ ಬೆಳೆಗಳು',
+    dashStatHealthy: 'ಆರೋಗ್ಯಕರ ವರದಿಗಳು',
+    dashStatHealthySub: 'ಇತ್ತೀಚಿನ ಇತಿಹಾಸ ದಾಖಲೆಗಳು',
+    dashStatDiseased: 'ಪತ್ತೆಯಾದ ರೋಗಗಳು',
+    dashStatDiseasedSub: 'ಇತ್ತೀಚಿನ ಪರೀಕ್ಷೆಗಳಲ್ಲಿ ಪತ್ತೆಯಾಗಿದೆ',
+    dashStatAvgConf: 'ಸರಾಸರಿ ವಿಶ್ವಾಸಾರ್ಹತೆ',
+    dashStatAvgConfSub: 'ಮಾದರಿ ಮುನ್ಸೂಚನೆ ಸರಾಸರಿ',
+    dashStatSystem: 'ಎಐ ಪೈಪ್‌ಲೈನ್',
+    dashStatSystemOnline: 'ಆನ್‌ಲೈನ್ (೭ ಘಟಕಗಳು)',
+    dashStatSystemChecking: 'ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...',
+    dashStatSystemSub: 'EfficientNet-B0 • ೩೮ ವರ್ಗಗಳು',
+    dashTrendsTitle: 'ರೋಗನಿರ್ಣಯ ಪ್ರವೃತ್ತಿಗಳು ಮತ್ತು ಚಟುವಟಿಕೆ',
+    dashTrendsSub: 'ನಿಮ್ಮ ಇತ್ತೀಚಿನ ಪರೀಕ್ಷೆಗಳಲ್ಲಿ ಆರೋಗ್ಯಕರ ಮತ್ತು ರೋಗಪೀಡಿತ ಅನುಪಾತ',
+    dashCropStatsTitle: 'ಬೆಳೆ-ವಾರು ಅಂಕಿಅಂಶಗಳು',
+    dashCropStatsSub: 'ನೀವು ವಿಶ್ಲೇಷಿಸಿದ ಬೆಳೆಗಳ ವಿವರ',
+    dashRecentNotifTitle: 'ಇತ್ತೀಚಿನ ಅಧಿಸೂಚನೆಗಳು',
+    dashRecentTitle: 'ಇತ್ತೀಚಿನ ರೋಗ ನಿರ್ಣಯ ಚಟುವಟಿಕೆ',
+    dashRecentViewAll: 'ಎಲ್ಲಾ ಇತಿಹಾಸ ವೀಕ್ಷಿಸಿ →',
+    dashRecentEmptyTitle: 'ಇನ್ನೂ ಯಾವುದೇ ರೋಗನಿರ್ಣಯ ದಾಖಲಾಗಿಲ್ಲ',
+    dashRecentEmptyDesc: 'ನಿಮ್ಮ ಬೆಳೆಯ ಆರೋಗ್ಯ ದಾಖಲೆಗಳನ್ನು ನಿರ್ಮಿಸಲು ನಿಮ್ಮ ಮೊದಲ ಎಲೆಯ ವಿಶ್ಲೇಷಣೆಯನ್ನು ನಡೆಸಿ.',
+    dashQuickAccessTitle: 'ತ್ವರಿತ ಪ್ರವೇಶ ಸಾಧನಗಳು',
+    dashAdvisoryCardTitle: 'ಕೃಷಿ ಸಲಹಾ ಪೂರ್ವವೀಕ್ಷಣೆ',
+    dashAdvisoryCardSub: 'ಬ್ಯಾಕೆಂಡ್ ಜ್ಞಾನ ಭಂಡಾರದಿಂದ ನೇರ ಪರಿಶೀಲಿತ ಸಲಹೆಗಳು',
+    dashAdvisoryOpenBtn: 'ಸಲಹಾ ಗ್ರಂಥಾಲಯ ತೆರೆಯಿರಿ →',
+    dashAdvisoryCropLabel: 'ಪ್ರಮುಖ ಬೆಳೆ ಸಲಹೆ',
+
+    // My Crops Page
+    myCropsTitle: 'ನನ್ನ ಬೆಳೆಗಳು ಮತ್ತು ಕ್ಷೇತ್ರ ಮೇಲ್ವಿಚಾರಣೆ',
+    myCropsSubtitle: 'ಪ್ರತಿ ಬೆಳೆಯ ಆರೋಗ್ಯ ಇತಿಹಾಸವನ್ನು ಗಮನಿಸಿ ಮತ್ತು ನೇರ ರೋಗನಿರ್ಣಯ ಅಥವಾ ಕೃಷಿ ಸಲಹೆಯನ್ನು ಪಡೆಯಿರಿ.',
+    myCropsYourFields: 'ನೀವು ವಿಶ್ಲೇಷಿಸಿದ ಬೆಳೆಗಳು',
+    myCropsCatalog: 'ಬೆಂಬಲಿತ EfficientNet-B0 ಬೆಳೆಗಳು (೧೪ ಬೆಳೆಗಳು)',
+    myCropsScanThis: 'ಎಲೆ ಪರೀಕ್ಷಿಸಿ',
+    myCropsViewAdv: 'ಸಲಹಾ ಮಾರ್ಗದರ್ಶಿ',
+    myCropsScansLabel: 'ಪರೀಕ್ಷೆಗಳು',
+    myCropsLastScan: 'ಕೊನೆಯ ಸ್ಥಿತಿ',
+    myCropsAvgConfLabel: 'ಸರಾಸರಿ ವಿಶ್ವಾಸಾರ್ಹತೆ',
+    myCropsNoScansYet: 'ಈ ಬೆಳೆಯನ್ನು ಇನ್ನೂ ಪರೀಕ್ಷಿಸಲಾಗಿಲ್ಲ.',
+
+    // Voice Assistant Page
+    voicePageTitle: 'ಬಹುಭಾಷಾ ಕೃಷಿ ಧ್ವನಿ ಸಹಾಯಕ',
+    voicePageSubtitle: 'ಇಂಗ್ಲಿಷ್ ಅಥವಾ ಕನ್ನಡದಲ್ಲಿ ಬೆಳೆ ಹೆಸರನ್ನು ಮಾತನಾಡಿ ಅಥವಾ ಕೃಷಿ ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳಿ.',
+    voiceDictateForDiagnosis: 'ಮಾತನಾಡಿ ಬೆಳೆ ಪರೀಕ್ಷೆ ಪ್ರಾರಂಭಿಸಿ',
+    voiceAskAgentBtn: 'ಧ್ವನಿ ಮೂಲಕ ಪ್ರಶ್ನೆ ಕೇಳಿ ಅಥವಾ ಸಲಹೆ ಪ್ರಶ್ನೆ ಒತ್ತಿ',
+    voiceSuggestedFarmingQs: 'ಸಲಹೆ ನೀಡಲಾದ ಕೃಷಿ ಪ್ರಶ್ನೆಗಳು',
+    voicePermissionGuide: 'ಅಗತ್ಯವಿದ್ದರೆ ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿ ನೀಡಿ.',
+    voiceLoginRequiredQa: 'ಎಐ ಕೃಷಿ ಸಲಹಾ ಏಜೆಂಟ್‌ಗೆ ಧ್ವನಿ ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳಲು ದಯವಿಟ್ಟು ಲಾಗಿನ್ ಮಾಡಿ.',
+    voiceLaunchDiagnosisForCrop: 'ಈ ಬೆಳೆ ಪರೀಕ್ಷಿಸಿ',
+
+    // Settings Page
+    settingsTitle: 'ಕಾರ್ಯಕ್ಷೇತ್ರ ಮತ್ತು ಆದ್ಯತೆಗಳು',
+    settingsSubtitle: 'ಥೀಮ್, ಭಾಷೆ, ಆನಿಮೇಷನ್, ಅಧಿಸೂಚನೆ ಆದ್ಯತೆಗಳು ಮತ್ತು ಸಿಸ್ಟಮ್ ಮಾಹಿತಿಯನ್ನು ನಿರ್ವಹಿಸಿ.',
+    settingsAppearance: 'ವಿನ್ಯಾಸ ಮತ್ತು ಪ್ರವೇಶಸಾಧ್ಯತೆ',
+    settingsMotionLabel: 'ಕಡಿಮೆ ಆನಿಮೇಷನ್ ಮೋಡ್',
+    settingsMotionDesc: 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಮತ್ತು ಚಾರ್ಟ್‌ಗಳಲ್ಲಿ ಚಲನೆಯನ್ನು ಕಡಿಮೆ ಮಾಡಿ.',
+    settingsLanguageSection: 'ಆದ್ಯತೆಯ ಇಂಟರ್‌ಫೇಸ್ ಭಾಷೆ',
+    settingsNotifications: 'ಅಪ್ಲಿಕೇಶನ್ ಅಧಿಸೂಚನೆ ಆದ್ಯತೆಗಳು',
+    settingsNotifDiseaseLabel: 'ರೋಗ ಎಚ್ಚರಿಕೆ ಪ್ರಕಟಣೆಗಳು',
+    settingsNotifDiseaseDesc: 'ರೋಗಗಳು ಪತ್ತೆಯಾದಾಗ ಪ್ರಮುಖ ಎಚ್ಚರಿಕೆಗಳನ್ನು ತೋರಿಸಿ.',
+    settingsNotifSystemLabel: 'ಪೈಪ್‌ಲೈನ್ ಸ್ಥಿತಿ ಪ್ರಕಟಣೆಗಳು',
+    settingsNotifSystemDesc: 'ಬ್ಯಾಕೆಂಡ್ ಮತ್ತು EfficientNet-B0 ಮಾದರಿ ಸ್ಥಿತಿಯನ್ನು ತೋರಿಸಿ.',
+    settingsAccountSection: 'ಖಾತೆ ತಿದ್ದುಪಡಿ ಮತ್ತು ಗುಪ್ತಪದ ನಿರ್ವಹಣೆ',
+    settingsAccountNote: 'ನಿಮ್ಮ ಖಾತೆಯ ವಿವರಗಳನ್ನು GET /api/v1/auth/me ಮೂಲಕ ಪಡೆಯಲಾಗುತ್ತದೆ. ಪ್ರಸ್ತುತ FastAPI ಬ್ಯಾಕೆಂಡ್‌ನಲ್ಲಿ ಪ್ರೊಫೈಲ್ ತಿದ್ದುಪಡಿ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾವಣೆ API ಲಭ್ಯವಿಲ್ಲದ ಕಾರಣ ಯಾವುದೇ ಕೃತಕ ಬದಲಾವಣೆಗಳನ್ನು ತೋರಿಸಲಾಗುವುದಿಲ್ಲ.',
+    settingsSystemTelemetry: 'ಲೈವ್ ಬ್ಯಾಕೆಂಡ್ ಮತ್ತು ಮಾದರಿ ಟೆಲಿಮೆಟ್ರಿ',
+
+    // Agricultural Advisory Page
+    advPageBadge: 'ಪರಿಶೀಲಿತ ಕೃಷಿ ಜ್ಞಾನ ಭಂಡಾರ',
+    advPageTitle: 'ಕೃಷಿ ಸಲಹಾ ಗ್ರಂಥಾಲಯ',
+    advPageSubtitle: 'ಎಲ್ಲಾ ೩೮ ಪ್ಲಾಂಟ್‌ವಿಲ್ಲೇಜ್ ವರ್ಗಗಳಲ್ಲಿ ರೋಗದ ಲಕ್ಷಣಗಳು, ಕಾರಣಗಳು, ಹರಡುವಿಕೆ, ಕೃಷಿ ನಿರ್ವಹಣೆ, ಸಾವಯವ ನಿಯಂತ್ರಣ ಮತ್ತು ಕೆವಿಕೆ ಮಾರ್ಗದರ್ಶನವನ್ನು ಹುಡುಕಿ.',
+    advSearchPlaceholder: 'ಬೆಳೆ, ರೋಗ ಅಥವಾ ಸ್ಥಿತಿಯನ್ನು ಹುಡುಕಿ...',
+    advCategoryAll: 'ಎಲ್ಲಾ ವರ್ಗಗಳು',
+    advCategoryFungal: 'ಶಿಲೀಂಧ್ರ (Fungal)',
+    advCategoryBacterial: 'ಬ್ಯಾಕ್ಟೀರಿಯಾ',
+    advCategoryViralPest: 'ವೈರಸ್ ಮತ್ತು ಕೀಟ',
+    advCategoryHealthy: 'ಆರೋಗ್ಯಕರ',
+    advBrowseGridTitle: 'ಪರಿಶೀಲಿತ ಜ್ಞಾನ ಭಂಡಾರ',
+    advShowingClasses: 'ವರ್ಗಗಳು ಲಭ್ಯವಿದೆ',
+    advSelectCrop: 'ಬೆಳೆ ಪ್ರಭೇದವನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+    advSelectCondition: 'ರೋಗ ಅಥವಾ ಆರೋಗ್ಯ ಸ್ಥಿತಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+    advLoadBtn: 'ಪರಿಶೀಲಿತ ಸಲಹೆ ಪಡೆಯಿರಿ',
+    advLoadingBtn: 'ಸಲಹೆ ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
+    advLoginForQaNotice: 'ಸಲಹಾ ಏಜೆಂಟ್‌ಗೆ ಸಂವಾದಾತ್ಮಕ ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳಲು ದಯವಿಟ್ಟು ಲಾಗಿನ್ ಮಾಡಿ.',
+    advVerifiedBadge: 'ಯಾವುದೇ ಅನುಮೋದಿತವಲ್ಲದ ರಾಸಾಯನಿಕ ಪ್ರಮಾಣವಿಲ್ಲ',
+
     // Hero / Page Header
-    headerBadge: 'ಎಂಸಿಎ ಅಂತಿಮ ವರ್ಷದ ಯೋಜನೆ • PRJ-17',
-    headerTitle: 'ಲೈವ್ ಬಹು-ಎಐ ಸಸ್ಯ ರೋಗನಿರ್ಣಯ ಮತ್ತು ಕೃಷಿ ಸಲಹಾ ವ್ಯವಸ್ಥೆ',
+    headerBadge: 'PlantAI ಸ್ಮಾರ್ಟ್ ರೋಗನಿರ್ಣಯ',
+    headerTitle: 'ಲೈವ್ ರೋಗನಿರ್ಣಯ',
     headerSubtitle:
-      'ಏಳು ಅನುಮೋದಿತ ಎಐ ಸಹಯೋಗಿ ಘಟಕಗಳ ಮೂಲಕ ನೈಜ-ಸಮಯದ ವಿಶ್ಲೇಷಣೆಗಾಗಿ ೧ ರಿಂದ ೩ ಎಲೆಯ ಛಾಯಾಚಿತ್ರಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
+      'ಸಸ್ಯ ರೋಗಗಳನ್ನು ಪತ್ತೆಹಚ್ಚಲು, ವಿಶ್ವಾಸಾರ್ಹತೆಯನ್ನು ವೀಕ್ಷಿಸಲು ಮತ್ತು ಕನ್ನಡ ಹಾಗೂ ಇಂಗ್ಲಿಷ್ ಸಲಹೆಯನ್ನು ಪಡೆಯಲು ಸ್ಪಷ್ಟ ಎಲೆಯ ಫೋಟೋವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
 
     // Overview Page
-    overviewTitle: 'ಸಸ್ಯ ರೋಗ ಮುನ್ಸೂಚನೆ ಮತ್ತು ಕೃಷಿ ಸಲಹೆಗಾಗಿ ಬಹು-ಎಐ ಏಜೆಂಟ್ ವಿನ್ಯಾಸ',
+    overviewTitle: 'ಎಐ-ಆಧಾರಿತ ಸಸ್ಯ ರೋಗ ಮುನ್ಸೂಚನೆ ಮತ್ತು ಕೃಷಿ ಸಲಹಾ ವ್ಯವಸ್ಥೆ',
+    homeSmartAgBadge: 'ಎಐ ಜೊತೆ ಸ್ಮಾರ್ಟ್ ಕೃಷಿ',
+    homeHeroTitlePrefix: 'ಎಐ-ಆಧಾರಿತ ಸಸ್ಯ ರೋಗ ಮುನ್ಸೂಚನೆ ಮತ್ತು ',
+    homeHeroTitleHighlight: 'ಕೃಷಿ ಸಲಹಾ ವ್ಯವಸ್ಥೆ',
+    homeHowStep1Short: 'ಎಲೆ ಚಿತ್ರಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ',
+    homeHowStep1Sub: 'ಸ್ಪಷ್ಟ ಎಲೆ ಫೋಟೋಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+    homeHowStep2Short: 'ಎಐ ವಿಶ್ಲೇಷಣೆ',
+    homeHowStep2Sub: 'ರೋಗಗಳನ್ನು ಪತ್ತೆಹಚ್ಚಿ ಮತ್ತು ವರ್ಗೀಕರಿಸಿ',
+    homeHowStep3Short: 'ಕೃಷಿ ಸಲಹೆ ಪಡೆಯಿರಿ',
+    homeHowStep3Sub: 'ಪರಿಶೀಲಿತ ಚಿಕಿತ್ಸೆ ಮತ್ತು ಆರೈಕೆ',
+    homeHowStep4Short: 'ದಾಖಲೆ & ಸುಧಾರಣೆ',
+    homeHowStep4Sub: 'ಬೆಳೆ ಆರೋಗ್ಯವನ್ನು ನಿರಂತರವಾಗಿ ಗಮನಿಸಿ',
     overviewSubtitle:
-      'ಅನುಮೋದಿತ ಏಳು-ಘಟಕಗಳ ವ್ಯವಸ್ಥೆ • ಕೃಷಿ ಜ್ಞಾನ ಭಂಡಾರ • ಕನ್ನಡ ಮತ್ತು ಇಂಗ್ಲಿಷ್ ಸ್ಥಳೀಕರಣ',
-    overviewCtaBadge: 'ಹಂತ ೩ ಕಾರ್ಯಾರಂಭಗೊಂಡಿದೆ • ಲೈವ್ ವಿಶ್ಲೇಷಣೆ ಸಿದ್ಧವಾಗಿದೆ',
+      'ಬುದ್ಧಿವಂತ ಚಿತ್ರ ವಿಶ್ಲೇಷಣೆಯ ಮೂಲಕ ಸಸ್ಯ ರೋಗಗಳನ್ನು ಪತ್ತೆಹಚ್ಚಿ, ಬೆಳೆ ಆರೋಗ್ಯವನ್ನು ತಿಳಿಯಿರಿ ಮತ್ತು ಕೃಷಿ ಮಾರ್ಗದರ್ಶನ ಪಡೆಯಿರಿ.',
+    overviewCtaBadge: 'ಎಐ ದೃಷ್ಟಿ • ಕನ್ನಡ ಮತ್ತು ಇಂಗ್ಲಿಷ್ ಬೆಂಬಲ',
     overviewCtaTitle: 'ಲೈವ್ ಎಲೆ ರೋಗನಿರ್ಣಯ: ೧ ರಿಂದ ೩ ನೈಜ ಛಾಯಾಚಿತ್ರಗಳು • ಎಫಿಷಿಯೆಂಟ್‌ನೆಟ್-ಬಿ0',
     overviewCtaDesc:
       'ಗುಣಮಟ್ಟ ಮೌಲ್ಯಮಾಪನ, ಕಲೆಯ ವೈಶಿಷ್ಟ್ಯ ಹೊರತೆಗೆಯುವಿಕೆ, ಬಹು-ಕೋನ ಒಮ್ಮತ ಮತ್ತು ಅಧಿಕೃತ ಕೃಷಿ ಸಲಹೆಯನ್ನು ಪಡೆಯಲು ನಿಮ್ಮ ಕ್ಯಾಮೆರಾ ಅಥವಾ ಗ್ಯಾಲರಿಯಿಂದ ಎಲೆಯ ಚಿತ್ರಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
     overviewCtaBtn: 'ಲೈವ್ ರೋಗನಿರ್ಣಯ ಪ್ರಾರಂಭಿಸಿ →',
+    homeGetStartedBtn: 'ಪ್ರಾರಂಭಿಸಿ',
+    homeExploreFeaturesBtn: 'ಇನ್ನಷ್ಟು ತಿಳಿಯಿರಿ',
+    homeAiScanVisualLabel: 'ಲೈವ್ ಎಐ ಎಲೆ-ಸ್ಕ್ಯಾನಿಂಗ್',
+    homeFeaturesTitle: 'ಪ್ರಮುಖ ಸಾಮರ್ಥ್ಯಗಳು',
+    homeFeat1Title: 'ಎಐ ರೋಗ ಪತ್ತೆ',
+    homeFeat1Desc: '೩೮ ಸಸ್ಯ ರೋಗ ಮತ್ತು ಆರೋಗ್ಯಕರ ವರ್ಗಗಳಲ್ಲಿ ಹೆಚ್ಚಿನ ನಿಖರತೆಯ EfficientNet-B0 ಮಾದರಿ.',
+    homeFeat2Title: 'ಬಹು-ಚಿತ್ರ ಹೋಲಿಕೆ',
+    homeFeat2Desc: 'ಒಮ್ಮತವನ್ನು ದೃಢೀಕರಿಸಲು ೧ ರಿಂದ ೩ ಎಲೆಯ ಕೋನಗಳನ್ನು ಪಕ್ಕ-ಪಕ್ಕದಲ್ಲಿ ಹೋಲಿಸಿ ನೋಡಿ.',
+    homeFeat3Title: 'ಕೃಷಿ ಸಲಹಾ ಮಾರ್ಗದರ್ಶನ',
+    homeFeat3Desc: 'ಯಾವುದೇ ಅನಧಿಕೃತ ರಾಸಾಯನಿಕ ಪ್ರಮಾಣವಿಲ್ಲದೆ ಚಿಕಿತ್ಸೆ, ತಡೆಗಟ್ಟುವಿಕೆ ಮತ್ತು ಸಾವಯವ ಆಯ್ಕೆಗಳು.',
+    homeFeat4Title: 'ಧ್ವನಿ ಸಹಾಯಕ',
+    homeFeat4Desc: 'ಕನ್ನಡ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಕೃಷಿ ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳಿ ಮತ್ತು ಆಡಿಯೋ ಸಲಹೆ ಪಡೆಯಿರಿ.',
+    homeCropsTitle: '೧೪ ಬೆಂಬಲಿತ PlantVillage ಬೆಳೆಗಳು',
+    homeCropsSub: 'ತರಕಾರಿ, ತೋಟಗಾರಿಕೆ ಮತ್ತು ಕ್ಷೇತ್ರ ಬೆಳೆಗಳಲ್ಲಿ ಒಟ್ಟು ೩೮ ಆರೋಗ್ಯ ಮತ್ತು ರೋಗ ವರ್ಗಗಳು.',
+    homeBenefitsTitle: 'ರೈತರಿಗೆ PlantAI ನ ಪ್ರಮುಖ ಪ್ರಯೋಜನಗಳು',
+    homeBen1Title: 'ಅಸ್ಪಷ್ಟ ಚಿತ್ರಗಳಿಗೆ ಸ್ಪಷ್ಟ ಎಚ್ಚರಿಕೆ',
+    homeBen1Desc: 'ಚಿತ್ರ ಮಸುಕಾಗಿದ್ದರೆ ಅಥವಾ ಸಂಶಯವಿದ್ದರೆ ಕೃತಕ ಊಹೆ ಮಾಡದೆ ಮರು-ಚಿತ್ರವನ್ನು ಕೇಳುತ್ತದೆ.',
+    homeBen2Title: 'ಸುರಕ್ಷಿತ PostgreSQL ದಾಖಲೆಗಳು',
+    homeBen2Desc: 'ಪ್ರತಿ ರೈತರ ಪರೀಕ್ಷೆಗಳು ಖಾಸಗಿಯಾಗಿ ಸಂಗ್ರಹವಾಗುತ್ತವೆ ಮತ್ತು PDF / CSV ರೂಪದಲ್ಲಿ ಪಡೆಯಬಹುದು.',
+    homeBen3Title: 'ಸುರಕ್ಷಿತ ಕೃಷಿ ಮಾರ್ಗದರ್ಶನ',
+    homeBen3Desc: 'ಯಾವುದೇ ಅನಧಿಕೃತ ರಾಸಾಯನಿಕ ಅಥವಾ ಕೀಟನಾಶಕ ಪ್ರಮಾಣವನ್ನು ಎಂದಿಗೂ ಶಿಫಾರಸು ಮಾಡುವುದಿಲ್ಲ.',
+    homeGalleryTitle: 'ಮೊಳಕೆಯಿಂದ ಕೊಯ್ಲಿನವರೆಗೆ ಕೃಷಿ ದೃಶ್ಯಾವಳಿ',
+    homeGallerySub: 'ಬೆಳೆಯ ಪ್ರತಿಯೊಂದು ಹಂತದಲ್ಲೂ ನೈಜ ಕ್ಷೇತ್ರ ಆರೈಕೆ, ಎಲೆಗಳ ಸೂಕ್ಷ್ಮ ಪರಿಶೀಲನೆ ಮತ್ತು ನಿಖರ ಮೇಲ್ವಿಚಾರಣೆ.',
+    homeGalCap1: 'ಆರಂಭಿಕ ಸಸಿ ಆರೈಕೆ',
+    homeGalCap2: 'ಸೂಕ್ಷ್ಮ ಎಲೆ ಪರಿಶೀಲನೆ',
+    homeGalCap3: 'ಆರೋಗ್ಯಕರ ಸಾಲು ಬೇಸಾಯ',
+    homeGalCap4: 'ನಿಖರ ಕ್ಷೇತ್ರ ಮೇಲ್ವಿಚಾರಣೆ',
+    homeGalCap5: 'ಸಮೃದ್ಧ ಕೃಷಿ ಭೂದೃಶ್ಯಗಳು',
+    homeGalCap6: 'ಗುಣಮಟ್ಟದ ಕೊಯ್ಲು ಉತ್ಪನ್ನ',
+    dashScoutBannerTag: 'ನಿಖರ ಕ್ಷೇತ್ರ ಮೇಲ್ವಿಚಾರಣೆ',
+    dashScoutBannerTitle: 'ರೋಗಲಕ್ಷಣಗಳು ಹರಡುವ ಮುನ್ನವೇ ಎಲೆಗಳನ್ನು ಪರೀಕ್ಷಿಸಿ',
+    dashScoutBannerDesc: 'ಬಹು-ಕೋನ ವಿಶ್ಲೇಷಣೆ ಮತ್ತು ದ್ವಿಭಾಷಾ ಕೃಷಿ ಸಲಹೆಗಾಗಿ ೧ ರಿಂದ ೩ ಸ್ಪಷ್ಟ ಹಗಲು ಬೆಳಕಿನ ಎಲೆ ಚಿತ್ರಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
+    dashDataSourceReal: 'ನೈಜ PostgreSQL ದಾಖಲೆಗಳು',
+    dashDistributionTitle: 'ಬೆಳೆ ಹಂಚಿಕೆ ಚಾರ್ಟ್',
+    dashDistributionSub: 'ಪ್ರತಿ ಬೆಳೆಯ ವಿಶ್ಲೇಷಣಾ ಪ್ರಮಾಣದ ವಿವರ',
+    historyModalTitle: 'ರೋಗ ನಿರ್ಣಯ ದಾಖಲೆ ಮತ್ತು ಕೃಷಿ ಸಲಹೆ',
+    historyModalCloseBtn: 'ವಿವರಗಳನ್ನು ಮುಚ್ಚಿ',
+    historyModalLoadingAdv: 'ಪರಿಶೀಲಿತ ಕೃಷಿ ಮಾರ್ಗದರ್ಶನ ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
+    myCropsMonitoredConditions: 'ಮೇಲ್ವಿಚಾರಣಾ ವರ್ಗಗಳು',
+    toastThemeChanged: 'ಥೀಮ್ ಬದಲಾಯಿಸಲಾಗಿದೆ',
+    toastLangChanged: 'ಭಾಷೆಯನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ',
+    toastCsvExported: 'ರೋಗ ನಿರ್ಣಯ ಇತಿಹಾಸವನ್ನು CSV ಆಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗಿದೆ',
+
+    homeHeroDetectedTag: 'ರೋಗ ವಿಶ್ಲೇಷಣೆ • ಟೊಮೇಟೊ ಆರಂಭಿಕ ಅಂಗಮಾರಿ',
+    homeHowTitle: 'PlantAI ಹೇಗೆ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ',
+    homeHowSub: 'ಏಳು ಸಹಯೋಗಿ ಎಐ ಏಜೆಂಟ್‌ಗಳು ಎಲೆಯ ಛಾಯಾಚಿತ್ರಗಳನ್ನು ಕ್ಷಣಗಳಲ್ಲಿ ದ್ವಿಭಾಷಾ ಕೃಷಿ ಮಾರ್ಗದರ್ಶನವಾಗಿ ಪರಿವರ್ತಿಸುತ್ತವೆ.',
+    homeStep1Title: '೧. ೧–೩ ಎಲೆ ಚಿತ್ರಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ',
+    homeStep1Desc: 'ನಿಮ್ಮ ಕ್ಯಾಮೆರಾ ಅಥವಾ ಗ್ಯಾಲರಿಯಿಂದ ಸ್ಪಷ್ಟವಾದ ಎಲೆಗಳ ಛಾಯಾಚಿತ್ರಗಳನ್ನು ಸಲ್ಲಿಸಿ.',
+    homeStep2Title: '೨. ಚಿತ್ರ ಮತ್ತು ಕಲೆ ವಿಶ್ಲೇಷಣೆ',
+    homeStep2Desc: 'ಮಸುಕು/ಪ್ರಕಾಶಮಾನತೆಯ ತಪಾಸಣೆ, ಎಲೆಯ ವಿಭಜನೆ ಮತ್ತು ರೋಗದ ಕಲೆ ಪ್ರಮಾಣದ ಅಳತೆ.',
+    homeStep3Title: '೩. EfficientNet-B0 ದೃಷ್ಟಿ ಮಾದರಿ',
+    homeStep3Desc: 'ಆಳವಾದ ನರಮಂಡಲ ಮಾದರಿಯು ೩೮ PlantVillage ವರ್ಗಗಳಲ್ಲಿ ಟಾಪ್-೫ ವಿಶ್ವಾಸಾರ್ಹತೆಯೊಂದಿಗೆ ಪರೀಕ್ಷಿಸುತ್ತದೆ.',
+    homeStep4Title: '೪. ಸಲಹೆ ಮತ್ತು ಧ್ವನಿ ಮಾರ್ಗದರ್ಶನ',
+    homeStep4Desc: 'KVK/ICAR ದೃಢೀಕೃತ ಚಿಕಿತ್ಸೆ, ತಡೆಗಟ್ಟುವ ಕ್ರಮಗಳು ಮತ್ತು ಕನ್ನಡ ಹಾಗೂ ಇಂಗ್ಲಿಷ್ ಆಡಿಯೋ ವಾಚನ.',
+    homeScoutingBannerTitle: 'ನೈಜ ಕೃಷಿ ಕ್ಷೇತ್ರ ಮತ್ತು ಹಸಿರುಮನೆ ತಪಾಸಣೆಗಾಗಿ ನಿರ್ಮಿತವಾಗಿದೆ',
+    homeScoutingBannerDesc: 'ಪಾರದರ್ಶಕ ವಿಶ್ವಾಸಾರ್ಹತೆ, ಬಹು-ಕೋನ ಪರಿಶೀಲನೆ ಮತ್ತು ಸುರಕ್ಷಿತ ಕೃಷಿ ಕ್ರಮಗಳ ಆಧಾರದ ಮೇಲೆ ವಿನ್ಯಾಸಗೊಳಿಸಲಾಗಿದೆ.',
+
+    authShowcaseBadge: 'ಬಹು-ಎಐ ಸಸ್ಯ ಆರೋಗ್ಯ ವೇದಿಕೆ',
+    authLoginShowcaseTitle: 'ಸ್ಮಾರ್ಟ್ ಬೆಳೆ ರೋಗ ಪತ್ತೆ ಮತ್ತು ಮಾರ್ಗದರ್ಶನ',
+    authLoginShowcaseDesc: '೧ ರಿಂದ ೩ ಎಲೆಯ ಛಾಯಾಚಿತ್ರಗಳನ್ನು ವಿಶ್ಲೇಷಿಸಿ, ವಿಶ್ವಾಸಾರ್ಹತೆಯನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಕನ್ನಡ ಹಾಗೂ ಇಂಗ್ಲಿಷ್ ಕೃಷಿ ಸಲಹೆ ಪಡೆಯಿರಿ.',
+    authRegShowcaseTitle: 'PlantAI ಡಿಜಿಟಲ್ ಕೃಷಿಗೆ ಸೇರಿ',
+    authRegShowcaseDesc: 'ನಿಮ್ಮ PostgreSQL ರೋಗ ನಿರ್ಣಯ ಇತಿಹಾಸವನ್ನು ಉಳಿಸಲು ಮತ್ತು ಕೃಷಿ ಸಲಹಾ ಸಹಾಯಕರನ್ನು ಬಳಸಲು ಖಾಸಗಿ ರೈತ ಖಾತೆ ರಚಿಸಿ.',
+    authShowcaseBullet1: 'EfficientNet-B0 • ೩೮ PlantVillage ವರ್ಗಗಳು',
+    authShowcaseBullet2: '೧–೩ ಎಲೆ ಕೋನಗಳ ಒಮ್ಮತ ಪರಿಶೀಲನೆ',
+    authShowcaseBullet3: 'ಕನ್ನಡ ಮತ್ತು ಇಂಗ್ಲಿಷ್ ಧ್ವನಿ ಮಾರ್ಗದರ್ಶನ',
+    dashFieldBannerBadge: 'ಕ್ಷೇತ್ರ ತಪಾಸಣೆ ಸಿದ್ಧವಾಗಿದೆ',
+    dashFieldBannerTitle: 'ಕ್ಷಣಗಳಲ್ಲಿ ಎಲೆ ರೋಗಗಳನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ',
+    dashFieldBannerDesc: 'ಯಾವುದೇ ಕೋನದಿಂದ ೧–೩ ಸ್ಪಷ್ಟ ಛಾಯಾಚಿತ್ರಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
 
     phase2BannerBadge: 'ಹಂತ ೨ ಪೂರ್ಣಗೊಂಡಿದೆ • ಪ್ಲಾಂಟ್‌ವಿಲ್ಲೇಜ್ ಡೇಟಾಸೆಟ್',
     phase2BannerTitle: 'ಎಫಿಷಿಯೆಂಟ್‌ನೆಟ್-ಬಿ0 ಗಾಗಿ ೫೪,೩೦೫ ಎಲೆಯ ಛಾಯಾಚಿತ್ರಗಳು ಸಿದ್ಧಗೊಂಡಿವೆ • ಶೂನ್ಯ ಡೇಟಾ ಸೋರಿಕೆ',
@@ -433,7 +941,7 @@ export const translations = {
     simConsensusAgreed: 'ಚಿತ್ರಗಳ ನಡುವೆ ಬಲವಾದ ಒಮ್ಮತ',
     simConsensusBaseline: 'ಏಕ ಚಿತ್ರದ ಬೇಸ್‌ಲೈನ್',
     simDecisionTitle: 'ನಿರ್ಧಾರ ಏಜೆಂಟ್ ಅಂತಿಮ ತೀರ್ಮಾನ:',
-    footerText: 'PRJ-17 • ಮಾಸ್ಟರ್ ಆಫ್ ಕಂಪ್ಯೂಟರ್ ಅಪ್ಲಿಕೇಶನ್ಸ್ • ಚಾಣಕ್ಯ ವಿಶ್ವವಿದ್ಯಾಲಯ',
+    footerText: '© 2026 PlantAI • ಸಸ್ಯ ರೋಗ ಮುನ್ಸೂಚನೆ ಮತ್ತು ಕೃಷಿ ಸಲಹಾ ವೇದಿಕೆ',
 
     // Component Pill Bar
     pillComp1: '೧. ಚಿತ್ರ ಸಂಸ್ಕರಣೆ',
@@ -466,9 +974,14 @@ export const translations = {
     addImagePrefix: 'ಚಿತ್ರ ಸೇರಿಸಿ',
     optionalTag: '(ಐಚ್ಛಿಕ)',
     removeImage: 'ತೆಗೆದುಹಾಕಿ',
+    replaceImage: 'ಬದಲಾಯಿಸಿ',
     clearAll: 'ಎಲ್ಲಾ ಚಿತ್ರಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ',
     selectedLeafPhotos: 'ಆಯ್ಕೆಮಾಡಲಾದ ಎಲೆಯ ಛಾಯಾಚಿತ್ರಗಳು',
     imagesWord: 'ಚಿತ್ರಗಳು',
+    aiScanningLabel: 'ಎಲೆಯನ್ನು ಎಐ ಸ್ಕ್ಯಾನ್ ಮಾಡುತ್ತಿದೆ...',
+    sideBySideComparisonTitle: 'ಪಕ್ಕ-ಪಕ್ಕದ ಎಲೆ ಹೋಲಿಕೆ',
+    individualPredictionLabel: 'ಪ್ರತ್ಯೇಕ ಮುನ್ಸೂಚನೆ:',
+    reuploadWarningBanner: 'ಅನಿಶ್ಚಿತತೆ / ಗುಣಮಟ್ಟ ಎಚ್ಚರಿಕೆ: ಯಾವುದೇ ಕ್ಷೇತ್ರ ಕ್ರಮ ತೆಗೆದುಕೊಳ್ಳುವ ಮುನ್ನ ಸ್ಪಷ್ಟ ಚಿತ್ರವನ್ನು ಪರಿಶೀಲಿಸಿ ಅಥವಾ KVK ತಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸಿ.',
     selectCropHint: 'ಬೆಳೆ ಪ್ರಕಾರ (ಐಚ್ಛಿಕ ಸುಳಿವು):',
     allCrops: 'ಸ್ವಯಂ ಪತ್ತೆ (ಎಲ್ಲಾ ೧೪ ಬೆಳೆಗಳು)',
     btnAnalyze: '೭-ಘಟಕಗಳ ಎಐ ಪೈಪ್‌ಲೈನ್‌ನೊಂದಿಗೆ ವಿಶ್ಲೇಷಿಸಿ',
@@ -578,45 +1091,100 @@ export const translations = {
     safetyPolicyText:
       'ಕಟ್ಟುನಿಟ್ಟಾದ ಸುರಕ್ಷತಾ ನೀತಿ: ಈ ವ್ಯವಸ್ಥೆಯು ಯಾವುದೇ ಕೃತಕ ರಾಸಾಯನಿಕ ಅಥವಾ ಕೀಟನಾಶಕಗಳ ಪ್ರಮಾಣವನ್ನು ಶಿಫಾರಸು ಮಾಡುವುದಿಲ್ಲ. ಅಧಿಕೃತ ಮತ್ತು ಸುರಕ್ಷಿತ ಚಿಕಿತ್ಸೆಗಾಗಿ ನಿಮ್ಮ ಸ್ಥಳೀಯ ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರ ಅಥವಾ ಕೃಷಿ ಅಧಿಕಾರಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ.',
 
+    // Mode Switch & Multi-Image Comparison (Kannada)
+    diagModeSingle: 'ಏಕ ಎಲೆ ರೋಗನಿರ್ಣಯ',
+    diagModeCompare: 'ಬಹು-ಚಿತ್ರ ಹೋಲಿಕೆ (೧–೩)',
+    compareTitle: 'ಬಹು-ಚಿತ್ರ ಹೋಲಿಕೆ',
+    compareSubtitle: 'ರೋಗಗಳನ್ನು ಹೋಲಿಸಲು ಮತ್ತು ಒಮ್ಮತವನ್ನು ಖಚಿತಪಡಿಸಲು ಗರಿಷ್ಠ ೩ ಎಲೆಯ ಚಿತ್ರಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
+    compareBtnRun: 'ಚಿತ್ರಗಳನ್ನು ಹೋಲಿಸಿ',
+    compareResultsTitle: 'ಹೋಲಿಕೆ ಸಾರಾಂಶ',
+    resTabOverview: 'ಅವಲೋಕನ',
+    resTabSymptoms: 'ಲಕ್ಷಣಗಳು',
+    resTabCauses: 'ಕಾರಣಗಳು',
+    resTabTreatment: 'ಚಿಕಿತ್ಸೆ',
+    resTabPrevention: 'ತಡೆಗಟ್ಟುವಿಕೆ',
+    resTabOrganic: 'ಸಾವಯವ ಆಯ್ಕೆಗಳು',
+    resTabPipeline: 'ಬಹು-ಚಿತ್ರ & ಎಐ',
+    resTabAll: 'ಎಲ್ಲವನ್ನು ವಿಸ್ತರಿಸಿ',
+
     // Auth & Farmer Profile (Kannada)
     navLogin: 'ಲಾಗಿನ್',
     navRegister: 'ನೋಂದಣಿ',
-    navFarmerProfile: 'ರೈತರ ಪ್ರೊಫೈಲ್',
+    navFarmerProfile: 'ನನ್ನ ಪ್ರೊಫೈಲ್',
     navLogout: 'ಲಾಗ್‌ಔಟ್',
+    backToHome: 'ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ',
 
     // Login
-    loginTitle: 'ರೈತರ ಲಾಗಿನ್',
-    loginSubtitle: 'ವೈಯಕ್ತಿಕಗೊಳಿಸಿದ ಸಸ್ಯ ರೋಗ ಮುನ್ಸೂಚನೆ ಮತ್ತು ಕೃಷಿ ಸಲಹೆಗಳನ್ನು ಪಡೆಯಿರಿ.',
+    loginTitle: 'ಮರಳಿ ಸ್ವಾಗತ',
+    loginSubtitle: 'ಮುಂದುವರಿಸಲು ನಿಮ್ಮ PlantAI ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.',
     loginEmailLabel: 'ಇಮೇಲ್ ವಿಳಾಸ',
     loginEmailPlaceholder: 'ಉದಾ: farmer@example.com',
     loginPasswordLabel: 'ಗುಪ್ತಪದ (ಪಾಸ್‌ವರ್ಡ್)',
     loginPasswordPlaceholder: 'ನಿಮ್ಮ ಗುಪ್ತಪದವನ್ನು ನಮೂದಿಸಿ',
-    loginSubmitBtn: 'ಪ್ಲಾಂಟ್-ಎಐ ಗೆ ಲಾಗಿನ್ ಮಾಡಿ',
-    loginLoadingBtn: 'ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...',
+    loginRememberMe: 'ನನ್ನನ್ನು ನೆನಪಿಡಿ',
+    loginForgotPassword: 'ಗುಪ್ತಪದ ಮರೆತಿದ್ದೀರಾ?',
+    loginForgotNotice: 'ಗುಪ್ತಪದ ಮರುಹೊಂದಿಸುವಿಕೆಯನ್ನು ನಿಮ್ಮ PlantAI ನಿರ್ವಾಹಕರು ನಿರ್ವಹಿಸುತ್ತಾರೆ ಅಥವಾ ನೀವು ಹೊಸ ರೈತರ ಖಾತೆಯನ್ನು ನೋಂದಾಯಿಸಬಹುದು.',
+    loginSubmitBtn: 'ಲಾಗಿನ್',
+    loginLoadingBtn: 'ಸೈನ್ ಇನ್ ಆಗುತ್ತಿದೆ...',
     loginNoAccountPrompt: 'ಖಾತೆ ಇಲ್ಲವೇ?',
-    loginRegisterLink: 'ಇಲ್ಲಿ ನೋಂದಣಿ ಮಾಡಿ',
+    loginRegisterLink: 'ನೋಂದಾಯಿಸಿ',
     loginSuccessMsg: 'ಸ್ವಾಗತ! ಲಾಗಿನ್ ಯಶಸ್ವಿಯಾಗಿದೆ.',
 
     // Registration
-    registerTitle: 'ರೈತರ ನೋಂದಣಿ',
-    registerSubtitle: 'ದ್ವಿಭಾಷಾ ಸಸ್ಯ ರೋಗನಿರ್ಣಯ ಮತ್ತು ಕೃಷಿ ಸಲಹೆಗಳಿಗಾಗಿ ನಿಮ್ಮ ಉಚಿತ ಖಾತೆಯನ್ನು ರಚಿಸಿ.',
+    registerTitle: 'ರೈತರ ಖಾತೆ ರಚಿಸಿ',
+    registerSubtitle: 'ಎಐ ಎಲೆ ರೋಗ ಪತ್ತೆ ಮತ್ತು ದ್ವಿಭಾಷಾ ಕೃಷಿ ಸಲಹೆಗಾಗಿ PlantAI ಸೇರಿ.',
     registerFullNameLabel: 'ಪೂರ್ಣ ಹೆಸರು',
     registerFullNamePlaceholder: 'ಉದಾ: ರಮೇಶ್ ಗೌಡ',
     registerEmailLabel: 'ಇಮೇಲ್ ವಿಳಾಸ',
     registerEmailPlaceholder: 'ಉದಾ: ramesh@karnataka.org',
     registerMobileLabel: 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ',
-    registerMobilePlaceholder: 'ಉದಾ: 9845012345 (೧೦ ಅಂಕಿಗಳು)',
+    registerMobilePlaceholder: '9845012345 (೧೦ ಅಂಕಿಗಳು)',
+    otpSendBtn: 'OTP ಕಳುಹಿಸಿ',
+    otpSendingBtn: 'ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ...',
+    otpResendBtn: 'ಮತ್ತೆ ಕಳುಹಿಸಿ',
+    otpResendInPrefix: 'ಮರು-ಕಳುಹಿಸಲು',
+    otpInputLabel: '೬-ಅಂಕಿಯ ಪರಿಶೀಲನಾ OTP ನಮೂದಿಸಿ',
+    otpInputPlaceholder: '೬ ಅಂಕಿಯ ಕೋಡ್',
+    otpVerifyBtn: 'OTP ಪರಿಶೀಲಿಸಿ',
+    otpVerifyingBtn: 'ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...',
+    otpVerifiedBadge: 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಪರಿಶೀಲಿಸಲಾಗಿದೆ ✓',
+    otpChangeNumberBtn: 'ಬದಲಾಯಿಸಿ',
+    otpVerifyHint: 'ನೋಂದಣಿಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಲು ೬-ಅಂಕಿಯ OTP ಮೂಲಕ ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ಪರಿಶೀಲಿಸಿ.',
+    otpSentSuccessMsg: 'ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಗೆ SMS ಮೂಲಕ OTP ಕಳುಹಿಸಲಾಗಿದೆ.',
+    otpTestModeBadge: 'TEST MODE — SMS ಕಳುಹಿಸಲಾಗಿಲ್ಲ',
+    otpTestModeHint: 'TEST MODE: ಸ್ಥಳೀಯವಾಗಿ ಪರಿಶೀಲನಾ ಕೋಡ್ ರಚಿಸಲಾಗಿದೆ (ಯಾವುದೇ SMS ಕಳುಹಿಸಲಾಗಿಲ್ಲ).',
+    otpTestManualHint: 'TEST MODE: ಸರ್ವರ್ ಪರೀಕ್ಷಾ ವಿನ್ಯಾಸದಿಂದ ೬-ಅಂಕಿಯ ಕೋಡ್ ಪಡೆಯಿರಿ.',
+    otpTestCodeLabel: 'ಪರೀಕ್ಷಾ OTP:',
+    otpUseCodeBtn: 'ತುಂಬಿರಿ',
+    otpVerifiedSuccessMsg: 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ.',
+    otpErrInvalidMobile: 'ದಯವಿಟ್ಟು 6, 7, 8, ಅಥವಾ 9 ರಿಂದ ಪ್ರಾರಂಭವಾಗುವ ಮಾನ್ಯವಾದ ೧೦-ಅಂಕಿಯ ಭಾರತೀಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ.',
+    otpErrInvalidCode: 'ತಪ್ಪಾದ OTP. ದಯವಿಟ್ಟು ೬-ಅಂಕಿಯ ಕೋಡ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+    otpErrExpired: 'OTP ಅವಧಿ ಮುಗಿದಿದೆ (೫ ನಿಮಿಷಗಳ ಮಿತಿ). ದಯವಿಟ್ಟು ಹೊಸ OTP ವಿನಂತಿಸಿ.',
+    otpErrTooManyAttempts: 'ಹಲವು ಬಾರಿ ಪ್ರಯತ್ನಿಸಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+    otpErrCooldown: 'ಮತ್ತೊಂದು OTP ವಿನಂತಿಸುವ ಮುನ್ನ ದಯವಿಟ್ಟು ನಿರೀಕ್ಷಿಸಿ.',
+    otpErrNotConfigured: 'SMS ಪರಿಶೀಲನಾ ಸೇವೆ ಇನ್ನೂ ಕಾನ್ಫಿಗರ್ ಆಗಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿರ್ವಾಹಕರನ್ನು ಸಂಪರ್ಕಿಸಿ.',
+    otpErrVerifyServiceNotFound: 'Twilio Verify Service SID ಕಂಡುಬಂದಿಲ್ಲ ಅಥವಾ ಅಮಾನ್ಯವಾಗಿದೆ. ಸರ್ವರ್ TWILIO_VERIFY_SERVICE_SID ಪರಿಶೀಲಿಸಿ.',
+    otpErrTrialUnverified: 'ಈ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು Twilio ಪ್ರಾಯೋಗಿಕ ಖಾತೆಯಲ್ಲಿ ಇನ್ನೂ ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ.',
+    otpErrBackendUnreachable: 'PlantAI ಬ್ಯಾಕೆಂಡ್ ಸರ್ವರ್ (http://localhost:8000) ತಲುಪಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ. ದಯವಿಟ್ಟು FastAPI ಬ್ಯಾಕೆಂಡ್ ಅನ್ನು ಪ್ರಾರಂಭಿಸಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+    otpErrDeliveryFailed: 'ಈಗ SMS OTP ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.',
+    otpErrPhoneMismatch: 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಬದಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಹೊಸ ಸಂಖ್ಯೆಯನ್ನು ಪರಿಶೀಲಿಸಿ.',
+    otpErrNotVerified: 'ನೋಂದಾಯಿಸುವ ಮೊದಲು ದಯವಿಟ್ಟು OTP ಮೂಲಕ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ಪರಿಶೀಲಿಸಿ.',
     registerPasswordLabel: 'ಗುಪ್ತಪದ (ಪಾಸ್‌ವರ್ಡ್)',
     registerPasswordPlaceholder: 'ಕನಿಷ್ಠ ೬ ಅಕ್ಷರಗಳು',
     registerConfirmPasswordLabel: 'ಗುಪ್ತಪದ ದೃಢೀಕರಿಸಿ',
     registerConfirmPasswordPlaceholder: 'ಗುಪ್ತಪದವನ್ನು ಮತ್ತೊಮ್ಮೆ ನಮೂದಿಸಿ',
+    registerStrengthLabel: 'ಗುಪ್ತಪದ ಬಲ:',
+    strengthWeak: 'ದುರ್ಬಲ',
+    strengthFair: 'ಸಾಧಾರಣ',
+    strengthGood: 'ಉತ್ತಮ',
+    strengthStrong: 'ಬಲಿಷ್ಠ',
     registerLanguageLabel: 'ಆದ್ಯತೆಯ ಭಾಷೆ',
     registerLanguageEn: 'English (ಇಂಗ್ಲಿಷ್)',
     registerLanguageKn: 'ಕನ್ನಡ (Kannada)',
-    registerSubmitBtn: 'ರೈತರ ಖಾತೆಯನ್ನು ನೋಂದಾಯಿಸಿ',
+    registerSubmitBtn: 'ನೋಂದಾಯಿಸಿ',
     registerLoadingBtn: 'ಖಾತೆ ರಚಿಸಲಾಗುತ್ತಿದೆ...',
     registerHasAccountPrompt: 'ಈಗಾಗಲೇ ಖಾತೆ ಹೊಂದಿದ್ದೀರಾ?',
-    registerLoginLink: 'ಇಲ್ಲಿ ಲಾಗಿನ್ ಮಾಡಿ',
+    registerLoginLink: 'ಲಾಗಿನ್',
     registerSuccessMsg: 'ಖಾತೆಯನ್ನು ಯಶಸ್ವಿಯಾಗಿ ರಚಿಸಲಾಗಿದೆ! ಈಗ ಲಾಗಿನ್ ಮಾಡಿ.',
 
     // Farmer Profile
@@ -684,18 +1252,35 @@ export const translations = {
     qaSuggestion4: 'ಮುಂದಿನ ದಿನಗಳಲ್ಲಿ ಇದನ್ನು ಹೇಗೆ ತಡೆಗಟ್ಟುವುದು?',
     qaSuggestion5: 'ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರವನ್ನು (KVK) ಯಾವಾಗ ಸಂಪರ್ಕಿಸಬೇಕು?',
     qaSuggestion6: 'ಯಾವ ಕೀಟನಾಶಕ ಸಿಂಪಡಿಸಬೇಕು?',
+    qaSuggestionMonitor: 'ನನ್ನ ಬೆಳೆಯನ್ನು ಎಷ್ಟು ಬಾರಿ ಪರಿಶೀಲಿಸಬೇಕು?',
+    qaClearHistoryBtn: 'ಸಂಭಾಷಣೆ ತೆರವುಗೊಳಿಸಿ',
+    voiceTranscriptInputPlaceholder: 'ಮೇಲಿನ ಮೈಕ್ರೊಫೋನ್ ಮೂಲಕ ಮಾತನಾಡಿ ಅಥವಾ ನಿಮ್ಮ ಕೃಷಿ ಪ್ರಶ್ನೆಯನ್ನು ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ...',
+    voiceTranscriptEditHint: 'ಮೇಲಿನ ಪಠ್ಯವನ್ನು ಪರಿಶೀಲಿಸಿ ಅಥವಾ ತಿದ್ದುಪಡಿ ಮಾಡಿ, ನಂತರ Enter ಒತ್ತಿ ಅಥವಾ ಪ್ರಶ್ನೆ ಕೇಳಿ ಕ್ಲಿಕ್ ಮಾಡಿ.',
+    voiceClearTranscriptBtn: 'ತೆರವುಗೊಳಿಸಿ',
+    voiceErrorAuthNotice: 'ಕೃಷಿ ಸಲಹಾ ಏಜೆಂಟ್‌ಗೆ ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಕಳುಹಿಸಲು ದಯವಿಟ್ಟು ಲಾಗಿನ್ ಮಾಡಿ.',
     qaEmptyChatPrompt: 'ಇನ್ನೂ ಯಾವುದೇ ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳಲಾಗಿಲ್ಲ. ಮೇಲೆ ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಬರೆಯಿರಿ ಅಥವಾ ಸಲಹಾ ಚಿಪ್ಸ್ ಕ್ಲಿಕ್ ಮಾಡಿ.',
     qaListenAnswerBtn: '🔊 ಆಲಿಸಿ',
     qaStopListeningAnswerBtn: '⏹ ನಿಲ್ಲಿಸಿ',
     qaAiAgentBadge: 'ಕೃಷಿ ಸಲಹಾ ಏಜೆಂಟ್',
     qaFarmerBadge: 'ನೀವು (ರೈತರು)',
     qaTopicBadge: 'ವಿಷಯ:',
+    qaTopicOutOfScope: 'ಕೃಷಿ ವ್ಯಾಪ್ತಿಯ ಹೊರಗಿದೆ',
+    qaTopicClarification: 'ಸ್ಪಷ್ಟೀಕರಣ ಅಗತ್ಯವಿದೆ',
+    qaTopicSoilNutrition: 'ಮಣ್ಣಿನ ಆರೋಗ್ಯ ಮತ್ತು ಪೋಷಕಾಂಶ',
+    qaTopicIrrigation: 'ನೀರಾವರಿ ನಿರ್ವಹಣೆ',
+    qaTopicYellowing: 'ಹಳದಿ ಎಲೆ ಪರಿಶೀಲನೆ',
+    qaTopicMonitoring: 'ಬೆಳೆ ಮೇಲ್ವಿಚಾರಣೆ',
     qaUseMicBtn: '🎤 ಧ್ವನಿ ಮೂಲಕ ಪ್ರಶ್ನೆ ಕೇಳಿ',
 
     // Diagnosis History
-    navHistory: 'ಇತಿಹಾಸ',
-    historyTitle: 'ನನ್ನ ರೋಗ ನಿರ್ಣಯ ಇತಿಹಾಸ',
-    historySubtitle: 'ಹಿಂದಿನ ಸಸ್ಯ ರೋಗ ಮುನ್ನೋಟಗಳು ಮತ್ತು ಆರೋಗ್ಯ ದಾಖಲೆಗಳನ್ನು ವೀಕ್ಷಿಸಿ',
+    navHistory: 'ರೋಗ ನಿರ್ಣಯ ಇತಿಹಾಸ',
+    historyTitle: 'ರೋಗ ನಿರ್ಣಯ ಇತಿಹಾಸ',
+    historySubtitle: 'ನಿಮ್ಮ ಹಿಂದಿನ ಸಸ್ಯ ರೋಗ ನಿರ್ಣಯಗಳು ಮತ್ತು ಶಿಫಾರಸುಗಳನ್ನು ವೀಕ್ಷಿಸಿ.',
+    historyColImage: 'ಚಿತ್ರ',
+    historyFilterAllDates: 'ಎಲ್ಲಾ ದಿನಾಂಕಗಳು',
+    historyFilterToday: 'ಇಂದು',
+    historyFilter7Days: 'ಕಳೆದ ೭ ದಿನಗಳು',
+    historyFilter30Days: 'ಕಳೆದ ೩೦ ದಿನಗಳು',
     historyEmptyTitle: 'ಇನ್ನೂ ಯಾವುದೇ ರೋಗ ನಿರ್ಣಯ ಇತಿಹಾಸವಿಲ್ಲ',
     historyEmptyDesc: 'ನೀವು ಇನ್ನೂ ಯಾವುದೇ ಸಸ್ಯ ರೋಗ ವಿಶ್ಲೇಷಣೆ ನಡೆಸಿಲ್ಲ. ನಿಮ್ಮ ಬೆಳೆಗಳನ್ನು ಪರೀಕ್ಷಿಸಲು ಮತ್ತು ದಾಖಲೆಗಳನ್ನು ಸಂಗ್ರಹಿಸಲು ಲೈವ್ ರೋಗನಿರ್ಣಯದಲ್ಲಿ ಎಲೆಗಳ ಫೋಟೋಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
     historyStartBtn: 'ಲೈವ್ ರೋಗನಿರ್ಣಯ ಪ್ರಾರಂಭಿಸಿ',
@@ -718,6 +1303,47 @@ export const translations = {
     historyRetryBtn: 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
     historyRefreshBtn: '🔄 ರಿಫ್ರೆಶ್ ಮಾಡಿ',
     historyBackToProfile: '← ಪ್ರೊಫೈಲ್‌ಗೆ ಹಿಂತಿರುಗಿ',
+    historySearchPlaceholder: 'ಬೆಳೆ ಅಥವಾ ರೋಗವನ್ನು ಹುಡುಕಿ...',
+    historyFilterAllCrops: 'ಎಲ್ಲಾ ಬೆಳೆಗಳು',
+    historyFilterAllStatus: 'ಎಲ್ಲಾ ಸ್ಥಿತಿಗಳು',
+    historyExportCsv: 'CSV ಡೌನ್‌ಲೋಡ್',
+    historyNoFilterMatch: 'ನಿಮ್ಮ ಹುಡುಕಾಟ ಅಥವಾ ಫಿಲ್ಟರ್‌ಗೆ ಹೊಂದಾಣಿಕೆಯಾಗುವ ದಾಖಲೆಗಳಿಲ್ಲ.',
+    historyColActions: 'ಕ್ರಿಯೆಗಳು',
+    historyFilterAllDiseases: 'ಎಲ್ಲಾ ರೋಗಗಳು',
+    themeSystem: 'ಸಿಸ್ಟಮ್',
+    sampleImagesTitle: 'ಮಾದರಿ ಎಲೆ ಚಿತ್ರಗಳು (ಇವುಗಳನ್ನು ಪ್ರಯತ್ನಿಸಿ)',
+    sampleImagesLoading: 'ಮಾದರಿ ಎಲೆ ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
+    comparePreviewPlaceholder: 'ಹೋಲಿಕೆ ಫಲಿತಾಂಶ',
+    compareWaitingHint: 'ಪಕ್ಕ-ಪಕ್ಕದ ವಿಶ್ವಾಸಾರ್ಹತೆ ಮತ್ತು ಒಮ್ಮತವನ್ನು ಪರಿಶೀಲಿಸಲು ೧ ರಿಂದ ೩ ಚಿತ್ರಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ ಮತ್ತು ಚಿತ್ರಗಳನ್ನು ಹೋಲಿಸಿ ಕ್ಲಿಕ್ ಮಾಡಿ.',
+    settingsPrivacyTitle: 'ಡೇಟಾ, ಗೌಪ್ಯತೆ ಮತ್ತು ಖಾತೆ ಭದ್ರತೆ',
+    settingsPrivacyDesc: 'ರೋಗ ನಿರ್ಣಯ ಇತಿಹಾಸ ಮತ್ತು JWT ಟೋಕನ್‌ಗಳು PostgreSQL ಮತ್ತು ನಿಮ್ಮ ಬ್ರೌಸರ್ ಸೆಷನ್‌ನಲ್ಲಿ ಖಾಸಗಿಯಾಗಿರುತ್ತವೆ.',
+    settingsClearPrefsBtn: 'ಸ್ಥಳೀಯ UI ಆದ್ಯತೆಗಳನ್ನು ಮರುಹೊಂದಿಸಿ',
+    settingsSignOutAllBtn: 'ಪ್ರಸ್ತುತ ಸೆಷನ್‌ನಿಂದ ಲಾಗ್‌ಔಟ್ ಮಾಡಿ',
+    toastPrefsCleared: 'ಉಳಿಸಿದ UI ಆದ್ಯತೆಗಳನ್ನು ಡೀಫಾಲ್ಟ್‌ಗೆ ಮರುಹೊಂದಿಸಲಾಗಿದೆ',
+    profileRoleLabel: 'ಖಾತೆಯ ಪಾತ್ರ',
+    profileRoleValue: 'ರೈತರು',
+    profileMemberSince: 'ಸದಸ್ಯರಾದ ದಿನಾಂಕ',
+
+    // Help Center & Contact Support (Kannada)
+    helpSupportOfficialPill: 'ಅಧಿಕೃತ ಭಾರತೀಯ ಸರ್ಕಾರಿ ಸಂಪನ್ಮೂಲಗಳು',
+    helpSupportHeading: 'ಸಹಾಯ ಅಥವಾ ಬೆಂಬಲ ಬೇಕೇ?',
+    helpSupportDesc:
+      'ಸಸ್ಯ ರೋಗ ನಿರ್ಣಯದ ಬಗ್ಗೆ ಪ್ರಶ್ನೆಗಳಿವೆಯೇ ಅಥವಾ ಕೃಷಿ ತಜ್ಞರ ಸಹಾಯ ಬೇಕೇ? ಈ ಅಧಿಕೃತ ಭಾರತೀಯ ಸರ್ಕಾರಿ ಕೃಷಿ ಬೆಂಬಲ ಪೋರ್ಟಲ್‌ಗಳಿಗೆ ಭೇಟಿ ನೀಡಿ.',
+    helpCenterBadge: 'ಸಹಾಯ ಕೇಂದ್ರ',
+    helpCenterTitle: 'ICAR-IIHR ಬೆಳೆ ನಿರ್ವಹಣೆ',
+    helpCenterDesc:
+      'ICAR-IIHR ಬೆಂಗಳೂರಿನಿಂದ ಅಧಿಕೃತ ಬೆಳೆ ಕೃಷಿ, ಸಸ್ಯ ರೋಗ ಲಕ್ಷಣಗಳು, ರೋಗ ನಿರ್ವಹಣೆ ಮತ್ತು ತಡೆಗಟ್ಟುವ ಮಾರ್ಗದರ್ಶನವನ್ನು ಪಡೆಯಿರಿ.',
+    helpCenterBtn: 'ಸಹಾಯ ಕೇಂದ್ರಕ್ಕೆ ಭೇಟಿ ನೀಡಿ →',
+    contactSupportBadge: 'ತಜ್ಞರ ಬೆಂಬಲ',
+    contactSupportTitle: 'ಕಿಸಾನ್ ಸಾರಥಿ – ಕೃಷಿ ತಜ್ಞರ ಬೆಂಬಲ',
+    contactSupportDesc:
+      'ಬೆಳೆ ರೋಗಗಳು ಮತ್ತು ಕೃಷಿ ಸಮಸ್ಯೆಗಳ ಬಗ್ಗೆ ಮಾರ್ಗದರ್ಶನ ಪಡೆಯಲು ಕೃಷಿ ತಜ್ಞರು ಮತ್ತು ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರಗಳನ್ನು (ಕೆವಿಕೆ) ಸಂಪರ್ಕಿಸಿ.',
+    contactSupportBtn: 'ಕೃಷಿ ತಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸಿ →',
+    govtResourceBadge: 'ಸರ್ಕಾರಿ ಪೋರ್ಟಲ್',
+    govtResourceTitle: 'ರಾಷ್ಟ್ರೀಯ ಕೀಟ ನಿಗಾ ವ್ಯವಸ್ಥೆ (NPSS)',
+    govtResourceDesc:
+      'ಸರ್ಕಾರ ಬೆಂಬಲಿತ ಕೀಟ ಗುರುತಿಸುವಿಕೆ, ಬೆಳೆ ನಿಗಾ ಮತ್ತು ಕೀಟ ನಿರ್ವಹಣಾ ಸಲಹೆಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.',
+    govtResourceBtn: 'ಸರ್ಕಾರಿ ಪೋರ್ಟಲ್‌ಗೆ ಭೇಟಿ ನೀಡಿ →',
   },
 };
 
@@ -737,6 +1363,44 @@ export const CROP_OPTIONS = [
   { value: 'Soybean', labelEn: 'Soybean', labelKn: 'ಸೋಯಾಬೀನ್' },
   { value: 'Orange', labelEn: 'Orange (Citrus)', labelKn: 'ಕಿತ್ತಳೆ' },
 ];
+
+export const CROP_DISEASES_MAP = {
+  Tomato: [
+    'Early_blight',
+    'Late_blight',
+    'Bacterial_spot',
+    'Leaf_Mold',
+    'Septoria_leaf_spot',
+    'Spider_mites Two-spotted_spider_mite',
+    'Target_Spot',
+    'Tomato_Yellow_Leaf_Curl_Virus',
+    'Tomato_mosaic_virus',
+    'healthy',
+  ],
+  Potato: ['Early_blight', 'Late_blight', 'healthy'],
+  Corn: [
+    'Cercospora_leaf_spot Gray_leaf_spot',
+    'Common_rust',
+    'Northern_Leaf_Blight',
+    'healthy',
+  ],
+  Apple: ['Apple_scab', 'Black_rot', 'Cedar_apple_rust', 'healthy'],
+  Grape: [
+    'Black_rot',
+    'Esca_(Black_Measles)',
+    'Leaf_blight_(Isariopsis_Leaf_Spot)',
+    'healthy',
+  ],
+  'Pepper,_bell': ['Bacterial_spot', 'healthy'],
+  Peach: ['Bacterial_spot', 'healthy'],
+  Strawberry: ['Leaf_scorch', 'healthy'],
+  Cherry: ['Powdery_mildew', 'healthy'],
+  Blueberry: ['healthy'],
+  Raspberry: ['healthy'],
+  Squash: ['Powdery_mildew'],
+  Soybean: ['healthy'],
+  Orange: ['Haunglongbing_(Citrus_greening)'],
+};
 
 export const CROP_NAMES_MAP = {
   en: {
@@ -831,19 +1495,83 @@ function normalizeLookupKey(raw) {
     .replace(/[\s_]+/g, '_');
 }
 
+export function canonicalizeCropKey(cropName) {
+  if (!cropName) return 'Unknown';
+  const trimmed = String(cropName).trim();
+  const targetNorm = normalizeLookupKey(trimmed);
+
+  for (const [key, val] of Object.entries(CROP_NAMES_MAP.en)) {
+    if (normalizeLookupKey(key) === targetNorm || normalizeLookupKey(val) === targetNorm) {
+      return key === 'Pepper, bell' ? 'Pepper,_bell' : key;
+    }
+  }
+  for (const [key, val] of Object.entries(CROP_NAMES_MAP.kn)) {
+    if (normalizeLookupKey(val) === targetNorm) {
+      return key === 'Pepper, bell' ? 'Pepper,_bell' : key;
+    }
+  }
+  return trimmed;
+}
+
 export function localizeCropName(cropName, lang = 'en') {
   const isKn = String(lang || 'en').toLowerCase().startsWith('kn');
   if (!cropName) return isKn ? 'ಅಪರಿಚಿತ' : 'Unknown';
+  const canonicalKey = canonicalizeCropKey(cropName);
   const langMap = isKn ? CROP_NAMES_MAP.kn : CROP_NAMES_MAP.en;
+  if (langMap[canonicalKey]) return langMap[canonicalKey];
   if (langMap[cropName]) return langMap[cropName];
 
-  const targetNorm = normalizeLookupKey(cropName);
+  const targetNorm = normalizeLookupKey(canonicalKey);
   for (const [key, value] of Object.entries(langMap)) {
     if (normalizeLookupKey(key) === targetNorm) {
       return value;
     }
   }
   return String(cropName).replace(/_/g, ' ');
+}
+
+export function canonicalizeDiseaseKey(diseaseName) {
+  if (!diseaseName) return '';
+  const trimmed = String(diseaseName).trim();
+  const targetNorm = normalizeLookupKey(trimmed);
+
+  for (const [key, val] of Object.entries(DISEASE_NAMES_MAP.en)) {
+    if (normalizeLookupKey(key) === targetNorm || normalizeLookupKey(val) === targetNorm) {
+      return key;
+    }
+  }
+  const knEntries = Object.entries(DISEASE_NAMES_MAP.kn).sort(
+    (a, b) => b[1].length - a[1].length
+  );
+  for (const [key, val] of knEntries) {
+    const valNorm = normalizeLookupKey(val);
+    if (valNorm === targetNorm || (valNorm.length > 4 && targetNorm.endsWith(valNorm))) {
+      return key;
+    }
+  }
+  return trimmed;
+}
+
+export const CROP_THUMBNAILS = {
+  Tomato: '/images/crop-tomato.jpg',
+  Potato: '/images/crop-potato.jpg',
+  Corn: '/images/crop-corn.jpg',
+  Apple: '/images/crop-apple.jpg',
+  Grape: '/images/crop-grape.jpg',
+  'Pepper,_bell': '/images/crop-pepper.jpg',
+  Peach: '/images/seedling-sprout.jpg',
+  Strawberry: '/images/crop-strawberry.jpg',
+  Cherry: '/images/crop-apple.jpg',
+  Blueberry: '/images/field-landscape.jpg',
+  Raspberry: '/images/crop-strawberry.jpg',
+  Squash: '/images/hero-farm.jpg',
+  Soybean: '/images/seedling-sprout.jpg',
+  Orange: '/images/crop-pepper.jpg',
+};
+
+export function getCropThumbnail(cropName) {
+  const key = canonicalizeCropKey(cropName);
+  return CROP_THUMBNAILS[key] || '/images/leaf-macro.jpg';
 }
 
 export function localizeDiseaseName(diseaseName, lang = 'en', className = '') {
@@ -866,12 +1594,19 @@ export function localizeDiseaseName(diseaseName, lang = 'en', className = '') {
   const trimmed = String(diseaseName).trim();
   const lower = trimmed.toLowerCase();
 
-  if (lower === 'healthy' || lower === 'healthy plant') {
+  if (lower === 'healthy' || lower === 'healthy plant' || trimmed === 'ಆರೋಗ್ಯಕರ ಬೆಳೆ') {
     return langMap.healthy || (isKn ? 'ಆರೋಗ್ಯಕರ ಬೆಳೆ' : 'Healthy Plant');
   }
-  if (lower.includes('ambiguous') || lower.includes('inconclusive')) {
-    return isKn ? 'ಅಸ್ಪಷ್ಟ / ಅನಿಶ್ಚಿತ' : trimmed;
+  if (
+    lower.includes('ambiguous') ||
+    lower.includes('inconclusive') ||
+    trimmed.includes('ಅಸ್ಪಷ್ಟ')
+  ) {
+    return isKn ? 'ಅಸ್ಪಷ್ಟ / ಅನಿಶ್ಚಿತ' : 'Ambiguous / Inconclusive';
   }
+
+  const canonical = canonicalizeDiseaseKey(trimmed);
+  if (langMap[canonical]) return langMap[canonical];
 
   if (langMap[trimmed]) return langMap[trimmed];
   const underscored = trimmed.replace(/ /g, '_');
@@ -886,3 +1621,28 @@ export function localizeDiseaseName(diseaseName, lang = 'en', className = '') {
 
   return trimmed.replace(/_/g, ' ');
 }
+
+export function classifyPlantDiseaseCategory(diseaseKey) {
+  const lower = String(diseaseKey || '').toLowerCase();
+  if (lower === 'healthy') return 'healthy';
+  if (lower.includes('bacterial')) return 'bacterial';
+  if (
+    lower.includes('virus') ||
+    lower.includes('spider_mite') ||
+    lower.includes('haunglongbing') ||
+    lower.includes('greening')
+  ) {
+    return 'viral_pest';
+  }
+  return 'fungal';
+}
+
+export const PLANTVILLAGE_CATALOG = Object.entries(CROP_DISEASES_MAP).flatMap(
+  ([crop, diseases]) =>
+    diseases.map((diseaseKey) => ({
+      id: `${crop}___${diseaseKey}`,
+      crop,
+      diseaseKey,
+      category: classifyPlantDiseaseCategory(diseaseKey),
+    }))
+);

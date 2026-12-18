@@ -1,4 +1,16 @@
 import { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
+import {
+  Mic,
+  Square,
+  Volume2,
+  Pause,
+  Play,
+  RotateCcw,
+  AlertTriangle,
+  Info,
+  Sprout,
+} from 'lucide-react';
 import { translations } from '../i18n/translations';
 import {
   isSpeechRecognitionSupported,
@@ -11,14 +23,14 @@ import './VoiceAssistant.css';
 
 /**
  * VoiceInput Component:
- * Provides speech-to-text recognition in Kannada and English.
- * Allows farmers to dictate crop names or symptoms, automatically recognizing crops.
+ * Provides speech-to-text recognition in Kannada and English with animated waveform feedback.
  */
 export function VoiceInput({
   lang = 'en',
   onCropDetected,
   onTranscriptChange,
   disabled = false,
+  largeMode = false,
 }) {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
@@ -29,7 +41,6 @@ export function VoiceInput({
   const t = translations[lang] || translations.en;
   const isSupported = isSpeechRecognitionSupported();
 
-  // Cancel recognition if unmounting or if language changes
   useEffect(() => {
     return () => {
       if (recognizerRef.current) {
@@ -53,7 +64,7 @@ export function VoiceInput({
       onStart: () => {
         setIsListening(true);
       },
-      onResult: ({ transcript: text, isFinal, detectedCrop: crop }) => {
+      onResult: ({ transcript: text, detectedCrop: crop }) => {
         setTranscript(text);
         if (onTranscriptChange) onTranscriptChange(text);
 
@@ -91,60 +102,67 @@ export function VoiceInput({
   };
 
   return (
-    <div className="voice-input-card">
+    <div className={`voice-input-card ${largeMode ? 'voice-large-mode' : ''}`}>
       <div className="voice-input-header">
         <div className="voice-title-group">
-          <span className="voice-badge">🎤 {t.voiceInputSectionTitle}</span>
+          <span className="voice-badge">
+            <Mic size={14} /> {t.voiceInputSectionTitle}
+          </span>
           <p className="voice-prompt-text">{t.voiceInputPrompt}</p>
         </div>
 
         <div className="voice-controls-group">
           {!isListening ? (
-            <button
+            <motion.button
               type="button"
-              className="btn btn-voice-start"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.97 }}
+              className="btn-voice-start"
               onClick={handleStartSpeaking}
               disabled={disabled || !isSupported}
               title={t.btnStartSpeaking}
             >
-              <span className="btn-icon">🎤</span>
+              <Mic size={16} />
               <span>{t.btnStartSpeaking}</span>
-            </button>
+            </motion.button>
           ) : (
-            <button
+            <motion.button
               type="button"
-              className="btn btn-voice-stop"
+              animate={{ scale: [1, 1.04, 1] }}
+              transition={{ duration: 1.1, repeat: Infinity }}
+              className="btn-voice-stop"
               onClick={handleStopListening}
               title={t.btnStopListening}
             >
-              <span className="btn-icon pulse-red">⏹</span>
+              <Square size={15} />
               <span>{t.btnStopListening}</span>
-            </button>
+            </motion.button>
           )}
         </div>
       </div>
 
-      {/* Listening Status & Wave */}
+      {/* Listening Status & Animated Waveform */}
       {isListening && (
         <div className="voice-active-bar" role="status" aria-live="polite">
           <span className="listening-indicator">
-            <span className="recording-dot"></span>
+            <span className="recording-dot" />
             <span>{t.listeningBadge}</span>
           </span>
           <div className="audio-wave-animation">
-            <span className="wave-bar"></span>
-            <span className="wave-bar"></span>
-            <span className="wave-bar"></span>
-            <span className="wave-bar"></span>
-            <span className="wave-bar"></span>
+            <span className="wave-bar" />
+            <span className="wave-bar" />
+            <span className="wave-bar" />
+            <span className="wave-bar" />
+            <span className="wave-bar" />
+            <span className="wave-bar" />
+            <span className="wave-bar" />
           </div>
         </div>
       )}
 
-      {/* Browser Support Notice */}
       {!isSupported && (
         <div className="voice-warning-alert" role="alert">
-          <span className="alert-icon">ℹ️</span>
+          <Info size={17} />
           <div>
             <strong>{t.voiceNotSupportedTitle}</strong>
             <p>{t.voiceNotSupportedMsg}</p>
@@ -152,22 +170,20 @@ export function VoiceInput({
         </div>
       )}
 
-      {/* Error Notice */}
       {errorNotice && (
         <div className="voice-error-alert" role="alert">
-          <span className="alert-icon">⚠️</span>
+          <AlertTriangle size={17} />
           <p>{errorNotice}</p>
         </div>
       )}
 
-      {/* Transcript Box */}
       {transcript && (
         <div className="voice-transcript-box">
           <span className="transcript-label">{t.recognizedSpeechTitle}</span>
-          <p className="transcript-content">"{transcript}"</p>
+          <p className="transcript-content">&ldquo;{transcript}&rdquo;</p>
           {detectedCrop && (
             <div className="crop-detected-badge">
-              <span>🌾</span>
+              <Sprout size={15} />
               <span>
                 {t.cropDetectedMsg} <strong>{detectedCrop}</strong>
               </span>
@@ -181,8 +197,7 @@ export function VoiceInput({
 
 /**
  * VoiceOutput Component:
- * Provides speech-to-text audio synthesis for agricultural disease advisory.
- * Controls: Read Results, Pause, Resume, Replay, Stop.
+ * Provides text-to-speech playback in English and Kannada.
  */
 export function VoiceOutput({ lang = 'en', advisoryData }) {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -194,7 +209,6 @@ export function VoiceOutput({ lang = 'en', advisoryData }) {
   const t = translations[lang] || translations.en;
   const isSupported = isSpeechSynthesisSupported();
 
-  // Cancel playback if unmounting or language changes
   useEffect(() => {
     return () => {
       if (playerRef.current) {
@@ -217,9 +231,7 @@ export function VoiceOutput({ lang = 'en', advisoryData }) {
     setIsFinished(false);
 
     const speechText = buildAdvisorySpeechText(advisoryData, lang);
-    if (!speechText) {
-      return;
-    }
+    if (!speechText) return;
 
     const player = playSpeech({
       text: speechText,
@@ -240,8 +252,7 @@ export function VoiceOutput({ lang = 'en', advisoryData }) {
         setIsPaused(false);
         setIsFinished(true);
       },
-      onError: (err) => {
-        console.warn('Speech synthesis error:', err);
+      onError: () => {
         setIsPlaying(false);
         setIsPaused(false);
       },
@@ -251,15 +262,11 @@ export function VoiceOutput({ lang = 'en', advisoryData }) {
   };
 
   const handlePause = () => {
-    if (playerRef.current) {
-      playerRef.current.pause();
-    }
+    if (playerRef.current) playerRef.current.pause();
   };
 
   const handleResume = () => {
-    if (playerRef.current) {
-      playerRef.current.resume();
-    }
+    if (playerRef.current) playerRef.current.resume();
   };
 
   const handleReplay = () => {
@@ -272,9 +279,7 @@ export function VoiceOutput({ lang = 'en', advisoryData }) {
   };
 
   const handleStop = () => {
-    if (playerRef.current) {
-      playerRef.current.stop();
-    }
+    if (playerRef.current) playerRef.current.stop();
     setIsPlaying(false);
     setIsPaused(false);
     setIsFinished(false);
@@ -284,30 +289,30 @@ export function VoiceOutput({ lang = 'en', advisoryData }) {
     <div className="voice-output-card">
       <div className="voice-output-top">
         <div className="voice-title-container">
-          <span className="voice-badge">🔊 {t.voiceOutputSectionTitle}</span>
+          <span className="voice-badge">
+            <Volume2 size={14} /> {t.voiceOutputSectionTitle}
+          </span>
           <span className="voice-lang-tag">
             {lang === 'kn' ? 'ಕನ್ನಡ ಧ್ವನಿ' : 'English Voice'}
           </span>
         </div>
 
-        {/* Status Indicator */}
         <div className="voice-status-pill">
           {isPlaying && !isPaused && (
             <span className="status-live">
-              <span className="pulsing-speaker">🔊</span>
+              <Volume2 size={14} className="pulsing-speaker" />
               <span>{t.audioPlayingState}</span>
             </span>
           )}
           {isPaused && (
             <span className="status-paused">
-              <span>⏸</span>
+              <Pause size={14} />
               <span>{t.audioPausedState}</span>
             </span>
           )}
           {isFinished && (
             <span className="status-finished">
-              <span>✓</span>
-              <span>{t.audioFinishedState}</span>
+              <span>✓ {t.audioFinishedState}</span>
             </span>
           )}
           {!isPlaying && !isPaused && !isFinished && (
@@ -316,85 +321,82 @@ export function VoiceOutput({ lang = 'en', advisoryData }) {
         </div>
       </div>
 
-      {/* Control Buttons */}
       <div className="voice-audio-controls">
         {!isPlaying ? (
           <button
             type="button"
-            className="btn btn-audio-primary"
+            className="btn-audio-primary"
             onClick={handleReadResults}
             disabled={!isSupported}
           >
-            <span>🔊</span>
+            <Volume2 size={16} />
             <span>{t.btnReadResults}</span>
           </button>
         ) : isPaused ? (
           <button
             type="button"
-            className="btn btn-audio-primary"
+            className="btn-audio-primary"
             onClick={handleResume}
           >
-            <span>▶️</span>
+            <Play size={16} />
             <span>{t.btnResume}</span>
           </button>
         ) : (
           <button
             type="button"
-            className="btn btn-audio-warning"
+            className="btn-audio-warning"
             onClick={handlePause}
           >
-            <span>⏸</span>
+            <Pause size={16} />
             <span>{t.btnPause}</span>
           </button>
         )}
 
         <button
           type="button"
-          className="btn btn-audio-secondary"
+          className="btn-audio-secondary"
           onClick={handleReplay}
           disabled={!isSupported}
         >
-          <span>🔁</span>
+          <RotateCcw size={15} />
           <span>{t.btnReplay}</span>
         </button>
 
         {(isPlaying || isPaused) && (
           <button
             type="button"
-            className="btn btn-audio-danger"
+            className="btn-audio-danger"
             onClick={handleStop}
           >
-            <span>⏹</span>
+            <Square size={15} />
             <span>{t.btnStopSpeech}</span>
           </button>
         )}
       </div>
 
-      {/* Wave animation during speech */}
       {isPlaying && !isPaused && (
         <div className="audio-live-waveform">
-          <span className="wave-tick"></span>
-          <span className="wave-tick"></span>
-          <span className="wave-tick"></span>
-          <span className="wave-tick"></span>
-          <span className="wave-tick"></span>
-          <span className="wave-tick"></span>
-          <span className="wave-tick"></span>
-          <span className="wave-tick"></span>
+          <span className="wave-tick" />
+          <span className="wave-tick" />
+          <span className="wave-tick" />
+          <span className="wave-tick" />
+          <span className="wave-tick" />
+          <span className="wave-tick" />
+          <span className="wave-tick" />
+          <span className="wave-tick" />
         </div>
       )}
 
-      {/* Browser Support Alert */}
       {!isSupported && (
         <div className="voice-warning-alert" role="alert">
-          <span className="alert-icon">ℹ️</span>
+          <Info size={16} />
           <p>{t.synthNotSupportedMsg}</p>
         </div>
       )}
 
       {errorNotice && (
         <div className="voice-error-alert" role="alert">
-          <span className="alert-icon">⚠️</span>
+          <AlertTriangle size={16} />
           <p>{errorNotice}</p>
         </div>
       )}

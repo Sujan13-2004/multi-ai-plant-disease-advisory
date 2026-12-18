@@ -10,6 +10,7 @@ from backend.app.schemas.advisory import (
 )
 from agents.advisory_agent import AdvisoryAgent
 from agents.translation_layer import TranslationLayer
+from backend.app.services.agronomic_relevance import validate_agricultural_relevance
 
 router = APIRouter()
 advisory_agent = AdvisoryAgent()
@@ -74,15 +75,52 @@ def chat_advisory(
         )
 
     try:
+        # 1. Pre-Agent Topic Relevance Validation Layer (EN & KN)
+        relevance = validate_agricultural_relevance(
+            question=clean_question,
+            crop=request.crop,
+            disease=request.disease,
+            plantvillage_label=request.plantvillage_label,
+            language=request.language or "en",
+        )
+
+        if not relevance.is_relevant:
+            return AdvisoryChatResponse(
+                question=clean_question,
+                answer=relevance.response_message or "",
+                crop=request.crop,
+                disease=request.disease,
+                topic=relevance.status,
+                language=relevance.language,
+                safety_notice="",
+                in_scope=(relevance.status == "clarification_needed"),
+                relevance_status=relevance.status,
+            )
+
+        # 2. Route verified agricultural (or extracted agricultural slice of mixed) question
         result = advisory_agent.answer_farmer_question(
             crop=request.crop,
             disease=request.disease,
-            question=clean_question,
+            question=relevance.effective_question,
             plantvillage_label=request.plantvillage_label,
-            language=request.language or "en",
+            language=relevance.language,
             confidence=request.confidence
         )
-        return AdvisoryChatResponse(**result)
+        answer_text = result["answer"]
+        if relevance.mixed_prefix and answer_text:
+            answer_text = f"**{relevance.mixed_prefix}**\n\n{answer_text}"
+
+        return AdvisoryChatResponse(
+            question=clean_question,
+            answer=answer_text,
+            crop=result["crop"],
+            disease=result["disease"],
+            topic=result["topic"],
+            language=result["language"],
+            safety_notice=result["safety_notice"],
+            in_scope=True,
+            relevance_status=relevance.status,
+        )
     except ValueError as ve:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

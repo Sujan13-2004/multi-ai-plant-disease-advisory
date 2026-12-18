@@ -1,13 +1,13 @@
 /**
- * Professional Multi-Page PDF Report Generator (PRJ-17).
+ * Farmer-Friendly Agricultural Diagnosis & Advisory PDF Report Generator.
  *
- * Generates client-side downloadable PDF diagnosis & agronomic advisory reports
- * strictly in the farmer's active language ('en' English or 'kn' Kannada),
- * preserving all AI model metrics while embedding Unicode Noto Sans / Noto Sans Kannada fonts.
+ * Generates a clean, easy-to-read 4-page A4 PDF report for farmers in English ('en')
+ * or Kannada ('kn'), using real diagnosis results, uploaded plant photographs, and
+ * verified agricultural advisory guidance. Excludes internal AI architecture,
+ * model metrics, project IDs, and developer-oriented traces.
  */
 
 import {
-  buildStructuredAdvisorySections,
   parseInlineMarkdownTokens,
   stripRawMarkdownSymbols,
 } from './advisoryFormatter.js';
@@ -36,26 +36,23 @@ const FONT_DEFINITIONS = {
 };
 
 const PALETTE = {
-  primaryDark: '#14532d',
-  primary: '#15803d',
-  primaryLight: '#dcfce7',
-  primarySoft: '#f0fdf4',
-  teal: '#0f766e',
-  tealSoft: '#f0fdfa',
-  slateDark: '#0f172a',
-  slateText: '#1e293b',
-  slateMuted: '#475569',
-  slateLight: '#94a3b8',
-  border: '#cbd5e1',
-  borderSoft: '#e2e8f0',
-  stripe: '#f8fafc',
-  warnDark: '#92400e',
-  warnBorder: '#f59e0b',
-  warnBg: '#fffbeb',
-  dangerDark: '#991b1b',
-  dangerBg: '#fef2f2',
-  dangerBorder: '#fca5a5',
-  white: '#ffffff',
+  forest: '#064E32',
+  emerald: '#087A45',
+  green: '#16A34A',
+  lime: '#A3E635',
+  lightGreen: '#E9F8EE',
+  softGreen: '#F4FAF5',
+  borderGreen: '#B7DFC4',
+  borderLight: '#DCE9DF',
+  textMain: '#173B2A',
+  textBody: '#254837',
+  textMuted: '#587163',
+  warnDark: '#92400E',
+  warnBg: '#FFFBEB',
+  warnBorder: '#F59E0B',
+  warnHeaderBg: '#FEF3C7',
+  infoBg: '#ECFDF5',
+  white: '#FFFFFF',
 };
 
 const KANNADA_MONTHS = [
@@ -74,274 +71,271 @@ const KANNADA_MONTHS = [
 ];
 
 const ENGLISH_MONTHS = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
+  'January',
+  'February',
+  'March',
+  'April',
   'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ];
 
 const PDF_LABELS = {
   en: {
-    projectIdLabel: 'PROJECT ID: PRJ-17',
-    systemName: 'Multi-AI Plant Disease Prediction and Advisory System',
-    reportTitle: 'Plant Disease Diagnosis and Advisory Report',
-    coverTagline:
-      'Cooperative Seven-Component Neural & Knowledge-Based Crop Health Evaluation',
-    metaReportId: 'Report ID',
-    metaGeneratedAt: 'Generated Date & Time',
-    metaLanguage: 'Report Language',
-    languageValue: 'English',
-    metaArchitecture: 'AI Pipeline',
-    architectureValue: '7-Component Multi-Agent Cooperative System',
-    metaImagesCount: 'Uploaded Leaf Samples',
-    coverFooterNote:
-      'Decision-support document generated strictly from recorded neural inference outputs and curated agricultural university/KVK knowledge protocols. Does not fabricate chemical dosages.',
-    headerTitle: 'PRJ-17 | Plant Disease Diagnosis & Advisory Report',
-    footerGenerated: 'Generated',
-    footerLanguage: 'Language: English',
+    brandName: 'PlantAI',
+    brandTagline: 'Farmer Crop Health & Advisory Service',
+    reportTitle: 'PLANT DISEASE DIAGNOSIS & FARMER ADVISORY REPORT',
+    reportSubtitle:
+      'Clear field diagnosis, symptoms, treatment steps, and crop care advice based on your plant photograph.',
+    headerLeft: 'PlantAI  •  Farmer Crop Advisory Report',
+    footerDateLabel: 'Date',
+    footerLangLabel: 'Language: English',
     pageWord: 'Page',
     ofWord: 'of',
 
-    sec1Banner: '01  |  DIAGNOSIS SUMMARY',
-    sec1Subtitle: 'Primary diagnostic outcome, confidence rating, and visual sample record',
-    fieldCrop: 'Crop Name',
-    fieldDisease: 'Detected Disease / Health State',
-    fieldConfidence: 'Confidence Score',
-    fieldPredictionStatus: 'Prediction Status',
-    fieldUncertainty: 'Uncertainty Level',
-    fieldImageCount: 'Number of Uploaded Images',
-    statusHealthy: 'Healthy Plant Foliage (No Pathogen Detected)',
-    statusDiseased: 'Pathological Disease Manifestation Detected',
-    decisionConclusive: 'Conclusive Diagnosis',
-    decisionUncertain: 'Uncertain / Ambiguous Result',
-    decisionReupload: 'Clearer Leaf Photograph Required',
-    uncertaintyLow: 'Low Uncertainty',
-    uncertaintyModerate: 'Moderate Uncertainty',
-    uncertaintyHigh: 'High Uncertainty',
-    diagnosisSummaryHeading: 'Diagnosis Summary & Agronomic Rationale',
-    conclusionLabel: 'Conclusion',
-    rationaleLabel: 'Reasoning',
-    recommendationLabel: 'Primary Action',
-    thumbnailsHeading: 'Uploaded Leaf Photographs',
-    thumbnailCaptionPrefix: 'Sample Image',
-
-    sec2Banner: '02  |  SEVEN-COMPONENT AI ANALYSIS',
-    sec2Subtitle:
-      'Transparent component-by-component execution trace across all approved AI agents',
-    colNo: '#',
-    colComponent: 'AI Component',
-    colStatus: 'Status',
-    colDetails: 'Observed Results & Quantitative Metrics',
-    components: {
-      c1Name: 'Image Processing Agent',
-      c2Name: 'Feature Analysis Agent',
-      c3Name: 'Disease Detection Model',
-      c4Name: 'Multi-Image Comparison',
-      c5Name: 'Decision Agent',
-      c6Name: 'Advisory Agent',
-      c7Name: 'Translation Layer',
-    },
-    qualityUsable: 'Sharp & Usable',
-    qualityEnhanced: 'Contrast Enhanced',
-    qualityUnusable: 'Low Quality / Unusable',
-    featureAnalyzed: 'Segmented & Measured',
-    modelWeightsLoaded: 'Trained Weights Active (EfficientNet-B0)',
-    modelWeightsFallback: 'Model Active',
-    advisoryMatched: 'Curated KB Verified',
-    advisoryHealthy: 'Preventative Care Matched',
-    translationActive: 'Active (Pure English Verified)',
-    agreementStrong: 'Strong Agreement',
-    agreementBaseline: 'Single Image Baseline',
-    agreementPartial: 'Partial Agreement',
-    agreementConflict: 'Conflicting Signals',
-    metricImage: 'Image',
-    metricBlur: 'Blur Score',
-    metricBrightness: 'Brightness',
-    metricContrast: 'Contrast',
-    metricResolution: 'Resolution',
-    metricCoverage: 'Leaf Coverage',
-    metricLesion: 'Lesion Area',
-    metricHealthy: 'Healthy Tissue',
-    metricChlorosis: 'Chlorosis Index',
-    metricTexContrast: 'Texture Contrast',
-    metricTexHomog: 'Homogeneity',
-    metricTopPred: 'Top Prediction',
-    metricAgreementRatio: 'Agreement Ratio',
-    metricMeanConf: 'Mean Confidence',
-    metricVariance: 'Confidence Variance',
-    metricPathogen: 'Pathogen',
-    metricSource: 'Reference Source',
-    metricSectionsCount: 'Advisory Modules Generated',
-    notReported: 'Not reported in current response',
-    top5Heading: 'Top-5 Candidate Classifications (Softmax Distribution)',
-    colRank: 'Rank',
-    colCandidate: 'Crop & Candidate Condition',
-    colProbability: 'Probability',
-
-    sec3Banner: '03  |  DISEASE INFORMATION',
-    sec3Subtitle: 'Causal biology, symptom progression, and transmission pathways',
-    sec4Banner: '04  |  AGRICULTURAL ADVISORY',
-    sec4Subtitle: 'Curated management, biological/organic methods, and prevention steps',
-    practicalHeading: 'Practical Actions for Farmers',
-    practicalTitle: 'Immediate Field Action Plan',
-    sec5Banner: '05  |  EXPERT GUIDANCE AND SAFETY',
-    sec5Subtitle: 'Extension consultation triggers, safety notice, and AI scope disclosures',
-    whenToContactHeading: 'When to Contact an Agricultural Expert (KVK)',
-    whenToContactPoints: {
-      lowConfOrUncertain:
-        'Immediate escalation advised: The multi-agent pipeline flagged moderate/high uncertainty or conflicting signals across uploaded photographs. Submit clear fresh leaf samples to your nearest Krishi Vigyan Kendra (KVK).',
-      rapidSpread:
-        'Consult your district KVK scientist or State Agricultural Officer if lesions spread rapidly across upper foliage, stems, or fruits/tubers despite cultural sanitation.',
-      regulatedChemicals:
-        'Always verify approved active ingredients, dilution ratios, and pre-harvest intervals with a qualified agricultural extension officer before applying synthetic fungicides or bactericides.',
-      sampleTips:
-        'Collect 3-5 representative leaves showing both early and advancing lesion margins in a clean, ventilated paper or sample pouch when visiting an agricultural clinic.',
-    },
-    aiLimitationsHeading: 'Appropriate Limitations of AI-Based Diagnosis',
-    aiLimitationsPoints: [
-      'Trained across 38 PlantVillage crop-disease classes spanning 14 agricultural crops; rare regional disorders, abiotic nutrient deficiencies, herbicide injury, or mixed infections outside this taxonomy require laboratory or expert confirmation.',
-      'Prediction reliability depends directly on photograph focus, even natural daylight, unobstructed leaf visibility, and representative symptom framing.',
-      'AI image evaluation is a decision-support aid and does not replace on-site agronomic scouting, microscopic pathogen isolation, or official extension certification.',
+    // Page 1 labels
+    page1SectionBadge: 'PAGE 1  •  PLANT DISEASE REPORT',
+    fieldFarmerName: 'Farmer Name',
+    fieldCropName: 'Crop Name',
+    fieldDisease: 'Detected Disease / Health Condition',
+    fieldConfidence: 'AI Prediction Confidence',
+    fieldDate: 'Date of Diagnosis',
+    statusHealthyLabel: 'Healthy Plant',
+    statusHealthyText: 'No disease signs were detected on the uploaded leaf photo.',
+    statusDiseaseText: 'Possible disease signs were noticed on the uploaded leaf photo.',
+    uncertainWarningTitle: 'Please Confirm With an Agricultural Expert',
+    uncertainWarningBody:
+      'Possible disease detected – confirmation by an agricultural expert is recommended.',
+    reuploadWarningBody:
+      'The photo was unclear or difficult to read. Please take a brighter, closer leaf photo or consult an agricultural expert.',
+    photoHeadingSingle: 'Uploaded Plant Photograph',
+    photoHeadingMulti: 'Uploaded Plant Photographs',
+    photoCaptionPrefix: 'Photo',
+    summaryHeading: 'Simple Diagnosis Summary',
+    summaryHealthyTpl:
+      'Your {crop} leaf appears healthy based on the photograph submitted on {date}. Continue regular watering, clean field habits, and weekly crop checks to keep your plants strong.',
+    summaryDiseaseHighTpl:
+      'Your {crop} plant photo shows signs matching {disease} (confidence: {conf}). Please check your crop carefully for the symptoms listed on Page 2 and follow the safe steps on Page 3.',
+    summaryDiseaseLowTpl:
+      'Your {crop} plant photo shows possible signs of {disease} (confidence: {conf}). Because the prediction is not fully certain, please treat this as early guidance and confirm with a local agricultural expert before taking major action.',
+    summaryReuploadTpl:
+      'We could not clearly identify the condition on your {crop} photo. Please upload a sharp daylight photo showing the affected leaf clearly, or visit your local agricultural officer for help.',
+    guideStripTitle: 'Inside This Advisory Report',
+    guideStripItems: [
+      'Page 2: Disease symptoms, causes & spread',
+      'Page 3: Step-by-step actions & organic options',
+      'Page 4: Future prevention & when to call an expert',
     ],
-    sourceAttributionHeading: 'Curated Knowledge Attribution',
-    sourceOrgLabel: 'Institution',
-    sourceDocLabel: 'Reference Title',
-    sourceDateLabel: 'Verified Date',
+
+    // Page 2 labels
+    page2Badge: 'PAGE 2  •  DISEASE INFORMATION',
+    page2Title: 'Understanding This Crop Condition',
+    page2Subtitle: 'Key signs to check in your field, common causes, and how the condition spreads.',
+    labelAffectedCrop: 'Affected Crop',
+    labelConditionName: 'Condition / Disease',
+    labelMainCause: 'Common Cause Type',
+    symptomsHeading: 'Symptoms to Look For',
+    causesHeading: 'Common Causes',
+    conditionsHeading: 'Conditions That Encourage Disease',
+    spreadHeading: 'How the Disease Spreads',
+    healthyInfoTitle: 'Healthy Crop Signs',
+    healthyInfoBody:
+      'Your plant shows healthy green leaf colour without clear spots, wilt, or fungal growth. Keep observing both the upper and lower leaf surfaces each week.',
+    conditionsFallback: [
+      'Check plants more often during humid, rainy, foggy, or rapidly changing weather.',
+      'Crowded plants, wet leaves left overnight, and poor drainage can increase plant stress.',
+    ],
+    spreadFallback:
+      'Many crop diseases spread through splashing rain, wind, soil on tools, or direct contact between infected and healthy plants.',
+
+    // Page 3 labels
+    page3Badge: 'PAGE 3  •  TREATMENT AND MANAGEMENT',
+    page3Title: 'Actions You Can Take in Your Field',
+    page3Subtitle: 'Practical numbered steps to manage the crop safely without guessing chemical dosages.',
+    immediateHeading: 'Immediate Actions for Farmers',
+    managementHeading: 'Disease Management Practices',
+    organicHeading: 'Organic & Biological Options',
+    recommendedPrevHeading: 'Recommended Preventive Measures',
+    safetyReminderHeading: 'Important Safety Reminder',
+    safetyDefaultNotice:
+      'Always read and follow the manufacturer label before using any agricultural product. For exact chemical selection and dosage suitable for your district, consult a qualified agricultural officer or KVK.',
+    immediateHealthySteps: [
+      'Keep checking your crop leaves once a week, especially after rain or heavy dew.',
+      'Water at the base of the plant instead of wetting the leaves late in the evening.',
+      'Remove dry weeds and fallen leaves around the plants to maintain clean airflow.',
+    ],
+    immediateUncertainSteps: [
+      'Take 2 or 3 clear daylight photographs of both the top and underside of affected leaves.',
+      'Avoid spraying unknown chemicals until an expert confirms what is affecting your crop.',
+      'Keep noticeably damaged plants separate or marked so you can watch if symptoms spread.',
+    ],
+    manageNoExtraFallback:
+      'Continue monitoring the affected plants closely, remove badly damaged leaves carefully, and ask your local agricultural extension office if the problem grows.',
+
+    // Page 4 labels
+    page4Badge: 'PAGE 4  •  PREVENTION AND FARMER GUIDANCE',
+    page4Title: 'Future Prevention & Expert Support',
+    page4Subtitle: 'Field care habits, irrigation hygiene, and when to contact your local agricultural expert.',
+    futurePrevHeading: 'How to Prevent This Disease in Future',
+    fieldCareHeading: 'Crop Care, Irrigation & Field Hygiene',
+    fieldCareItems: [
+      'Water plants at the root zone in the morning so leaves dry quickly in sunlight.',
+      'Give plants enough spacing and support stakes so fresh air moves through the crop.',
+      'Clean pruning knives, shears, and baskets after working in affected plots.',
+      'Keep the field free of weeds and clear old crop residue after harvest.',
+    ],
+    futurePrevFallback: [
+      'Choose healthy, certified seeds and resistant crop varieties suited to your region.',
+      'Rotate crops each season so the same disease does not build up in the soil.',
+      'Inspect young seedlings and older lower leaves regularly before problems spread.',
+    ],
+    whenExpertHeading: 'When to Contact an Agricultural Expert',
+    whenExpertItems: [
+      'The report shows low confidence or uncertain guidance, or you are unsure what is harming the crop.',
+      'Spots, yellowing, rot, or wilting spread quickly across nearby leaves, stems, or fruits.',
+      'Problems continue even after removing damaged leaves and improving watering and spacing.',
+      'You need approved chemical recommendations, safe dosage, or harvest waiting periods.',
+    ],
+    whenExpertSampleTip:
+      'Helpful tip: Carry 3 to 5 fresh affected leaves (showing early and advancing signs) inside a clean paper pouch when visiting your nearest clinic.',
+    kvkHeading: 'Local KVK & Agricultural Extension Guidance',
+    kvkFallback:
+      'Please visit your nearest Krishi Vigyan Kendra (KVK), district horticulture office, or State Agricultural Extension Officer with fresh leaf samples for confirmed local advice.',
+    sourceLineLabel: 'Reference Guidance',
+    disclaimerHeading: 'Important Note on This Report',
+    disclaimerBody:
+      'This report is an AI-assisted decision-support guide intended to help farmers spot possible crop problems early. It does not replace physical field inspection or confirmation by a qualified agricultural expert.',
   },
+
   kn: {
-    projectIdLabel: 'ಯೋಜನೆ ಸಂಖ್ಯೆ: PRJ-17',
-    systemName: 'ಬಹು-ಎಐ ಸಸ್ಯ ರೋಗ ಮುನ್ಸೂಚನೆ ಮತ್ತು ಕೃಷಿ ಸಲಹಾ ವ್ಯವಸ್ಥೆ',
-    reportTitle: 'ಸಸ್ಯ ರೋಗ ನಿರ್ಣಯ ಮತ್ತು ಕೃಷಿ ಸಲಹಾ ವರದಿ',
-    coverTagline:
-      'ಏಳು ಸಹಯೋಗಿ ಕೃತಕ ಬುದ್ಧಿಮತ್ತೆ ಘಟಕಗಳು ಮತ್ತು ಅಧಿಕೃತ ಕೃಷಿ ಜ್ಞಾನ ಆಧಾರಿತ ಮೌಲ್ಯಮಾಪನ',
-    metaReportId: 'ವರದಿ ಸಂಖ್ಯೆ',
-    metaGeneratedAt: 'ವರದಿ ಸಿದ್ಧಪಡಿಸಿದ ದಿನಾಂಕ ಮತ್ತು ಸಮಯ',
-    metaLanguage: 'ಆಯ್ಕೆಮಾಡಿದ ಭಾಷೆ',
-    languageValue: 'ಕನ್ನಡ',
-    metaArchitecture: 'ಎಐ ವಿನ್ಯಾಸ',
-    architectureValue: '೭-ಘಟಕಗಳ ಸಹಯೋಗಿ ಬಹು-ಏಜೆಂಟ್ ವ್ಯವಸ್ಥೆ',
-    metaImagesCount: 'ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಎಲೆಯ ಚಿತ್ರಗಳು',
-    coverFooterNote:
-      'ಈ ವರದಿಯು ನೈಜ ನರ ಜಾಲ ಮುನ್ಸೂಚನೆ ಮತ್ತು ಅಧಿಕೃತ ಕೃಷಿ ವಿಶ್ವವಿದ್ಯಾಲಯ/ಕೆವಿಕೆ ಜ್ಞಾನ ಆಧಾರದ ಮೇಲೆ ಸಿದ್ಧಪಡಿಸಲಾದ ನಿರ್ಧಾರ ಸಹಾಯಕ ದಾಖಲೆಯಾಗಿದೆ. ಯಾವುದೇ ಅನಧಿಕೃತ ರಾಸಾಯನಿಕ ಪ್ರಮಾಣಗಳನ್ನು ಇದರಲ್ಲಿ ಸೃಷ್ಟಿಸಲಾಗಿಲ್ಲ.',
-    headerTitle: 'PRJ-17 | ಸಸ್ಯ ರೋಗ ನಿರ್ಣಯ ಮತ್ತು ಕೃಷಿ ಸಲಹಾ ವರದಿ',
-    footerGenerated: 'ಸಿದ್ಧಪಡಿಸಿದ ಸಮಯ',
-    footerLanguage: 'ಭಾಷೆ: ಕನ್ನಡ',
+    brandName: 'PlantAI',
+    brandTagline: 'ರೈತರ ಬೆಳೆ ಆರೋಗ್ಯ ಮತ್ತು ಕೃಷಿ ಸಲಹಾ ಸೇವೆ',
+    reportTitle: 'ಸಸ್ಯ ರೋಗ ನಿರ್ಣಯ ಮತ್ತು ರೈತರ ಕೃಷಿ ಸಲಹಾ ವರದಿ',
+    reportSubtitle:
+      'ನಿಮ್ಮ ಸಸ್ಯದ ಛಾಯಾಚಿತ್ರದ ಆಧಾರದ ಮೇಲೆ ಸರಳ ರೋಗ ನಿರ್ಣಯ, ಲಕ್ಷಣಗಳು, ಚಿಕಿತ್ಸೆ ಮತ್ತು ಬೆಳೆ ಆರೈಕೆ ಮಾರ್ಗದರ್ಶನ.',
+    headerLeft: 'PlantAI  •  ರೈತರ ಬೆಳೆ ಸಲಹಾ ವರದಿ',
+    footerDateLabel: 'ದಿನಾಂಕ',
+    footerLangLabel: 'ಭಾಷೆ: ಕನ್ನಡ',
     pageWord: 'ಪುಟ',
     ofWord: '/',
 
-    sec1Banner: '೦೧  |  ರೋಗ ನಿರ್ಣಯದ ಸಾರಾಂಶ',
-    sec1Subtitle: 'ಪ್ರಮುಖ ರೋಗ ನಿರ್ಣಯ ಫಲಿತಾಂಶ, ವಿಶ್ವಾಸಾರ್ಹತೆ ಮತ್ತು ಎಲೆಯ ಛಾಯಾಚಿತ್ರಗಳು',
-    fieldCrop: 'ಬೆಳೆಯ ಹೆಸರು',
+    // Page 1 labels
+    page1SectionBadge: 'ಪುಟ ೧  •  ಸಸ್ಯ ರೋಗ ವರದಿ',
+    fieldFarmerName: 'ರೈತರ ಹೆಸರು',
+    fieldCropName: 'ಬೆಳೆಯ ಹೆಸರು',
     fieldDisease: 'ಪತ್ತೆಯಾದ ರೋಗ / ಆರೋಗ್ಯ ಸ್ಥಿತಿ',
-    fieldConfidence: 'ವಿಶ್ವಾಸಾರ್ಹತೆಯ ಶೇಕಡಾವಾರು',
-    fieldPredictionStatus: 'ಮುನ್ಸೂಚನೆಯ ಸ್ಥಿತಿ',
-    fieldUncertainty: 'ಅನಿಶ್ಚಿತತೆಯ ಮಟ್ಟ',
-    fieldImageCount: 'ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಚಿತ್ರಗಳ ಸಂಖ್ಯೆ',
-    statusHealthy: 'ಆರೋಗ್ಯಕರ ಸಸ್ಯದ ಎಲೆ (ಯಾವುದೇ ರೋಗಕಾರಕವಿಲ್ಲ)',
-    statusDiseased: 'ಸಸ್ಯ ರೋಗದ ಲಕ್ಷಣಗಳು ಪತ್ತೆಯಾಗಿವೆ',
-    decisionConclusive: 'ಖಚಿತ ರೋಗ ನಿರ್ಣಯ',
-    decisionUncertain: 'ಅನಿಶ್ಚಿತ ಫಲಿತಾಂಶ',
-    decisionReupload: 'ಮತ್ತೊಂದು ಸ್ಪಷ್ಟ ಚಿತ್ರ ಅಗತ್ಯವಿದೆ',
-    uncertaintyLow: 'ಕಡಿಮೆ ಅನಿಶ್ಚಿತತೆ',
-    uncertaintyModerate: 'ಮಧ್ಯಮ ಅನಿಶ್ಚಿತತೆ',
-    uncertaintyHigh: 'ಹೆಚ್ಚಿನ ಅನಿಶ್ಚಿತತೆ',
-    diagnosisSummaryHeading: 'ರೋಗ ನಿರ್ಣಯದ ಸಾರಾಂಶ ಮತ್ತು ತಾರ್ಕಿಕ ವಿವರಣೆ',
-    conclusionLabel: 'ಅಂತಿಮ ತೀರ್ಮಾನ',
-    rationaleLabel: 'ವಿಶ್ಲೇಷಣಾ ವಿವರ',
-    recommendationLabel: 'ಮುಂದಿನ ಮುಖ್ಯ ಕ್ರಮ',
-    thumbnailsHeading: 'ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಎಲೆಯ ಛಾಯಾಚಿತ್ರಗಳು',
-    thumbnailCaptionPrefix: 'ಮಾದರಿ ಚಿತ್ರ',
-
-    sec2Banner: '೦೨  |  ಏಳು-ಘಟಕಗಳ ಎಐ ವಿಶ್ಲೇಷಣೆ',
-    sec2Subtitle:
-      'ಅನುಮೋದಿತ ಎಲ್ಲಾ ಏಳು ಕೃತಕ ಬುದ್ಧಿಮತ್ತೆ ಘಟಕಗಳ ನೈಜ ಕಾರ್ಯನಿರ್ವಹಣೆ ಮತ್ತು ಅಂಕಿಅಂಶಗಳು',
-    colNo: 'ಕ್ರ.ಸಂ',
-    colComponent: 'ಎಐ ಘಟಕ',
-    colStatus: 'ಸ್ಥಿತಿ',
-    colDetails: 'ಪರಿಶೀಲಿಸಿದ ಫಲಿತಾಂಶಗಳು ಮತ್ತು ಮಾಪನಗಳು',
-    components: {
-      c1Name: 'ಚಿತ್ರ ಸಂಸ್ಕರಣಾ ಏಜೆಂಟ್',
-      c2Name: 'ವೈಶಿಷ್ಟ್ಯ ವಿಶ್ಲೇಷಣಾ ಏಜೆಂಟ್',
-      c3Name: 'ರೋಗ ಪತ್ತೆ ಮಾದರಿ',
-      c4Name: 'ಬಹು-ಚಿತ್ರ ಹೋಲಿಕೆ ಏಜೆಂಟ್',
-      c5Name: 'ನಿರ್ಧಾರ ಏಜೆಂಟ್',
-      c6Name: 'ಕೃಷಿ ಸಲಹಾ ಏಜೆಂಟ್',
-      c7Name: 'ಭಾಷಾಂತರ ಪದರ',
-    },
-    qualityUsable: 'ಸ್ಪಷ್ಟ ಮತ್ತು ಉಪಯುಕ್ತ',
-    qualityEnhanced: 'ಗುಣಮಟ್ಟ ಸುಧಾರಿಸಲಾಗಿದೆ',
-    qualityUnusable: 'ಕಳಪೆ ಗುಣಮಟ್ಟ / ಮಸುಕಾದ ಚಿತ್ರ',
-    featureAnalyzed: 'ವಿಭಾಗೀಕರಿಸಿ ಅಳೆಯಲಾಗಿದೆ',
-    modelWeightsLoaded: 'ತರಬೇತಿ ಪಡೆದ ಮಾದರಿ ಸಕ್ರಿಯ (EfficientNet-B0)',
-    modelWeightsFallback: 'ಮಾದರಿ ಸಕ್ರಿಯ',
-    advisoryMatched: 'ಅಧಿಕೃತ ಜ್ಞಾನ ಭಂಡಾರ ಪರಿಶೀಲಿತ',
-    advisoryHealthy: 'ಮುನ್ನೆಚ್ಚರಿಕಾ ಆರೈಕೆ ಲಭ್ಯ',
-    translationActive: 'ಸಕ್ರಿಯ (ಶುದ್ಧ ಕನ್ನಡ ಭಾಷಾಂತರ)',
-    agreementStrong: 'ಬಲವಾದ ಒಮ್ಮತ',
-    agreementBaseline: 'ಏಕ ಚಿತ್ರದ ಬೇಸ್‌ಲೈನ್',
-    agreementPartial: 'ಭಾಗಶಃ ಹೊಂದಾಣಿಕೆ',
-    agreementConflict: 'ಸಂಘರ್ಷದ ಸಂಕೇತಗಳು',
-    metricImage: 'ಚಿತ್ರ',
-    metricBlur: 'ಅಸ್ಪಷ್ಟತೆ ಸ್ಕೋರ್',
-    metricBrightness: 'ಪ್ರಕಾಶಮಾನತೆ',
-    metricContrast: 'ಕಾಂಟ್ರಾಸ್ಟ್',
-    metricResolution: 'ರೆಸಲ್ಯೂಶನ್',
-    metricCoverage: 'ಎಲೆಯ ವ್ಯಾಪ್ತಿ',
-    metricLesion: 'ಕಲೆಯ ವಿಸ್ತೀರ್ಣ',
-    metricHealthy: 'ಆರೋಗ್ಯಕರ ಅಂಗಾಂಶ',
-    metricChlorosis: 'ಹಳದಿ ರೋಗ ಸೂಚ್ಯಂಕ',
-    metricTexContrast: 'ಟೆಕ್ಸ್ಚರ್ ಕಾಂಟ್ರಾಸ್ಟ್',
-    metricTexHomog: 'ಏಕರೂಪತೆ',
-    metricTopPred: 'ಪ್ರಮುಖ ಮುನ್ಸೂಚನೆ',
-    metricAgreementRatio: 'ಒಮ್ಮತದ ಪ್ರಮಾಣ',
-    metricMeanConf: 'ಸರಾಸರಿ ವಿಶ್ವಾಸಾರ್ಹತೆ',
-    metricVariance: 'ವಿಶ್ವಾಸಾರ್ಹತೆ ವ್ಯತ್ಯಾಸ',
-    metricPathogen: 'ರೋಗಾಣು',
-    metricSource: 'ಅಧಿಕೃತ ಮೂಲ',
-    metricSectionsCount: 'ಸಿದ್ಧಪಡಿಸಿದ ಸಲಹಾ ವಿಭಾಗಗಳು',
-    notReported: 'ಪ್ರಸ್ತುತ ಪ್ರತಿಕ್ರಿಯೆಯಲ್ಲಿ ದಾಖಲಾಗಿಲ್ಲ',
-    top5Heading: 'ಟಾಪ್-೫ ಸಂಭಾವ್ಯ ರೋಗಗಳು (ಸಾಫ್ಟ್‌ಮ್ಯಾಕ್ಸ್ ಸಂಭವನೀಯತೆ)',
-    colRank: 'ಶ್ರೇಣಿ',
-    colCandidate: 'ಬೆಳೆ ಮತ್ತು ಸಂಭಾವ್ಯ ಸ್ಥಿತಿ',
-    colProbability: 'ಸಂಭವನೀಯತೆ',
-
-    sec3Banner: '೦೩  |  ರೋಗದ ಸಮಗ್ರ ಮಾಹಿತಿ',
-    sec3Subtitle: 'ರೋಗದ ಅವಲೋಕನ, ಕಾರಣಗಳು, ಲಕ್ಷಣಗಳು ಮತ್ತು ಹರಡುವ ವಿಧಾನ',
-    sec4Banner: '೦೪  |  ಕೃಷಿ ಸಲಹಾ ಮಾರ್ಗಸೂಚಿ',
-    sec4Subtitle: 'ರೋಗ ನಿರ್ವಹಣೆ, ಸಾವಯವ ಪರಿಹಾರಗಳು ಮತ್ತು ರೋಗ ತಡೆಗಟ್ಟುವ ಕ್ರಮಗಳು',
-    practicalHeading: 'ರೈತರಿಗೆ ಪ್ರಾಯೋಗಿಕ ಕ್ರಮಗಳು',
-    practicalTitle: 'ಕ್ಷೇತ್ರದಲ್ಲಿ ತಕ್ಷಣ ಕೈಗೊಳ್ಳಬೇಕಾದ ಕ್ರಮಗಳು',
-    sec5Banner: '೦೫  |  ತಜ್ಞರ ಮಾರ್ಗದರ್ಶನ ಮತ್ತು ಸುರಕ್ಷತಾ ಸೂಚನೆಗಳು',
-    sec5Subtitle: 'ಕೃಷಿ ತಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸುವ ಸಂದರ್ಭಗಳು, ಸುರಕ್ಷತಾ ಎಚ್ಚರಿಕೆ ಮತ್ತು ಎಐ ಮಿತಿಗಳು',
-    whenToContactHeading: 'ಕೃಷಿ ತಜ್ಞರನ್ನು ಯಾವಾಗ ಸಂಪರ್ಕಿಸಬೇಕು (KVK)',
-    whenToContactPoints: {
-      lowConfOrUncertain:
-        'ತಕ್ಷಣ ತಜ್ಞರನ್ನು ಭೇಟಿ ಮಾಡಿ: ಎಐ ವ್ಯವಸ್ಥೆಯು ಮಧ್ಯಮ/ಹೆಚ್ಚಿನ ಅನಿಶ್ಚಿತತೆ ಅಥವಾ ಚಿತ್ರಗಳ ನಡುವಿನ ವ್ಯತ್ಯಾಸವನ್ನು ಗುರುತಿಸಿದೆ. ಸ್ಪಷ್ಟವಾದ ತಾಜಾ ಎಲೆಯ ಮಾದರಿಯೊಂದಿಗೆ ಸಮೀಪದ ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರವನ್ನು (KVK) ಸಂಪರ್ಕಿಸಿ.',
-      rapidSpread:
-        'ನೈರ್ಮಲ್ಯ ಕ್ರಮಗಳ ನಂತರವೂ ಮೇಲಿನ ಎಲೆಗಳು, ಕಾಂಡ ಅಥವಾ ಗೆಡ್ಡೆ/ಕಾಯಿಗಳಿಗೆ ರೋಗ ವೇಗವಾಗಿ ಹರಡುತ್ತಿದ್ದರೆ ಜಿಲ್ಲಾ ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರದ ವಿಜ್ಞಾನಿಗಳು ಅಥವಾ ಕೃಷಿ ಅಧಿಕಾರಿಗಳನ್ನು ಸಂಪರ್ಕಿಸಿ.',
-      regulatedChemicals:
-        'ಯಾವುದೇ ರಾಸಾಯನಿಕ ಶಿಲೀಂಧ್ರನಾಶಕ ಅಥವಾ ಬ್ಯಾಕ್ಟೀರಿಯಾನಾಶಕಗಳನ್ನು ಸಿಂಪಡಿಸುವ ಮೊದಲು ಅಧಿಕೃತ ಪ್ರಮಾಣ ಮತ್ತು ಸುರಕ್ಷತಾ ಅವಧಿಗಾಗಿ ಕೃಷಿ ಅಧಿಕಾರಿಗಳಿಂದ ಸಲಹೆ ಪಡೆಯಿರಿ.',
-      sampleTips:
-        'ಕೃಷಿ ಕೇಂದ್ರಕ್ಕೆ ಭೇಟಿ ನೀಡುವಾಗ ಆರಂಭಿಕ ಮತ್ತು ಬೆಳೆಯುತ್ತಿರುವ ಕಲೆಗಳಿರುವ ೩-೫ ತಾಜಾ ಎಲೆಗಳನ್ನು ಸ್ವಚ್ಛವಾದ ಚೀಲದಲ್ಲಿ ಸಂಗ್ರಹಿಸಿ ಕೊಂಡೊಯ್ಯಿರಿ.',
-    },
-    aiLimitationsHeading: 'ಎಐ ಆಧಾರಿತ ರೋಗ ನಿರ್ಣಯದ ಮಿತಿಗಳು',
-    aiLimitationsPoints: [
-      'ಈ ಮಾದರಿಯು ೧೪ ಬೆಳೆಗಳ ೩೮ ಪ್ರಮುಖ ಸಸ್ಯ ರೋಗ ವರ್ಗಗಳ ಮೇಲೆ ತರಬೇತಿ ಪಡೆದಿದೆ; ಪೋಷಕಾಂಶ ಕೊರತೆ, ಕಳೆನಾಶಕ ಹಾನಿ, ಅಪರೂಪದ ರೋಗಗಳು ಅಥವಾ ಮಿಶ್ರ ಸೋಂಕುಗಳನ್ನು ದೃಢೀಕರಿಸಲು ಪ್ರಯೋಗಾಲಯ ಅಥವಾ ತಜ್ಞರ ಪರಿಶೀಲನೆ ಅಗತ್ಯ.',
-      'ಮುನ್ಸೂಚನೆಯ ನಿಖರತೆಯು ಫೋಟೋದ ಸ್ಪಷ್ಟತೆ, ನೈಸರ್ಗಿಕ ಬೆಳಕು ಮತ್ತು ಎಲೆಯ ಕಲೆಗಳು ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣಿಸುವುದರ ಮೇಲೆ ಅವಲಂಬಿತವಾಗಿರುತ್ತದೆ.',
-      'ಕೃತಕ ಬುದ್ಧಿಮತ್ತೆ ವಿಶ್ಲೇಷಣೆಯು ರೈತರಿಗೆ ಸಹಾಯಕ ಸಾಧನವಾಗಿದ್ದು, ಇದು ಕೃಷಿ ವಿಜ್ಞಾನಿಗಳ ಕ್ಷೇತ್ರ ಭೇಟಿ ಅಥವಾ ಅಧಿಕೃತ ಪ್ರಯೋಗಾಲಯ ಪರೀಕ್ಷೆಗೆ ಬದಲಿಯಲ್ಲ.',
+    fieldConfidence: 'ಎಐ ಮುನ್ಸೂಚನೆ ವಿಶ್ವಾಸಾರ್ಹತೆ',
+    fieldDate: 'ರೋಗ ನಿರ್ಣಯದ ದಿನಾಂಕ',
+    statusHealthyLabel: 'ಆರೋಗ್ಯಕರ ಬೆಳೆ',
+    statusHealthyText: 'ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಎಲೆಯ ಫೋಟೋದಲ್ಲಿ ರೋಗದ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿಲ್ಲ.',
+    statusDiseaseText: 'ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಎಲೆಯ ಫೋಟೋದಲ್ಲಿ ಸಂಭಾವ್ಯ ರೋಗದ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿವೆ.',
+    uncertainWarningTitle: 'ದಯವಿಟ್ಟು ಕೃಷಿ ತಜ್ಞರಿಂದ ದೃಢೀಕರಣ ಪಡೆಯಿರಿ',
+    uncertainWarningBody:
+      'ಸಂಭಾವ್ಯ ರೋಗ ಪತ್ತೆಯಾಗಿದೆ – ಕೃಷಿ ತಜ್ಞರಿಂದ ದೃಢೀಕರಣ ಪಡೆಯಲು ಶಿಫಾರಸು ಮಾಡಲಾಗುತ್ತದೆ.',
+    reuploadWarningBody:
+      'ಫೋಟೋ ಸ್ಪಷ್ಟವಾಗಿಲ್ಲದ ಕಾರಣ ನಿಖರವಾಗಿ ಗುರುತಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಬೆಳಕಿನಲ್ಲಿ ಸ್ಪಷ್ಟ ಎಲೆ ಫೋಟೋ ತೆಗೆದು ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕೃಷಿ ತಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸಿ.',
+    photoHeadingSingle: 'ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಸಸ್ಯದ ಛಾಯಾಚಿತ್ರ',
+    photoHeadingMulti: 'ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಸಸ್ಯದ ಛಾಯಾಚಿತ್ರಗಳು',
+    photoCaptionPrefix: 'ಚಿತ್ರ',
+    summaryHeading: 'ಸರಳ ರೋಗ ನಿರ್ಣಯದ ಸಾರಾಂಶ',
+    summaryHealthyTpl:
+      '{date} ರಂದು ನೀಡಿದ ಫೋಟೋದ ಪ್ರಕಾರ ನಿಮ್ಮ {crop} ಎಲೆ ಆರೋಗ್ಯಕರವಾಗಿದೆ. ಬೆಳೆಯನ್ನು ಬಲವಾಗಿ ಇರಿಸಲು ನಿಯಮಿತ ನೀರು, ಸ್ವಚ್ಛ ಹೊಲ ಮತ್ತು ವಾರಕ್ಕೊಮ್ಮೆ ತಪಾಸಣೆ ಮುಂದುವರಿಸಿ.',
+    summaryDiseaseHighTpl:
+      'ನಿಮ್ಮ {crop} ಸಸ್ಯದ ಫೋಟೋದಲ್ಲಿ {disease} ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿವೆ (ವಿಶ್ವಾಸಾರ್ಹತೆ: {conf}). ಪುಟ ೨ ರಲ್ಲಿರುವ ಲಕ್ಷಣಗಳನ್ನು ಹೊಲದಲ್ಲಿ ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಪುಟ ೩ ರ ಸುರಕ್ಷಿತ ಕ್ರಮಗಳನ್ನು ಅನುಸರಿಸಿ.',
+    summaryDiseaseLowTpl:
+      'ನಿಮ್ಮ {crop} ಸಸ್ಯದ ಫೋಟೋದಲ್ಲಿ {disease} ಸಂಭಾವ್ಯ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿವೆ (ವಿಶ್ವಾಸಾರ್ಹತೆ: {conf}). ಈ ಫಲಿತಾಂಶ ಪೂರ್ಣ ಖಚಿತವಾಗಿಲ್ಲದ ಕಾರಣ ಪ್ರಮುಖ ಕ್ರಮ ಕೈಗೊಳ್ಳುವ ಮೊದಲು ಸ್ಥಳೀಯ ಕೃಷಿ ತಜ್ಞರಿಂದ ದೃಢೀಕರಿಸಿ.',
+    summaryReuploadTpl:
+      'ನಿಮ್ಮ {crop} ಫೋಟೋದಿಂದ ರೋಗವನ್ನು ಸ್ಪಷ್ಟವಾಗಿ ಗುರುತಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಹಗಲು ಬೆಳಕಿನಲ್ಲಿ ರೋಗಪೀಡಿತ ಎಲೆಯ ಸ್ಪಷ್ಟ ಫೋಟೋ ನೀಡಿ ಅಥವಾ ಸ್ಥಳೀಯ ಕೃಷಿ ಅಧಿಕಾರಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ.',
+    guideStripTitle: 'ಈ ಸಲಹಾ ವರದಿಯ ವಿವರಗಳು',
+    guideStripItems: [
+      'ಪುಟ ೨: ರೋಗದ ಲಕ್ಷಣಗಳು, ಕಾರಣಗಳು ಮತ್ತು ಹರಡುವಿಕೆ',
+      'ಪುಟ ೩: ಕ್ರಮಬದ್ಧ ಚಿಕಿತ್ಸೆ ಮತ್ತು ಸಾವಯವ ಆಯ್ಕೆಗಳು',
+      'ಪುಟ ೪: ಭವಿಷ್ಯದ ತಡೆಗಟ್ಟುವಿಕೆ ಮತ್ತು ತಜ್ಞರ ಸಂಪರ್ಕ',
     ],
-    sourceAttributionHeading: 'ಜ್ಞಾನ ಆಧಾರದ ಅಧಿಕೃತ ವಿವರಗಳು',
-    sourceOrgLabel: 'ಸಂಸ್ಥೆ',
-    sourceDocLabel: 'ಆಧಾರ ದಾಖಲೆ',
-    sourceDateLabel: 'ಪರಿಶೀಲಿಸಿದ ದಿನಾಂಕ',
+
+    // Page 2 labels
+    page2Badge: 'ಪುಟ ೨  •  ರೋಗದ ಮಾಹಿತಿ',
+    page2Title: 'ಈ ಬೆಳೆ ಸ್ಥಿತಿಯ ಸರಳ ವಿವರಣೆ',
+    page2Subtitle: 'ಹೊಲದಲ್ಲಿ ಗಮನಿಸಬೇಕಾದ ಲಕ್ಷಣಗಳು, ಸಾಮಾನ್ಯ ಕಾರಣಗಳು ಮತ್ತು ರೋಗ ಹರಡುವ ವಿಧಾನ.',
+    labelAffectedCrop: 'ಪೀಡಿತ ಬೆಳೆ',
+    labelConditionName: 'ರೋಗ / ಸ್ಥಿತಿಯ ಹೆಸರು',
+    labelMainCause: 'ಸಾಮಾನ್ಯ ಕಾರಣದ ವಿಧ',
+    symptomsHeading: 'ಗಮನಿಸಬೇಕಾದ ರೋಗ ಲಕ್ಷಣಗಳು',
+    causesHeading: 'ಸಾಮಾನ್ಯ ಕಾರಣಗಳು',
+    conditionsHeading: 'ರೋಗ ಬೆಳೆಯಲು ಅನುಕೂಲಕರ ಪರಿಸ್ಥಿತಿಗಳು',
+    spreadHeading: 'ರೋಗ ಹರಡುವ ವಿಧಾನ',
+    healthyInfoTitle: 'ಆರೋಗ್ಯಕರ ಬೆಳೆಯ ಲಕ್ಷಣಗಳು',
+    healthyInfoBody:
+      'ನಿಮ್ಮ ಸಸ್ಯದ ಎಲೆಗಳು ಯಾವುದೇ ಸ್ಪಷ್ಟ ಕಲೆ, ಬಾಡುವಿಕೆ ಅಥವಾ ಬೂಜಿಲ್ಲದೆ ಆರೋಗ್ಯಕರ ಹಸಿರು ಬಣ್ಣದಲ್ಲಿವೆ. ವಾರಕ್ಕೊಮ್ಮೆ ಎಲೆಯ ಮೇಲ್ಭಾಗ ಮತ್ತು ಕೆಳಭಾಗವನ್ನು ಪರಿಶೀಲಿಸಿ.',
+    conditionsFallback: [
+      'ತೇವಾಂಶ, ಮಳೆ, ದಟ್ಟ ಮಂಜು ಅಥವಾ ಹವಾಮಾನ ಬದಲಾಗುವ ಸಮಯದಲ್ಲಿ ಬೆಳೆಯನ್ನು ಹೆಚ್ಚು ಬಾರಿ ಪರಿಶೀಲಿಸಿ.',
+      'ದಟ್ಟವಾದ ಗಿಡಗಳು, ರಾತ್ರಿ ಹೊತ್ತಿನಲ್ಲಿ ಒದ್ದೆಯಾದ ಎಲೆಗಳು ಮತ್ತು ಕಳಪೆ ನೀರು ಹರಿವು ರೋಗವನ್ನು ಹೆಚ್ಚಿಸಬಹುದು.',
+    ],
+    spreadFallback:
+      'ಅನೇಕ ಬೆಳೆ ರೋಗಗಳು ಮಳೆಯ ಹನಿಗಳು, ಗಾಳಿ, ಉಪಕರಣಗಳ ಮೇಲಿನ ಮಣ್ಣು ಅಥವಾ ರೋಗಪೀಡಿತ ಸಸ್ಯಗಳ ಸಂಪರ್ಕದಿಂದ ಹರಡುತ್ತವೆ.',
+
+    // Page 3 labels
+    page3Badge: 'ಪುಟ ೩  •  ಚಿಕಿತ್ಸೆ ಮತ್ತು ನಿರ್ವಹಣೆ',
+    page3Title: 'ನಿಮ್ಮ ಹೊಲದಲ್ಲಿ ಕೈಗೊಳ್ಳಬೇಕಾದ ಕ್ರಮಗಳು',
+    page3Subtitle: 'ಅನಧಿಕೃತ ರಾಸಾಯನಿಕ ಪ್ರಮಾಣವನ್ನು ಊಹಿಸದೆ ಸುರಕ್ಷಿತವಾಗಿ ಬೆಳೆ ನಿರ್ವಹಿಸುವ ಹಂತ-ಹಂತದ ಮಾರ್ಗದರ್ಶನ.',
+    immediateHeading: 'ರೈತರು ತಕ್ಷಣ ಕೈಗೊಳ್ಳಬೇಕಾದ ಕ್ರಮಗಳು',
+    managementHeading: 'ರೋಗ ನಿರ್ವಹಣಾ ಅಭ್ಯಾಸಗಳು',
+    organicHeading: 'ಸಾವಯವ ಮತ್ತು ಜೈವಿಕ ಆಯ್ಕೆಗಳು',
+    recommendedPrevHeading: 'ಶಿಫಾರಸು ಮಾಡಲಾದ ತಡೆಗಟ್ಟುವ ಕ್ರಮಗಳು',
+    safetyReminderHeading: 'ಪ್ರಮುಖ ಸುರಕ್ಷತಾ ಸೂಚನೆ',
+    safetyDefaultNotice:
+      'ಯಾವುದೇ ಕೃಷಿ ಉತ್ಪನ್ನವನ್ನು ಬಳಸುವ ಮೊದಲು ಪ್ಯಾಕೇಜ್ ಲೇಬಲ್‌ನ ಸೂಚನೆಗಳನ್ನು ಓದಿ ಅನುಸರಿಸಿ. ನಿಮ್ಮ ಜಿಲ್ಲೆಗೆ ಸೂಕ್ತವಾದ ಅಧಿಕೃತ ಔಷಧ ಮತ್ತು ಪ್ರಮಾಣಕ್ಕಾಗಿ ಕೃಷಿ ಅಧಿಕಾರಿ ಅಥವಾ ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರವನ್ನು (ಕೆವಿಕೆ) ಸಂಪರ್ಕಿಸಿ.',
+    immediateHealthySteps: [
+      'ವಿಶೇಷವಾಗಿ ಮಳೆ ಅಥವಾ ಮಂಜಿನ ನಂತರ ವಾರಕ್ಕೊಮ್ಮೆ ಎಲೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.',
+      'ಸಂಜೆ ವೇಳೆ ಎಲೆಗಳನ್ನು ನೆನೆಸದೆ ಬೆಳಿಗ್ಗೆ ಸಸ್ಯದ ಬುಡಕ್ಕೆ ನೀರು ಕೊಡಿ.',
+      'ಗಾಳಿಯಾಡುವಂತೆ ಗಿಡಗಳ ಸುತ್ತಲಿನ ಕಳೆಗಳು ಮತ್ತು ಬಿದ್ದ ಎಲೆಗಳನ್ನು ಸ್ವಚ್ಛಗೊಳಿಸಿ.',
+    ],
+    immediateUncertainSteps: [
+      'ಪೀಡಿತ ಎಲೆಗಳ ಮೇಲ್ಭಾಗ ಮತ್ತು ಕೆಳಭಾಗದ ೨ ಅಥವಾ ೩ ಸ್ಪಷ್ಟ ಫೋಟೋಗಳನ್ನು ಹಗಲು ಬೆಳಕಿನಲ್ಲಿ ತೆಗೆಯಿರಿ.',
+      'ಕೃಷಿ ತಜ್ಞರು ದೃಢೀಕರಿಸುವವರೆಗೂ ತಿಳಿಯದ ರಾಸಾಯನಿಕಗಳನ್ನು ಸಿಂಪಡಿಸಬೇಡಿ.',
+      'ರೋಗ ಹರಡುತ್ತಿದೆಯೇ ಎಂದು ನೋಡಲು ಹೆಚ್ಚು ಹಾನಿಗೊಳಗಾದ ಗಿಡಗಳನ್ನು ಗಮನದಲ್ಲಿಡಿ.',
+    ],
+    manageNoExtraFallback:
+      'ಪೀಡಿತ ಗಿಡಗಳನ್ನು ಹತ್ತಿರದಿಂದ ಗಮನಿಸಿ, ಹೆಚ್ಚು ಹಾನಿಗೊಳಗಾದ ಎಲೆಗಳನ್ನು ಎಚ್ಚರಿಕೆಯಿಂದ ತೆಗೆದುಹಾಕಿ ಮತ್ತು ಸಮಸ್ಯೆ ಹೆಚ್ಚಾದರೆ ಸ್ಥಳೀಯ ಕೃಷಿ ಕಚೇರಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ.',
+
+    // Page 4 labels
+    page4Badge: 'ಪುಟ ೪  •  ರೋಗ ತಡೆಗಟ್ಟುವಿಕೆ ಮತ್ತು ರೈತರ ಮಾರ್ಗದರ್ಶನ',
+    page4Title: 'ಭವಿಷ್ಯದ ರಕ್ಷಣೆ ಮತ್ತು ತಜ್ಞರ ಬೆಂಬಲ',
+    page4Subtitle: 'ಬೆಳೆ ಆರೈಕೆ, ನೀರಾವರಿ ಸ್ವಚ್ಛತೆ ಮತ್ತು ಕೃಷಿ ತಜ್ಞರನ್ನು ಯಾವಾಗ ಸಂಪರ್ಕಿಸಬೇಕು ಎಂಬ ಮಾಹಿತಿ.',
+    futurePrevHeading: 'ಭವಿಷ್ಯದಲ್ಲಿ ಈ ರೋಗವನ್ನು ತಡೆಗಟ್ಟುವ ವಿಧಾನ',
+    fieldCareHeading: 'ಬೆಳೆ ಆರೈಕೆ, ನೀರಾವರಿ ಮತ್ತು ಹೊಲದ ಸ್ವಚ್ಛತೆ',
+    fieldCareItems: [
+      'ಎಲೆಗಳು ಬಿಸಿಲಿನಲ್ಲಿ ಬೇಗನೆ ಒಣಗಲು ಬೆಳಿಗ್ಗೆ ಸಮಯದಲ್ಲಿ ಸಸ್ಯದ ಬೇರಿನ ಬಳಿ ನೀರು ಕೊಡಿ.',
+      'ಗಿಡಗಳ ನಡುವೆ ಸರಿಯಾದ ಅಂತರ ಮತ್ತು ಆಧಾರ ನೀಡಿ ಗಾಳಿಯಾಡಲು ವ್ಯವಸ್ಥೆ ಮಾಡಿ.',
+      'ಪೀಡಿತ ಹೊಲದಲ್ಲಿ ಕೆಲಸ ಮಾಡಿದ ನಂತರ ಕತ್ತರಿ, ಕುಡಗೋಲು ಮತ್ತು ಬುಟ್ಟಿಗಳನ್ನು ಸ್ವಚ್ಛಗೊಳಿಸಿ.',
+      'ಹೊಲದಲ್ಲಿ ಕಳೆಗಳನ್ನು ನಿಯಂತ್ರಿಸಿ ಮತ್ತು ಕೊಯ್ಲಿನ ನಂತರ ಹಳೆಯ ಬೆಳೆ ಅವಶೇಷಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ.',
+    ],
+    futurePrevFallback: [
+      'ನಿಮ್ಮ ಪ್ರದೇಶಕ್ಕೆ ಸೂಕ್ತವಾದ ಆರೋಗ್ಯಕರ, ಪ್ರಮಾಣಿತ ಬೀಜಗಳು ಮತ್ತು ರೋಗ ನಿರೋಧಕ ತಳಿಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.',
+      'ಮಣ್ಣಿನಲ್ಲಿ ರೋಗ ಸಂಗ್ರಹವಾಗದಂತೆ ಪ್ರತಿ ಋತುವಿನಲ್ಲಿ ಬೆಳೆ ಪರಿವರ್ತನೆ ಮಾಡಿ.',
+      'ಸಮಸ್ಯೆ ಹರಡುವ ಮೊದಲು ಸಸಿಗಳು ಮತ್ತು ಕೆಳಗಿನ ಎಲೆಗಳನ್ನು ನಿಯಮಿತವಾಗಿ ಪರಿಶೀಲಿಸಿ.',
+    ],
+    whenExpertHeading: 'ಕೃಷಿ ತಜ್ಞರನ್ನು ಯಾವಾಗ ಸಂಪರ್ಕಿಸಬೇಕು',
+    whenExpertItems: [
+      'ವರದಿಯು ಕಡಿಮೆ ವಿಶ್ವಾಸಾರ್ಹತೆ ಅಥವಾ ಅನಿಶ್ಚಿತ ಫಲಿತಾಂಶ ತೋರಿಸಿದರೆ ಅಥವಾ ನಿಮಗೆ ಸಂಶಯವಿದ್ದರೆ.',
+      'ಕಲೆಗಳು, ಹಳದಿ ಬಣ್ಣ, ಕೊಳೆತ ಅಥವಾ ಬಾಡುವಿಕೆ ಹತ್ತಿರದ ಎಲೆಗಳು, ಕಾಂಡಗಳು ಅಥವಾ ಕಾಯಿಗಳಿಗೆ ವೇಗವಾಗಿ ಹರಡಿದರೆ.',
+      'ಹಾನಿಗೊಳಗಾದ ಎಲೆಗಳನ್ನು ತೆಗೆದು ನೀರು ಹಾಗೂ ಅಂತರ ಸುಧಾರಿಸಿದ ನಂತರವೂ ಸಮಸ್ಯೆ ಮುಂದುವರಿದರೆ.',
+      'ಅನುಮೋದಿತ ರಾಸಾಯನಿಕಗಳು, ಸುರಕ್ಷಿತ ಪ್ರಮಾಣ ಅಥವಾ ಕೊಯ್ಲಿನ ಕಾಯುವ ಅವಧಿಯ ಮಾಹಿತಿ ಬೇಕಾದರೆ.',
+    ],
+    whenExpertSampleTip:
+      'ಸಲಹೆ: ಕೃಷಿ ಕೇಂದ್ರಕ್ಕೆ ಭೇಟಿ ನೀಡುವಾಗ ಆರಂಭಿಕ ಮತ್ತು ಬೆಳೆಯುತ್ತಿರುವ ಲಕ್ಷಣಗಳಿರುವ ೩ ರಿಂದ ೫ ತಾಜಾ ಎಲೆಗಳನ್ನು ಸ್ವಚ್ಛ ಕಾಗದದ ಚೀಲದಲ್ಲಿ ತೆಗೆದುಕೊಂಡು ಹೋಗಿ.',
+    kvkHeading: 'ಸ್ಥಳೀಯ ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರ (ಕೆವಿಕೆ) ಮಾರ್ಗದರ್ಶನ',
+    kvkFallback:
+      'ನಿಮ್ಮ ಹತ್ತಿರದ ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರ (ಕೆವಿಕೆ), ಜಿಲ್ಲಾ ತೋಟಗಾರಿಕೆ ಕಚೇರಿ ಅಥವಾ ಕೃಷಿ ವಿಸ್ತರಣಾ ಅಧಿಕಾರಿಯನ್ನು ತಾಜಾ ಎಲೆಯ ಮಾದರಿಗಳೊಂದಿಗೆ ಭೇಟಿ ಮಾಡಿ ದೃಢೀಕೃತ ಸಲಹೆ ಪಡೆಯಿರಿ.',
+    sourceLineLabel: 'ಆಧಾರ ಮಾರ್ಗದರ್ಶನ',
+    disclaimerHeading: 'ಈ ವರದಿಯ ಬಗ್ಗೆ ಪ್ರಮುಖ ಸೂಚನೆ',
+    disclaimerBody:
+      'ಈ ವರದಿಯು ರೈತರಿಗೆ ಸಂಭಾವ್ಯ ಬೆಳೆ ಸಮಸ್ಯೆಗಳನ್ನು ಆರಂಭದಲ್ಲಿಯೇ ಗುರುತಿಸಲು ಸಹಾಯ ಮಾಡುವ ಎಐ-ಆಧಾರಿತ ನಿರ್ಧಾರ ಸಹಾಯಕ ಮಾರ್ಗದರ್ಶಿಯಾಗಿದೆ. ಇದು ಕೃಷಿ ತಜ್ಞರ ನೇರ ಹೊಲ ತಪಾಸಣೆ ಅಥವಾ ದೃಢೀಕರಣಕ್ಕೆ ಬದಲಿಯಲ್ಲ.',
   },
 };
 
@@ -394,7 +388,7 @@ async function loadBrowserFonts(pdfMake) {
 }
 
 /**
- * Formats a Date object strictly in pure English or pure Kannada without cross-language AM/PM leaks.
+ * Formats a Date cleanly in pure English or pure Kannada.
  */
 export function formatReportTimestamp(dateInput, language = 'en') {
   const date = dateInput instanceof Date ? dateInput : new Date(dateInput || Date.now());
@@ -402,25 +396,18 @@ export function formatReportTimestamp(dateInput, language = 'en') {
 
   const day = String(validDate.getDate()).padStart(2, '0');
   const year = validDate.getFullYear();
-  const hours24 = validDate.getHours();
-  const minutes = String(validDate.getMinutes()).padStart(2, '0');
 
   if (language === 'kn') {
     const monthKn = KANNADA_MONTHS[validDate.getMonth()] || '';
-    const periodKn =
-      hours24 < 12 ? 'ಬೆಳಿಗ್ಗೆ' : hours24 < 17 ? 'ಮಧ್ಯಾಹ್ನ' : 'ಸಂಜೆ';
-    const hour12 = String(hours24 % 12 || 12).padStart(2, '0');
-    return `${day} ${monthKn} ${year}, ${periodKn} ${hour12}:${minutes}`;
+    return `${day} ${monthKn} ${year}`;
   }
 
   const monthEn = ENGLISH_MONTHS[validDate.getMonth()] || '';
-  const periodEn = hours24 >= 12 ? 'PM' : 'AM';
-  const hour12 = String(hours24 % 12 || 12).padStart(2, '0');
-  return `${day} ${monthEn} ${year}, ${hour12}:${minutes} ${periodEn}`;
+  return `${day} ${monthEn} ${year}`;
 }
 
 /**
- * Builds a clean descriptive filename incorporating crop, detected condition, and language.
+ * Builds a clean farmer-friendly PDF download filename without internal project codes.
  */
 export function buildPdfFilename(analysisResult, language = 'en') {
   const langKey = language === 'kn' ? 'kn' : 'en';
@@ -443,7 +430,6 @@ export function buildPdfFilename(analysisResult, language = 'en') {
     analysisResult?.disease ||
     'Diagnosis';
 
-  // Ensure filename slug stays clean ASCII even when only PlantVillage label is English
   if (/[^\x20-\x7E]/.test(String(rawCrop)) && perImgPred.crop) {
     rawCrop = perImgPred.crop;
   }
@@ -458,14 +444,15 @@ export function buildPdfFilename(analysisResult, language = 'en') {
       .trim()
       .split(/\s+/)
       .filter(Boolean)
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join('_');
     return cleaned || fallback;
   };
 
-  const cropSlug = sanitizePart(rawCrop, 'Crop');
-  const diseaseSlug = sanitizePart(rawDisease, 'Diagnosis');
-  return `Plant_Disease_Report_${cropSlug}_${diseaseSlug}_${langSuffix}.pdf`;
+  return `PlantAI_Farmer_Report_${sanitizePart(rawCrop, 'Crop')}_${sanitizePart(
+    rawDisease,
+    'Advisory'
+  )}_${langSuffix}.pdf`;
 }
 
 function normalizeConfidencePct(val) {
@@ -474,28 +461,40 @@ function normalizeConfidencePct(val) {
   return Math.min(100, Math.max(0, pct));
 }
 
-function formatConfidencePercent(val) {
-  const pct = normalizeConfidencePct(val);
-  if (pct === null) return 'N/A';
-  return `${pct.toFixed(2)}%`;
-}
-
 function sanitizePdfText(text, { trimEdges = true } = {}) {
   if (text === null || text === undefined) return '';
-  let result = String(text)
-    // Remove variation selectors and common emoji blocks that lack glyphs in NotoSans TTFs
+  const cleaned = String(text)
+    // Normalize rare stray Telugu syllable inside backend Kannada text ('ಬೂజు' -> 'ಬೂಜು')
+    .replace(/\u0C1C\u0C41/g, '\u0C9C\u0CC1')
+    // Strip variation selectors & emoji blocks lacking glyphs in NotoSans TTF
     .replace(/[\uFE00-\uFE0F]/g, '')
     .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
     .replace(/[\u2600-\u27BF]/g, '')
     .replace(/\s+/g, ' ');
-  return trimEdges ? result.trim() : result;
+  return trimEdges ? cleaned.trim() : cleaned;
 }
 
-/**
- * Converts Markdown-annotated text into a pdfmake text token array without raw '*' / '`' symbols.
- */
-function markdownToPdfTextRuns(rawText, baseStyle = {}) {
-  const cleaned = sanitizePdfText(rawText, { trimEdges: true });
+function localizeSystemPhrasesInKannada(text, lang) {
+  if (!text || lang !== 'kn') return text;
+  return text
+    .replace(/\bKVK\b/g, 'ಕೆವಿಕೆ')
+    .replace(/\bICAR\b/g, 'ಐಸಿಎಆರ್')
+    .replace(/\bIIHR\b/g, 'ಐಐಎಚ್ಆರ್')
+    .replace(/\bUAS\b/g, 'ಯುಎಎಸ್')
+    .replace(/\bIPM\b/g, 'ಸಮಗ್ರ ಕೀಟ ನಿರ್ವಹಣೆ');
+}
+
+function hasTechnicalJargon(text) {
+  return /efficientnet|softmax|multi-agent|multi agent|pipeline|component\s+\d|laplacian|neural|prj-17|chlorosis index|homogeneity|variance/i.test(
+    String(text || '')
+  );
+}
+
+function markdownToRuns(rawText, baseStyle = {}, lang = 'en') {
+  const cleaned = localizeSystemPhrasesInKannada(
+    sanitizePdfText(rawText, { trimEdges: true }),
+    lang
+  );
   if (!cleaned) return '';
 
   const tokens = parseInlineMarkdownTokens(cleaned);
@@ -504,30 +503,23 @@ function markdownToPdfTextRuns(rawText, baseStyle = {}) {
   }
 
   return tokens.map((token) => {
-    const cleanToken = sanitizePdfText(token.text, { trimEdges: false });
-    if (token.type === 'bold') {
-      return { text: cleanToken, bold: true, ...baseStyle };
+    const t = localizeSystemPhrasesInKannada(
+      sanitizePdfText(token.text, { trimEdges: false }),
+      lang
+    );
+    if (token.type === 'bold' || token.type === 'code') {
+      return { text: t, bold: true, ...baseStyle };
     }
-    if (token.type === 'link') {
-      return {
-        text: cleanToken,
-        color: PALETTE.primary,
-        decoration: 'underline',
-        link: token.href,
-        ...baseStyle,
-      };
-    }
-    if (token.type === 'code') {
-      return { text: cleanToken, bold: true, color: PALETTE.teal, ...baseStyle };
-    }
-    return { text: cleanToken, ...baseStyle };
+    return { text: t, ...baseStyle };
   });
 }
 
 function localizeCropName(rawCrop, lang) {
   if (!rawCrop) return lang === 'kn' ? 'ಬೆಳೆ' : 'Crop';
   const clean = String(rawCrop).trim();
-  const mapped = CROP_NAMES_MAP?.[lang]?.[clean] || CROP_NAMES_MAP?.[lang]?.[clean.replace(/\s+/g, '_')];
+  const mapped =
+    CROP_NAMES_MAP?.[lang]?.[clean] ||
+    CROP_NAMES_MAP?.[lang]?.[clean.replace(/\s+/g, '_')];
   return mapped || clean.replace(/_/g, ' ');
 }
 
@@ -535,7 +527,7 @@ function localizeDiseaseName(rawDisease, isHealthy, lang) {
   if (isHealthy) {
     return lang === 'kn' ? 'ಆರೋಗ್ಯಕರ ಬೆಳೆ' : 'Healthy Plant';
   }
-  if (!rawDisease) return '';
+  if (!rawDisease) return lang === 'kn' ? 'ಅಸ್ಪಷ್ಟ ಸ್ಥಿತಿ' : 'Unclear Condition';
   const clean = String(rawDisease).trim();
   const mapped =
     DISEASE_NAMES_MAP?.[lang]?.[clean] ||
@@ -543,7 +535,62 @@ function localizeDiseaseName(rawDisease, isHealthy, lang) {
   return mapped || clean.replace(/_/g, ' ');
 }
 
-function extractActiveState(analysisResult, lang) {
+function normalizeList(value) {
+  if (!value) return [];
+  const rawArr = Array.isArray(value) ? value : [value];
+  return rawArr
+    .map((x) => sanitizePdfText(x))
+    .filter((x) => Boolean(x) && !hasTechnicalJargon(x));
+}
+
+function splitCausesAndConditions(rawText, lang) {
+  const cleaned = sanitizePdfText(rawText);
+  if (!cleaned) return { causes: [], conditions: [] };
+
+  const sentences = cleaned
+    .split(/(?<=[.!?।])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (sentences.length <= 1) {
+    return { causes: [cleaned], conditions: [] };
+  }
+
+  const condRegex =
+    lang === 'kn'
+      ? /ತಾಪಮಾನ|ತೇವಾಂಶ|ಮಳೆ|ಮಂಜು|ಅನುಕೂಲಕರ|ಹವಾಮಾನ|ಸೆಲ್ಸಿಯಸ್/
+      : /favou?red|thrives|encouraged|temperature|humidity|weather|wet|foggy|rain|dew/i;
+
+  const causes = [];
+  const conditions = [];
+  for (const s of sentences) {
+    if (condRegex.test(s)) conditions.push(s);
+    else causes.push(s);
+  }
+  if (causes.length === 0) return { causes: [sentences[0]], conditions: sentences.slice(1) };
+  return { causes, conditions };
+}
+
+function simplifyPathogenLabel(rawPathogen, lang) {
+  const clean = sanitizePdfText(rawPathogen);
+  if (!clean) return '';
+  if (lang === 'kn') {
+    if (clean.includes('ಶಿಲೀಂಧ್ರ')) return 'ಶಿಲೀಂಧ್ರ (ಫಂಗಲ್ ಸೋಂಕು)';
+    if (clean.includes('ಬ್ಯಾಕ್ಟೀರಿಯಾ')) return 'ಬ್ಯಾಕ್ಟೀರಿಯಾ ಸೋಂಕು';
+    if (clean.includes('ವೈರಸ್')) return 'ವೈರಸ್ ಸೋಂಕು';
+    if (clean.includes('ನುಸಿ') || clean.includes('ಕೀಟ')) return 'ಕೀಟ / ನುಸಿ ಬಾಧೆ';
+    return clean;
+  }
+  const lower = clean.toLowerCase();
+  if (lower.includes('oomycete')) return 'Water-mold / Fungus-like infection (Phytophthora infestans)';
+  if (lower.includes('fungus') || lower.includes('fungal')) return `Fungal infection (${clean.replace(/\(fungus\)/i, '').trim()})`;
+  if (lower.includes('bacteria')) return `Bacterial infection (${clean.replace(/\(bacteria\)/i, '').trim()})`;
+  if (lower.includes('virus')) return `Viral infection (${clean.replace(/\(virus\)/i, '').trim()})`;
+  if (lower.includes('mite') || lower.includes('pest')) return `Pest / Mite damage (${clean})`;
+  return clean;
+}
+
+function extractReportState(analysisResult, lang, farmerNameOverride) {
   const safeResult = analysisResult || {};
   const bundle =
     safeResult.translations?.[lang] ||
@@ -553,137 +600,132 @@ function extractActiveState(analysisResult, lang) {
 
   const decision = bundle?.decision || safeResult.decision || {};
   const advisory = bundle?.advisory || safeResult.advisory || {};
-  const multiComp = safeResult.multi_image_comparison || {};
-  const perImageEvals = Array.isArray(safeResult.per_image_evaluations)
-    ? safeResult.per_image_evaluations
-    : [];
-  const primaryPrediction = perImageEvals[0]?.prediction || {};
-  const top5 = Array.isArray(primaryPrediction.top_5_predictions)
-    ? primaryPrediction.top_5_predictions
-    : [];
+  const primaryPred = safeResult.per_image_evaluations?.[0]?.prediction || {};
 
-  const isHealthy = Boolean(decision.is_healthy ?? primaryPrediction.is_healthy);
-  const cropName = sanitizePdfText(
-    decision.crop_localized ||
-      bundle?.crop ||
-      decision.crop ||
-      localizeCropName(primaryPrediction.crop, lang)
+  const isHealthy = Boolean(decision.is_healthy ?? primaryPred.is_healthy);
+  const needsReupload = Boolean(
+    decision.needs_reupload || decision.decision === 'request_another_image'
   );
-  const mappedDiseaseEn =
-    lang === 'en' && primaryPrediction.disease_name
-      ? DISEASE_NAMES_MAP?.en?.[primaryPrediction.disease_name]
-      : null;
-  const rawDiseaseCandidate =
-    mappedDiseaseEn ||
-    decision.disease_category_localized ||
-    bundle?.disease ||
-    decision.disease_category ||
-    localizeDiseaseName(primaryPrediction.disease_name, isHealthy, lang);
-  const diseaseName = sanitizePdfText(rawDiseaseCandidate);
+  const rawUnc = String(decision.uncertainty_level || '').toLowerCase();
 
   const confidenceRaw =
     decision.confidence_level !== undefined
       ? decision.confidence_level
-      : primaryPrediction.confidence;
+      : primaryPred.confidence;
+  const confidencePct = normalizeConfidencePct(confidenceRaw);
+  const isUncertain =
+    needsReupload ||
+    rawUnc === 'high' ||
+    rawUnc === 'moderate' ||
+    decision.decision === 'uncertain_result' ||
+    (confidencePct !== null && confidencePct < 75);
 
-  const labels = PDF_LABELS[lang];
-  const uncertaintyRaw = String(decision.uncertainty_level || '').toLowerCase();
-  const uncertaintyText = sanitizePdfText(
-    decision.uncertainty_level_localized ||
-      (uncertaintyRaw === 'high'
-        ? labels.uncertaintyHigh
-        : uncertaintyRaw === 'moderate'
-        ? labels.uncertaintyModerate
-        : labels.uncertaintyLow)
+  const cropName = sanitizePdfText(
+    decision.crop_localized ||
+      bundle?.crop ||
+      decision.crop ||
+      localizeCropName(primaryPred.crop, lang)
   );
 
-  const reportId =
-    safeResult.report_id ||
-    safeResult.diagnosis_id ||
-    safeResult.record_id ||
-    (safeResult.id !== undefined && safeResult.id !== null ? String(safeResult.id) : null);
+  const mappedDiseaseEn =
+    lang === 'en' && primaryPred.disease_name
+      ? DISEASE_NAMES_MAP?.en?.[primaryPred.disease_name]
+      : null;
+
+  const diseaseName = sanitizePdfText(
+    needsReupload
+      ? lang === 'kn'
+        ? 'ಸ್ಪಷ್ಟ ಎಲೆ ಫೋಟೋ ಅಗತ್ಯವಿದೆ'
+        : 'Clearer Leaf Photo Needed'
+      : mappedDiseaseEn ||
+          decision.disease_category_localized ||
+          bundle?.disease ||
+          decision.disease_category ||
+          localizeDiseaseName(primaryPred.disease_name, isHealthy, lang)
+  );
+
+  const candidateFarmerName = sanitizePdfText(
+    farmerNameOverride || safeResult.farmer_name || ''
+  );
 
   return {
-    bundle,
-    decision,
-    advisory,
-    multiComp,
-    perImageEvals,
-    primaryPrediction,
-    top5,
-    isHealthy,
+    farmerName: candidateFarmerName || null,
     cropName,
     diseaseName,
-    confidenceRaw,
-    confidencePct: normalizeConfidencePct(confidenceRaw),
-    confidenceFormatted: formatConfidencePercent(confidenceRaw),
-    uncertaintyRaw,
-    uncertaintyText,
-    imagesProcessed:
-      safeResult.images_processed || multiComp.total_images || perImageEvals.length || 0,
-    conclusionText: sanitizePdfText(
-      decision.final_conclusion_localized || bundle?.final_conclusion || decision.final_conclusion
+    isHealthy,
+    needsReupload,
+    isUncertain,
+    confidencePct,
+    confidenceText:
+      confidencePct !== null ? `${confidencePct.toFixed(1)}%` : lang === 'kn' ? 'ಲಭ್ಯವಿಲ್ಲ' : 'Not available',
+    advisory,
+    pathogenLabel: simplifyPathogenLabel(advisory.pathogen, lang),
+    symptoms: normalizeList(advisory.symptoms),
+    causesRaw: sanitizePdfText(advisory.causes_and_conditions || ''),
+    spreadText: sanitizePdfText(advisory.spread_and_transmission || ''),
+    managementSteps: normalizeList(advisory.cultural_management),
+    organicSteps: normalizeList(advisory.organic_biological_methods),
+    preventionSteps: normalizeList(advisory.preventative_measures),
+    kvkText: sanitizePdfText(advisory.expert_consultation_guidance || ''),
+    safetyNotice: sanitizePdfText(
+      advisory.safety_notice_localized || advisory.safety_notice || ''
     ),
-    reasoningText: sanitizePdfText(
-      decision.reasoning_localized || bundle?.reasoning || decision.reasoning
+    sourceInstitution: sanitizePdfText(
+      localizeSystemPhrasesInKannada(advisory.source_institution || '', lang)
     ),
-    recommendationText: sanitizePdfText(
-      decision.recommendation_localized || bundle?.recommendation || decision.recommendation
-    ),
-    reportId: reportId ? sanitizePdfText(reportId) : null,
   };
 }
 
-function localizeQualityStatus(status, labels) {
-  const s = String(status || '').toLowerCase();
-  if (s === 'enhanced') return labels.qualityEnhanced;
-  if (s === 'unusable') return labels.qualityUnusable;
-  return labels.qualityUsable;
-}
-
-function localizeAgreementStatus(status, labels) {
-  const s = String(status || '').toLowerCase();
-  if (s === 'strong_agreement') return labels.agreementStrong;
-  if (s === 'partial_agreement') return labels.agreementPartial;
-  if (s === 'conflict_detected' || s === 'disagreement') return labels.agreementConflict;
-  return labels.agreementBaseline;
-}
-
-function localizeDecisionType(decisionCode, labels) {
-  if (decisionCode === 'request_another_image') return labels.decisionReupload;
-  if (decisionCode === 'uncertain_result') return labels.decisionUncertain;
-  return labels.decisionConclusive;
-}
-
-function buildBotanicalEmblemSvg() {
-  return `<svg width="58" height="58" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="32" cy="32" r="30" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"/>
-    <path d="M18 44 C18 24, 34 15, 48 16 C47 32, 39 46, 20 46 Z" fill="#15803d"/>
-    <path d="M20 45 C28 36, 36 27, 46 18" stroke="#dcfce7" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <circle cx="46" cy="18" r="3" fill="#0f766e"/>
-    <circle cx="29" cy="34" r="2.2" fill="#bbf7d0"/>
-    <circle cx="38" cy="26" r="2.2" fill="#bbf7d0"/>
+function buildLeafEmblemSvg() {
+  return `<svg width="46" height="46" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+    <rect x="2" y="2" width="60" height="60" rx="14" fill="#087A45" stroke="#A3E635" stroke-width="2.5"/>
+    <path d="M18 45 C18 24, 34 15, 48 16 C47 33, 38 46, 20 46 Z" fill="#A3E635"/>
+    <path d="M21 45 C29 36, 36 27, 45 19" stroke="#064E32" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    <circle cx="45" cy="19" r="3.2" fill="#FFFFFF"/>
   </svg>`;
 }
 
-function buildSectionBanner(title, subtitle, accentColor = PALETTE.primary, marginBottom = 10) {
+function buildConfidenceBarSvg(pct, isUncertain, isHealthy) {
+  const safePct = pct === null ? 0 : Math.max(2, Math.min(100, pct));
+  const fillCol = isUncertain ? '#D97706' : isHealthy ? '#16A34A' : '#087A45';
+  const fillW = Math.round((safePct / 100) * 240);
+  return `<svg width="240" height="11" viewBox="0 0 240 11" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0" y="0" width="240" height="11" rx="5.5" fill="#DCE9DF"/>
+    <rect x="0" y="0" width="${fillW}" height="11" rx="5.5" fill="${fillCol}"/>
+  </svg>`;
+}
+
+function buildPageBanner(badge, title, subtitle, accentColor = PALETTE.emerald) {
   return {
-    margin: [0, 0, 0, marginBottom],
+    margin: [0, 0, 0, 8],
     unbreakable: true,
     table: {
-      widths: [5, '*'],
+      widths: [6, '*'],
       body: [
         [
           { text: '', fillColor: accentColor, border: [false, false, false, false] },
           {
             stack: [
-              { text: title, style: 'sectionTitle', color: PALETTE.primaryDark },
+              {
+                text: badge,
+                fontSize: 7.4,
+                bold: true,
+                color: accentColor,
+                margin: [0, 0, 0, 1.5],
+              },
+              {
+                text: title,
+                fontSize: 14.8,
+                bold: true,
+                color: PALETTE.forest,
+                margin: [0, 0, 0, 1.5],
+              },
               subtitle
-                ? { text: subtitle, style: 'sectionSubtitle', margin: [0, 1.5, 0, 0] }
-                : { text: '', margin: [0, 0, 0, 0] },
+                ? { text: subtitle, fontSize: 8.8, color: PALETTE.textMuted }
+                : { text: '' },
             ],
-            fillColor: PALETTE.primarySoft,
-            margin: [10, 6, 10, 6],
+            fillColor: PALETTE.lightGreen,
+            margin: [11, 6, 11, 6],
             border: [false, false, false, false],
           },
         ],
@@ -699,962 +741,761 @@ function buildSectionBanner(title, subtitle, accentColor = PALETTE.primary, marg
   };
 }
 
-function buildSectionCard(
-  section,
-  lang,
-  accentColor = PALETTE.primary,
-  { compact = false, unbreakable = false } = {}
-) {
-  const bodySize = compact ? 9.3 : 9.8;
-  const bodyLineHeight = lang === 'kn' ? (compact ? 1.38 : 1.44) : (compact ? 1.24 : 1.3);
-  const itemGap = compact ? 2 : 3.5;
-
+function buildAdvisoryBox({
+  title,
+  paragraphs = [],
+  bullets = [],
+  ordered = [],
+  lang = 'en',
+  bg = PALETTE.white,
+  headerBg = PALETTE.softGreen,
+  accent = PALETTE.emerald,
+  border = PALETTE.borderLight,
+  compact = false,
+  unbreakable = true,
+}) {
+  const lh = lang === 'kn' ? (compact ? 1.32 : 1.42) : compact ? 1.24 : 1.32;
+  const fs = compact ? 9.0 : 9.7;
+  const itemGap = compact ? 2 : 3.8;
   const stack = [];
-  for (const block of section.blocks || []) {
-    if (block.type === 'paragraph') {
-      stack.push({
-        text: markdownToPdfTextRuns(block.text, { fontSize: bodySize, color: PALETTE.slateText }),
-        margin: [0, 0, 0, compact ? 3.5 : 5],
-        lineHeight: bodyLineHeight,
-      });
-    } else if (block.type === 'ordered-list' && Array.isArray(block.items) && block.items.length > 0) {
-      stack.push({
-        ol: block.items.map((item) => ({
-          text: markdownToPdfTextRuns(item, { fontSize: bodySize, color: PALETTE.slateText }),
-          margin: [0, 0, 0, itemGap],
-          lineHeight: bodyLineHeight,
-        })),
-        margin: [4, 1, 0, compact ? 2 : 4],
-      });
-    } else if (block.type === 'bullet-list' && Array.isArray(block.items) && block.items.length > 0) {
-      stack.push({
-        ul: block.items.map((item) => ({
-          text: markdownToPdfTextRuns(item, { fontSize: bodySize, color: PALETTE.slateText }),
-          margin: [0, 0, 0, itemGap],
-          lineHeight: bodyLineHeight,
-        })),
-        margin: [4, 1, 0, compact ? 2 : 4],
-      });
-    }
+
+  for (const p of paragraphs) {
+    if (!p) continue;
+    stack.push({
+      text: markdownToRuns(p, { fontSize: fs, color: PALETTE.textBody }, lang),
+      lineHeight: lh,
+      margin: [0, 0, 0, bullets.length || ordered.length ? 3 : 1.5],
+    });
+  }
+
+  if (ordered.length > 0) {
+    stack.push({
+      ol: ordered.map((item) => ({
+        text: markdownToRuns(item, { fontSize: fs, color: PALETTE.textBody }, lang),
+        lineHeight: lh,
+        margin: [0, 0, 0, itemGap],
+      })),
+      margin: [4, 1, 0, 1],
+    });
+  }
+
+  if (bullets.length > 0) {
+    stack.push({
+      ul: bullets.map((item) => ({
+        text: markdownToRuns(item, { fontSize: fs, color: PALETTE.textBody }, lang),
+        lineHeight: lh,
+        margin: [0, 0, 0, itemGap],
+      })),
+      margin: [4, 1, 0, 1],
+    });
   }
 
   if (stack.length === 0) return null;
 
-  const isWarning = section.key === 'safety_warning' || section.variant === 'warning';
-  const cardBg = isWarning ? PALETTE.warnBg : PALETTE.white;
-  const borderCol = isWarning ? PALETTE.warnBorder : PALETTE.border;
-  const headerBarColor = isWarning ? PALETTE.warnDark : accentColor;
-  const headerBg = isWarning ? '#fef3c7' : PALETTE.primarySoft;
-
   return {
-    margin: [0, 0, 0, compact ? 6.5 : 9],
+    margin: [0, 0, 0, compact ? 6.5 : 9.5],
     unbreakable,
     table: {
       widths: ['*'],
-      headerRows: 1,
       body: [
         [
           {
-            text: sanitizePdfText(section.title),
+            text: title,
             bold: true,
-            fontSize: compact ? 10.5 : 11.2,
-            color: headerBarColor,
+            fontSize: compact ? 10.0 : 10.9,
+            color: accent === PALETTE.warnDark ? PALETTE.warnDark : PALETTE.forest,
             fillColor: headerBg,
-            margin: compact ? [9, 4.5, 9, 4.5] : [10, 5.5, 10, 5.5],
+            margin: compact ? [10, 4.2, 10, 4.2] : [12, 6, 12, 6],
           },
         ],
         [
           {
             stack,
-            fillColor: cardBg,
-            margin: compact ? [9, 5.5, 9, 4.5] : [10, 7, 10, 5.5],
+            fillColor: bg,
+            margin: compact ? [10, 5.2, 10, 4.8] : [12, 7.5, 12, 7],
           },
         ],
       ],
     },
     layout: {
       hLineWidth: () => 0.75,
-      vLineWidth: (i) => (i === 0 ? 3 : 0.75),
-      hLineColor: () => borderCol,
-      vLineColor: (i) => (i === 0 ? headerBarColor : borderCol),
+      vLineWidth: (i) => (i === 0 ? 3.5 : 0.75),
+      hLineColor: () => border,
+      vLineColor: (i) => (i === 0 ? accent : border),
     },
   };
 }
 
-function buildCoverPage(state, labels, timestampStr) {
-  const coverRows = [];
-  if (state.reportId) {
-    coverRows.push([labels.metaReportId, state.reportId]);
+function buildPage1(state, labels, lang, timestampStr, leafThumbnails) {
+  const lh = lang === 'kn' ? 1.46 : 1.34;
+  const blocks = [];
+
+  // Forest-Green Branded Masthead
+  blocks.push({
+    margin: [0, 0, 0, 10],
+    table: {
+      widths: [56, '*'],
+      body: [
+        [
+          {
+            svg: buildLeafEmblemSvg(),
+            fillColor: PALETTE.forest,
+            margin: [13, 11, 0, 11],
+            border: [false, false, false, false],
+          },
+          {
+            stack: [
+              {
+                text: `${labels.brandName}  •  ${labels.brandTagline}`,
+                fontSize: 8.3,
+                bold: true,
+                color: PALETTE.lime,
+                margin: [0, 0, 0, 2],
+              },
+              {
+                text: labels.reportTitle,
+                fontSize: lang === 'kn' ? 13.8 : 14.2,
+                bold: true,
+                color: PALETTE.white,
+                lineHeight: 1.2,
+                margin: [0, 0, 0, 2.5],
+              },
+              {
+                text: labels.reportSubtitle,
+                fontSize: 8.4,
+                color: PALETTE.lightGreen,
+                lineHeight: 1.25,
+              },
+            ],
+            fillColor: PALETTE.forest,
+            margin: [6, 10, 14, 10],
+            border: [false, false, false, false],
+          },
+        ],
+      ],
+    },
+    layout: { defaultBorder: false },
+  });
+
+  // Key Farmer Diagnosis Facts Table (only honest available values)
+  const factRows = [];
+  if (state.farmerName) {
+    factRows.push([
+      { text: labels.fieldFarmerName, bold: true, color: PALETTE.textMuted, fontSize: 9.4 },
+      { text: state.farmerName, bold: true, color: PALETTE.textMain, fontSize: 10.2 },
+    ]);
   }
-  coverRows.push(
-    [labels.metaGeneratedAt, timestampStr],
-    [labels.metaLanguage, labels.languageValue],
-    [labels.metaArchitecture, labels.architectureValue],
+  factRows.push(
     [
-      labels.metaImagesCount,
-      `${state.imagesProcessed} ${state.imagesProcessed === 1 ? (labels === PDF_LABELS.kn ? 'ಚಿತ್ರ' : 'Image') : (labels === PDF_LABELS.kn ? 'ಚಿತ್ರಗಳು' : 'Images')}`,
+      { text: labels.fieldCropName, bold: true, color: PALETTE.textMuted, fontSize: 9.4 },
+      { text: state.cropName, bold: true, color: PALETTE.textMain, fontSize: 10.6 },
+    ],
+    [
+      { text: labels.fieldDisease, bold: true, color: PALETTE.textMuted, fontSize: 9.4 },
+      {
+        text: state.diseaseName,
+        bold: true,
+        color: state.isUncertain
+          ? PALETTE.warnDark
+          : state.isHealthy
+          ? PALETTE.green
+          : PALETTE.forest,
+        fontSize: 11.4,
+      },
+    ],
+    [
+      { text: labels.fieldConfidence, bold: true, color: PALETTE.textMuted, fontSize: 9.4 },
+      {
+        stack: [
+          {
+            columns: [
+              {
+                text: state.confidenceText,
+                bold: true,
+                fontSize: 11.4,
+                color: state.isUncertain ? PALETTE.warnDark : PALETTE.emerald,
+                width: 62,
+              },
+              {
+                svg: buildConfidenceBarSvg(
+                  state.confidencePct,
+                  state.isUncertain,
+                  state.isHealthy
+                ),
+                margin: [0, 3, 0, 0],
+                width: '*',
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    [
+      { text: labels.fieldDate, bold: true, color: PALETTE.textMuted, fontSize: 9.4 },
+      { text: timestampStr, color: PALETTE.textMain, fontSize: 9.8 },
     ]
   );
 
-  return [
-    {
-      canvas: [
-        { type: 'rect', x: 0, y: 0, w: 511, h: 10, color: PALETTE.primaryDark },
-        { type: 'rect', x: 0, y: 12, w: 511, h: 3, color: PALETTE.teal },
-      ],
-      margin: [0, 0, 0, 26],
+  blocks.push({
+    margin: [0, 0, 0, 9],
+    unbreakable: true,
+    table: {
+      widths: [168, '*'],
+      body: factRows,
     },
-    {
-      columns: [
-        { svg: buildBotanicalEmblemSvg(), width: 64 },
-        {
-          width: '*',
-          margin: [14, 2, 0, 0],
-          stack: [
-            {
-              text: labels.projectIdLabel,
-              bold: true,
-              fontSize: 10.5,
-              color: PALETTE.teal,
-              margin: [0, 0, 0, 4],
-            },
-            {
-              text: labels.systemName,
-              bold: true,
-              fontSize: 13.5,
-              color: PALETTE.slateDark,
-              lineHeight: 1.3,
-            },
-          ],
-        },
-      ],
-      margin: [0, 0, 0, 28],
+    layout: {
+      fillColor: (rowIdx) => (rowIdx % 2 === 0 ? PALETTE.softGreen : PALETTE.white),
+      hLineWidth: () => 0.75,
+      vLineWidth: (colIdx) => (colIdx === 0 ? 3.5 : 0.75),
+      hLineColor: () => PALETTE.borderLight,
+      vLineColor: (colIdx) => (colIdx === 0 ? PALETTE.emerald : PALETTE.borderLight),
+      paddingLeft: () => 11,
+      paddingRight: () => 11,
+      paddingTop: () => 5.5,
+      paddingBottom: () => 5.5,
     },
-    {
+  });
+
+  // Prominent Uncertainty / Expert Confirmation Callout (honest handling)
+  if (state.isUncertain || state.needsReupload) {
+    blocks.push({
+      margin: [0, 0, 0, 9],
+      unbreakable: true,
       table: {
         widths: ['*'],
         body: [
           [
             {
-              fillColor: PALETTE.primarySoft,
-              margin: [22, 26, 22, 26],
               stack: [
                 {
-                  text: labels.reportTitle,
+                  text: labels.uncertainWarningTitle,
                   bold: true,
-                  fontSize: 22,
-                  color: PALETTE.primaryDark,
-                  lineHeight: 1.32,
-                  margin: [0, 0, 0, 10],
+                  fontSize: 9.8,
+                  color: PALETTE.warnDark,
+                  margin: [0, 0, 0, 2],
                 },
                 {
-                  text: labels.coverTagline,
-                  fontSize: 11,
-                  color: PALETTE.slateMuted,
-                  lineHeight: 1.4,
-                  margin: [0, 0, 0, 18],
-                },
-                {
-                  canvas: [
-                    { type: 'line', x1: 0, y1: 0, x2: 465, y2: 0, lineWidth: 1, lineColor: PALETTE.primary },
-                  ],
-                  margin: [0, 0, 0, 16],
-                },
-                {
-                  columns: [
-                    {
-                      width: '*',
-                      stack: [
-                        { text: labels.fieldCrop, fontSize: 9, color: PALETTE.slateMuted },
-                        {
-                          text: state.cropName,
-                          bold: true,
-                          fontSize: 14,
-                          color: PALETTE.slateDark,
-                          margin: [0, 2, 0, 0],
-                        },
-                      ],
-                    },
-                    {
-                      width: '*',
-                      stack: [
-                        { text: labels.fieldDisease, fontSize: 9, color: PALETTE.slateMuted },
-                        {
-                          text: state.diseaseName,
-                          bold: true,
-                          fontSize: 14,
-                          color: state.isHealthy ? PALETTE.primary : PALETTE.dangerDark,
-                          margin: [0, 2, 0, 0],
-                        },
-                      ],
-                    },
-                    {
-                      width: 'auto',
-                      stack: [
-                        { text: labels.fieldConfidence, fontSize: 9, color: PALETTE.slateMuted },
-                        {
-                          text: state.confidenceFormatted,
-                          bold: true,
-                          fontSize: 14,
-                          color: PALETTE.teal,
-                          margin: [0, 2, 0, 0],
-                        },
-                      ],
-                    },
-                  ],
+                  text: state.needsReupload
+                    ? labels.reuploadWarningBody
+                    : labels.uncertainWarningBody,
+                  fontSize: 9.2,
+                  color: PALETTE.warnDark,
+                  lineHeight: lh,
                 },
               ],
+              fillColor: PALETTE.warnBg,
+              margin: [11, 6.5, 11, 6.5],
             },
           ],
         ],
       },
       layout: {
         hLineWidth: () => 1,
-        vLineWidth: (i) => (i === 0 ? 5 : 1),
-        hLineColor: () => '#bbf7d0',
-        vLineColor: (i) => (i === 0 ? PALETTE.primaryDark : '#bbf7d0'),
+        vLineWidth: (i) => (i === 0 ? 4 : 1),
+        hLineColor: () => PALETTE.warnBorder,
+        vLineColor: () => PALETTE.warnBorder,
       },
-      margin: [0, 0, 0, 28],
-    },
-    {
-      table: {
-        widths: ['38%', '62%'],
-        body: coverRows.map(([k, v], idx) => [
-          {
-            text: k,
-            bold: true,
-            fontSize: 10,
-            color: PALETTE.slateMuted,
-            fillColor: idx % 2 === 0 ? PALETTE.stripe : PALETTE.white,
-            margin: [10, 8, 10, 8],
-          },
-          {
-            text: v,
-            bold: true,
-            fontSize: 10,
-            color: PALETTE.slateDark,
-            fillColor: idx % 2 === 0 ? PALETTE.stripe : PALETTE.white,
-            margin: [10, 8, 10, 8],
-          },
-        ]),
-      },
-      layout: {
-        hLineWidth: () => 0.6,
-        vLineWidth: () => 0.6,
-        hLineColor: () => PALETTE.border,
-        vLineColor: () => PALETTE.border,
-      },
-      margin: [0, 0, 0, 36],
-    },
-    {
+    });
+  }
+
+  // Uploaded Plant Photograph(s)
+  if (leafThumbnails.length > 0) {
+    const photos = leafThumbnails.slice(0, 3);
+    const isSingle = photos.length === 1;
+    const imgColWidth = isSingle ? 250 : photos.length === 2 ? 220 : 152;
+    const imgMaxH = state.isUncertain || state.needsReupload ? (isSingle ? 150 : 122) : isSingle ? 185 : 138;
+
+    blocks.push({
+      text: isSingle ? labels.photoHeadingSingle : labels.photoHeadingMulti,
+      bold: true,
+      fontSize: 10.2,
+      color: PALETTE.forest,
+      margin: [0, 1, 0, 4.5],
+    });
+
+    blocks.push({
+      margin: [0, 0, 0, 9],
+      unbreakable: true,
       table: {
         widths: ['*'],
         body: [
           [
             {
-              text: labels.coverFooterNote,
-              fontSize: 9.2,
-              color: PALETTE.slateMuted,
-              lineHeight: 1.4,
-              fillColor: PALETTE.tealSoft,
-              margin: [12, 10, 12, 10],
-            },
-          ],
-        ],
-      },
-      layout: {
-        hLineWidth: () => 0.75,
-        vLineWidth: () => 0.75,
-        hLineColor: () => '#99f6e4',
-        vLineColor: () => '#99f6e4',
-      },
-    },
-  ];
-}
-
-function buildDiagnosisSummaryPage(state, labels, lang, leafThumbnails) {
-  const statusDisplay = state.isHealthy ? labels.statusHealthy : labels.statusDiseased;
-  const decisionStage = localizeDecisionType(state.decision.decision, labels);
-  const confBarWidth = state.confidencePct !== null ? Math.round((state.confidencePct / 100) * 180) : 0;
-
-  const content = [
-    { ...buildSectionBanner(labels.sec1Banner, labels.sec1Subtitle), pageBreak: 'before' },
-    {
-      unbreakable: true,
-      margin: [0, 0, 0, 14],
-      table: {
-        widths: ['36%', '64%'],
-        body: [
-          [
-            { text: labels.fieldCrop, bold: true, color: PALETTE.slateMuted, fillColor: PALETTE.stripe, margin: [10, 7, 10, 7] },
-            { text: state.cropName, bold: true, fontSize: 11.5, color: PALETTE.slateDark, margin: [10, 7, 10, 7] },
-          ],
-          [
-            { text: labels.fieldDisease, bold: true, color: PALETTE.slateMuted, fillColor: PALETTE.stripe, margin: [10, 7, 10, 7] },
-            {
-              text: state.diseaseName,
-              bold: true,
-              fontSize: 11.5,
-              color: state.isHealthy ? PALETTE.primary : PALETTE.dangerDark,
-              margin: [10, 7, 10, 7],
-            },
-          ],
-          [
-            { text: labels.fieldConfidence, bold: true, color: PALETTE.slateMuted, fillColor: PALETTE.stripe, margin: [10, 7, 10, 7] },
-            {
-              margin: [10, 7, 10, 7],
-              stack: [
-                {
-                  text: state.confidenceFormatted,
-                  bold: true,
-                  fontSize: 11.5,
-                  color: PALETTE.teal,
-                  margin: [0, 0, 0, 4],
-                },
-                {
-                  canvas: [
-                    { type: 'rect', x: 0, y: 0, w: 180, h: 6, r: 3, color: PALETTE.borderSoft },
-                    {
-                      type: 'rect',
-                      x: 0,
-                      y: 0,
-                      w: Math.max(2, confBarWidth),
-                      h: 6,
-                      r: 3,
-                      color: state.isHealthy ? PALETTE.primary : PALETTE.teal,
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-          [
-            { text: labels.fieldPredictionStatus, bold: true, color: PALETTE.slateMuted, fillColor: PALETTE.stripe, margin: [10, 7, 10, 7] },
-            {
-              text: `${statusDisplay} (${decisionStage})`,
-              bold: true,
-              color: state.isHealthy ? PALETTE.primaryDark : PALETTE.dangerDark,
-              margin: [10, 7, 10, 7],
-            },
-          ],
-          [
-            { text: labels.fieldUncertainty, bold: true, color: PALETTE.slateMuted, fillColor: PALETTE.stripe, margin: [10, 7, 10, 7] },
-            { text: state.uncertaintyText, bold: true, color: PALETTE.slateText, margin: [10, 7, 10, 7] },
-          ],
-          [
-            { text: labels.fieldImageCount, bold: true, color: PALETTE.slateMuted, fillColor: PALETTE.stripe, margin: [10, 7, 10, 7] },
-            { text: String(state.imagesProcessed), bold: true, color: PALETTE.slateDark, margin: [10, 7, 10, 7] },
-          ],
-        ],
-      },
-      layout: {
-        hLineWidth: () => 0.7,
-        vLineWidth: () => 0.7,
-        hLineColor: () => PALETTE.border,
-        vLineColor: () => PALETTE.border,
-      },
-    },
-  ];
-
-  // Diagnosis Summary & Rationale Panel (only render lines with actual data)
-  const summaryStack = [];
-  if (state.conclusionText) {
-    summaryStack.push({
-      text: [
-        { text: `${labels.conclusionLabel}: `, bold: true, color: PALETTE.primaryDark },
-        { text: state.conclusionText, color: PALETTE.slateText },
-      ],
-      margin: [0, 0, 0, 6],
-    });
-  }
-  if (state.reasoningText) {
-    summaryStack.push({
-      text: [
-        { text: `${labels.rationaleLabel}: `, bold: true, color: PALETTE.primaryDark },
-        { text: state.reasoningText, color: PALETTE.slateText },
-      ],
-      margin: [0, 0, 0, 6],
-    });
-  }
-  if (state.recommendationText) {
-    summaryStack.push({
-      text: [
-        { text: `${labels.recommendationLabel}: `, bold: true, color: PALETTE.teal },
-        { text: state.recommendationText, color: PALETTE.slateText },
-      ],
-    });
-  }
-
-  if (summaryStack.length > 0) {
-    content.push({
-      unbreakable: true,
-      margin: [0, 0, 0, 14],
-      table: {
-        widths: ['*'],
-        body: [
-          [
-            {
-              text: labels.diagnosisSummaryHeading,
-              bold: true,
-              fontSize: 11,
-              color: PALETTE.white,
-              fillColor: PALETTE.primaryDark,
-              margin: [10, 6, 10, 6],
-            },
-          ],
-          [
-            {
-              stack: summaryStack,
-              fillColor: PALETTE.primarySoft,
-              margin: [10, 8, 10, 8],
-              lineHeight: lang === 'kn' ? 1.48 : 1.35,
-            },
-          ],
-        ],
-      },
-      layout: {
-        hLineWidth: () => 0.75,
-        vLineWidth: () => 0.75,
-        hLineColor: () => '#bbf7d0',
-        vLineColor: () => '#bbf7d0',
-      },
-    });
-  }
-
-  // Leaf Photo Thumbnails (only when actual image data exists)
-  const validThumbs = Array.isArray(leafThumbnails)
-    ? leafThumbnails.filter((item) => item && item.dataUrl)
-    : [];
-
-  if (validThumbs.length > 0) {
-    const thumbCells = validThumbs.slice(0, 3).map((thumb, idx) => {
-      const evalEntry = state.perImageEvals[idx]?.quality;
-      const qualText = evalEntry ? localizeQualityStatus(evalEntry.status, labels) : '';
-      return {
-        stack: [
-          {
-            image: thumb.dataUrl,
-            fit: [148, 108],
-            alignment: 'center',
-            margin: [0, 0, 0, 5],
-          },
-          {
-            text: `${labels.thumbnailCaptionPrefix} ${idx + 1}`,
-            bold: true,
-            fontSize: 9.2,
-            alignment: 'center',
-            color: PALETTE.slateDark,
-          },
-          qualText
-            ? {
-                text: qualText,
-                fontSize: 8.5,
+              columns: photos.map((thumb, idx) => ({
+                stack: [
+                  {
+                    image: thumb.dataUrl,
+                    fit: [imgColWidth, imgMaxH],
+                    alignment: 'center',
+                  },
+                  {
+                    text: `${labels.photoCaptionPrefix} ${idx + 1}`,
+                    fontSize: 8.2,
+                    color: PALETTE.textMuted,
+                    alignment: 'center',
+                    margin: [0, 4, 0, 0],
+                  },
+                ],
+                width: '*',
                 alignment: 'center',
-                color: PALETTE.primary,
-                margin: [0, 1, 0, 0],
-              }
-            : { text: '' },
+              })),
+              columnGap: 10,
+              fillColor: PALETTE.white,
+              margin: [10, 8, 10, 7],
+            },
+          ],
         ],
-        fillColor: PALETTE.stripe,
-        margin: [6, 8, 6, 8],
-      };
-    });
-
-    while (thumbCells.length < 3) {
-      thumbCells.push({ text: '', border: [false, false, false, false] });
-    }
-
-    content.push({
-      unbreakable: true,
-      margin: [0, 2, 0, 6],
-      stack: [
-        {
-          text: labels.thumbnailsHeading,
-          bold: true,
-          fontSize: 11,
-          color: PALETTE.primaryDark,
-          margin: [0, 0, 0, 6],
-        },
-        {
-          table: {
-            widths: ['*', '*', '*'],
-            body: [thumbCells],
-          },
-          layout: {
-            hLineWidth: () => 0.6,
-            vLineWidth: () => 0.6,
-            hLineColor: () => PALETTE.borderSoft,
-            vLineColor: () => PALETTE.borderSoft,
-          },
-        },
-      ],
-    });
-  }
-
-  return content;
-}
-
-function formatImageQualityDetails(perImageEvals, labels) {
-  if (!perImageEvals || perImageEvals.length === 0) return labels.notReported;
-  return perImageEvals
-    .map((ev, idx) => {
-      const q = ev.quality || {};
-      const m = q.metrics || {};
-      const parts = [];
-      const blur = m.blur_score ?? m.blur_variance;
-      if (typeof blur === 'number') parts.push(`${labels.metricBlur}: ${blur.toFixed(1)}`);
-      if (typeof m.brightness === 'number') parts.push(`${labels.metricBrightness}: ${m.brightness.toFixed(1)}`);
-      if (typeof m.contrast === 'number') parts.push(`${labels.metricContrast}: ${m.contrast.toFixed(1)}`);
-      if (Array.isArray(m.resolution) && m.resolution.length === 2) {
-        parts.push(`${labels.metricResolution}: ${m.resolution[0]}x${m.resolution[1]}`);
-      }
-      const prefix = perImageEvals.length > 1 ? `${labels.metricImage} ${idx + 1} — ` : '';
-      return `${prefix}${parts.join(' | ') || labels.notReported}`;
-    })
-    .join('\n');
-}
-
-function formatFeatureDetails(perImageEvals, labels) {
-  if (!perImageEvals || perImageEvals.length === 0) return labels.notReported;
-  return perImageEvals
-    .map((ev, idx) => {
-      const f = ev.features || {};
-      const c = f.color_statistics || {};
-      const tex = f.texture_statistics || {};
-      const parts = [];
-      if (typeof f.leaf_coverage_ratio === 'number') {
-        parts.push(`${labels.metricCoverage}: ${(f.leaf_coverage_ratio * 100).toFixed(1)}%`);
-      }
-      if (typeof f.estimated_lesion_area_pct === 'number') {
-        parts.push(`${labels.metricLesion}: ${f.estimated_lesion_area_pct.toFixed(1)}%`);
-      }
-      if (typeof f.healthy_tissue_pct === 'number') {
-        parts.push(`${labels.metricHealthy}: ${f.healthy_tissue_pct.toFixed(1)}%`);
-      }
-      if (typeof c.chlorosis_index === 'number') {
-        parts.push(`${labels.metricChlorosis}: ${c.chlorosis_index.toFixed(2)}`);
-      }
-      const texContrast = tex.contrast_energy ?? tex.contrast;
-      if (typeof texContrast === 'number') {
-        parts.push(`${labels.metricTexContrast}: ${texContrast.toFixed(2)}`);
-      }
-      if (typeof tex.homogeneity === 'number') {
-        parts.push(`${labels.metricTexHomog}: ${tex.homogeneity.toFixed(2)}`);
-      }
-      const prefix = perImageEvals.length > 1 ? `${labels.metricImage} ${idx + 1} — ` : '';
-      return `${prefix}${parts.join(' | ') || labels.notReported}`;
-    })
-    .join('\n');
-}
-
-function buildSevenComponentPage(state, labels, lang, advisorySections) {
-  const { perImageEvals, multiComp, primaryPrediction, decision, advisory } = state;
-
-  // Component 1 status (deduplicate identical statuses across images)
-  const c1Status =
-    perImageEvals.length > 0
-      ? [...new Set(perImageEvals.map((e) => localizeQualityStatus(e.quality?.status, labels)))].join(', ')
-      : labels.notReported;
-
-  // Component 2 status
-  const c2Status =
-    perImageEvals.some((e) => e.features) ? labels.featureAnalyzed : labels.notReported;
-
-  // Component 3 details
-  const c3Status = primaryPrediction.weights_loaded
-    ? labels.modelWeightsLoaded
-    : primaryPrediction.predicted_class
-    ? labels.modelWeightsFallback
-    : labels.notReported;
-
-  const formatPredLabel = (p) => {
-    const pvLabel = p.plantvillage_label || p.class_name;
-    const isPrimary = pvLabel && decision.plantvillage_label && pvLabel === decision.plantvillage_label;
-    const c = isPrimary ? state.cropName : localizeCropName(p.crop, lang);
-    const d = isPrimary
-      ? state.diseaseName
-      : localizeDiseaseName(p.disease_name, p.is_healthy, lang);
-    return `${c} - ${d} (${formatConfidencePercent(p.confidence)})`;
-  };
-
-  let c3Details = labels.notReported;
-  if (perImageEvals.length > 0 && primaryPrediction.confidence !== undefined) {
-    const topStr = `${labels.metricTopPred}: ${formatPredLabel(primaryPrediction)}`;
-    if (perImageEvals.length > 1) {
-      const perLines = perImageEvals.map((e, i) => `${labels.metricImage} ${i + 1}: ${formatPredLabel(e.prediction || {})}`);
-      c3Details = `${topStr}\n${perLines.join(' | ')}`;
-    } else {
-      c3Details = topStr;
-    }
-  }
-
-  // Component 4 details
-  const c4Status = multiComp.status
-    ? localizeAgreementStatus(multiComp.status, labels)
-    : labels.notReported;
-
-  const c4Parts = [];
-  if (multiComp.agreement_ratio !== undefined) {
-    c4Parts.push(`${labels.metricAgreementRatio}: ${(multiComp.agreement_ratio * 100).toFixed(1)}%`);
-  }
-  if (multiComp.mean_confidence !== undefined) {
-    c4Parts.push(`${labels.metricMeanConf}: ${formatConfidencePercent(multiComp.mean_confidence)}`);
-  }
-  if (typeof multiComp.confidence_variance === 'number') {
-    c4Parts.push(`${labels.metricVariance}: ${multiComp.confidence_variance.toFixed(4)}`);
-  }
-  if (lang === 'en' && multiComp.summary) {
-    c4Parts.push(sanitizePdfText(multiComp.summary).replace(/([A-Za-z])_([A-Za-z])/g, '$1 $2'));
-  }
-  const c4Details = c4Parts.length > 0 ? c4Parts.join(' | ') : labels.notReported;
-
-  // Component 5 details
-  const c5Status = decision.decision
-    ? `${localizeDecisionType(decision.decision, labels)} (${state.uncertaintyText})`
-    : labels.notReported;
-  const c5Details = [state.conclusionText, state.reasoningText].filter(Boolean).join(' ') || labels.notReported;
-
-  // Component 6 details
-  const c6Status = advisory && Object.keys(advisory).length > 0
-    ? state.isHealthy
-      ? labels.advisoryHealthy
-      : labels.advisoryMatched
-    : labels.notReported;
-  const c6Parts = [];
-  if (advisory.pathogen) {
-    c6Parts.push(`${labels.metricPathogen}: ${sanitizePdfText(advisory.pathogen)}`);
-  }
-  if (advisory.source_institution) {
-    c6Parts.push(`${labels.metricSource}: ${sanitizePdfText(advisory.source_institution)}`);
-  }
-  if (advisorySections.length > 0) {
-    c6Parts.push(`${labels.metricSectionsCount}: ${advisorySections.length}`);
-  }
-  const c6Details = c6Parts.length > 0 ? c6Parts.join(' | ') : labels.notReported;
-
-  // Component 7 details
-  const c7Status = labels.translationActive;
-  const c7Details = `${labels.metaLanguage}: ${labels.languageValue}`;
-
-  const rows = [
-    ['1', labels.components.c1Name, c1Status, formatImageQualityDetails(perImageEvals, labels)],
-    ['2', labels.components.c2Name, c2Status, formatFeatureDetails(perImageEvals, labels)],
-    ['3', labels.components.c3Name, c3Status, c3Details],
-    ['4', labels.components.c4Name, c4Status, c4Details],
-    ['5', labels.components.c5Name, c5Status, c5Details],
-    ['6', labels.components.c6Name, c6Status, c6Details],
-    ['7', labels.components.c7Name, c7Status, c7Details],
-  ];
-
-  const tableBody = [
-    [
-      { text: labels.colNo, bold: true, fontSize: 8.6, color: PALETTE.white, fillColor: PALETTE.primaryDark, alignment: 'center', margin: [3, 4, 3, 4] },
-      { text: labels.colComponent, bold: true, fontSize: 8.6, color: PALETTE.white, fillColor: PALETTE.primaryDark, margin: [5, 4, 5, 4] },
-      { text: labels.colStatus, bold: true, fontSize: 8.6, color: PALETTE.white, fillColor: PALETTE.primaryDark, margin: [5, 4, 5, 4] },
-      { text: labels.colDetails, bold: true, fontSize: 8.6, color: PALETTE.white, fillColor: PALETTE.primaryDark, margin: [5, 4, 5, 4] },
-    ],
-    ...rows.map((r, idx) => {
-      const bg = idx % 2 === 1 ? PALETTE.stripe : PALETTE.white;
-      return [
-        { text: r[0], bold: true, fontSize: 8.3, alignment: 'center', color: PALETTE.primaryDark, fillColor: bg, margin: [3, 3, 3, 3] },
-        { text: r[1], bold: true, fontSize: 8.3, color: PALETTE.slateDark, fillColor: bg, margin: [4, 3, 4, 3] },
-        { text: r[2], bold: true, fontSize: 8.0, color: PALETTE.teal, fillColor: bg, margin: [4, 3, 4, 3] },
-        { text: r[3], fontSize: 8.0, color: PALETTE.slateText, fillColor: bg, lineHeight: lang === 'kn' ? 1.2 : 1.18, margin: [4, 3, 4, 3] },
-      ];
-    }),
-  ];
-
-  const content = [
-    { ...buildSectionBanner(labels.sec2Banner, labels.sec2Subtitle, PALETTE.teal, 6), pageBreak: 'before' },
-    {
-      margin: [0, 0, 0, 7],
-      table: {
-        headerRows: 1,
-        dontBreakRows: true,
-        widths: [20, 108, 94, '*'],
-        body: tableBody,
       },
       layout: {
-        hLineWidth: () => 0.65,
-        vLineWidth: () => 0.65,
-        hLineColor: () => PALETTE.border,
-        vLineColor: () => PALETTE.border,
+        hLineWidth: () => 0.85,
+        vLineWidth: () => 0.85,
+        hLineColor: () => PALETTE.borderLight,
+        vLineColor: () => PALETTE.borderLight,
       },
-    },
-  ];
-
-  // Top-5 Probability Table if available
-  if (state.top5.length > 0) {
-    const top5Body = [
-      [
-        { text: labels.colRank, bold: true, fontSize: 8.4, color: PALETTE.white, fillColor: PALETTE.teal, alignment: 'center', margin: [4, 3.5, 4, 3.5] },
-        { text: labels.colCandidate, bold: true, fontSize: 8.4, color: PALETTE.white, fillColor: PALETTE.teal, margin: [6, 3.5, 6, 3.5] },
-        { text: labels.colProbability, bold: true, fontSize: 8.4, color: PALETTE.white, fillColor: PALETTE.teal, alignment: 'right', margin: [6, 3.5, 8, 3.5] },
-      ],
-      ...state.top5.slice(0, 5).map((cand, idx) => {
-        const pct = normalizeConfidencePct(cand.confidence ?? 0) ?? 0;
-        const pvCand = cand.plantvillage_label || cand.class_name;
-        const isPrimary = pvCand && decision.plantvillage_label && pvCand === decision.plantvillage_label;
-        const cName = isPrimary ? state.cropName : localizeCropName(cand.crop, lang);
-        const dName = isPrimary
-          ? state.diseaseName
-          : localizeDiseaseName(cand.disease_name, cand.is_healthy, lang);
-        const bg = idx === 0 ? PALETTE.primarySoft : idx % 2 === 1 ? PALETTE.stripe : PALETTE.white;
-        return [
-          { text: String(idx + 1), bold: idx === 0, fontSize: 8.2, alignment: 'center', color: PALETTE.slateDark, fillColor: bg, margin: [4, 2.5, 4, 2.5] },
-          { text: `${cName} — ${dName}`, bold: idx === 0, fontSize: 8.2, color: PALETTE.slateDark, fillColor: bg, margin: [6, 2.5, 6, 2.5] },
-          { text: `${pct.toFixed(2)}%`, bold: idx === 0, fontSize: 8.2, color: idx === 0 ? PALETTE.primaryDark : PALETTE.slateMuted, alignment: 'right', fillColor: bg, margin: [6, 2.5, 8, 2.5] },
-        ];
-      }),
-    ];
-
-    content.push({
-      unbreakable: true,
-      stack: [
-        {
-          text: labels.top5Heading,
-          bold: true,
-          fontSize: 9.6,
-          color: PALETTE.teal,
-          margin: [0, 0, 0, 3],
-        },
-        {
-          table: {
-            headerRows: 1,
-            widths: [32, '*', 76],
-            body: top5Body,
-          },
-          layout: {
-            hLineWidth: () => 0.6,
-            vLineWidth: () => 0.6,
-            hLineColor: () => PALETTE.border,
-            vLineColor: () => PALETTE.border,
-          },
-        },
-      ],
     });
   }
 
-  return content;
+  // Plain-Language Diagnosis Summary
+  const summaryTemplate = state.needsReupload
+    ? labels.summaryReuploadTpl
+    : state.isHealthy
+    ? labels.summaryHealthyTpl
+    : state.isUncertain
+    ? labels.summaryDiseaseLowTpl
+    : labels.summaryDiseaseHighTpl;
+
+  const summarySentence = summaryTemplate
+    .replace('{crop}', state.cropName)
+    .replace('{disease}', state.diseaseName)
+    .replace('{conf}', state.confidenceText)
+    .replace('{date}', timestampStr);
+
+  const summaryCard = buildAdvisoryBox({
+    title: labels.summaryHeading,
+    paragraphs: [summarySentence],
+    lang,
+    bg: state.isHealthy ? PALETTE.lightGreen : PALETTE.white,
+    headerBg: PALETTE.lightGreen,
+    accent: PALETTE.forest,
+    border: PALETTE.borderGreen,
+    compact: true,
+  });
+  if (summaryCard) blocks.push(summaryCard);
+
+  // What is inside pages 2–4 quick guide
+  blocks.push({
+    margin: [0, 2, 0, 0],
+    unbreakable: true,
+    table: {
+      widths: ['*', '*', '*'],
+      body: [
+        labels.guideStripItems.map((txt) => ({
+          text: txt,
+          fontSize: 8.0,
+          color: PALETTE.textMain,
+          alignment: 'center',
+          fillColor: PALETTE.softGreen,
+          margin: [5, 5.5, 5, 5.5],
+        })),
+      ],
+    },
+    layout: {
+      hLineWidth: () => 0.6,
+      vLineWidth: () => 0.6,
+      hLineColor: () => PALETTE.borderLight,
+      vLineColor: () => PALETTE.borderLight,
+    },
+  });
+
+  return blocks;
 }
 
-function buildDiseaseInfoPage(advisorySections, labels, lang) {
-  const byKey = new Map(advisorySections.map((s) => [s.key, s]));
-  const orderedKeys = ['overview', 'causes_pathogen', 'symptoms', 'spread'];
-  const cards = orderedKeys
-    .map((key) => byKey.get(key))
-    .filter(Boolean)
-    .map((sec) => buildSectionCard(sec, lang, PALETTE.primary))
-    .filter(Boolean);
-
-  if (cards.length === 0) return [];
-
-  return [
-    { ...buildSectionBanner(labels.sec3Banner, labels.sec3Subtitle, PALETTE.primary), pageBreak: 'before' },
-    ...cards,
+function buildPage2(state, labels, lang) {
+  const blocks = [
+    {
+      ...buildPageBanner(
+        labels.page2Badge,
+        labels.page2Title,
+        labels.page2Subtitle,
+        PALETTE.emerald
+      ),
+      pageBreak: 'before',
+    },
   ];
-}
 
-function buildAgriculturalAdvisoryPage(advisorySections, state, labels, lang) {
-  const byKey = new Map(advisorySections.map((s) => [s.key, s]));
-  const orderedKeys = ['management', 'organic', 'prevention', 'general'];
-  const cards = orderedKeys
-    .map((key) => byKey.get(key))
-    .filter(Boolean)
-    .map((sec) => buildSectionCard(sec, lang, PALETTE.primary))
-    .filter(Boolean);
+  // Compact Crop & Condition Header Strip
+  const metaCols = [
+    {
+      stack: [
+        { text: labels.labelAffectedCrop, fontSize: 7.8, bold: true, color: PALETTE.textMuted },
+        { text: state.cropName, fontSize: 11.2, bold: true, color: PALETTE.forest, margin: [0, 1.5, 0, 0] },
+      ],
+      width: '28%',
+    },
+    {
+      stack: [
+        { text: labels.labelConditionName, fontSize: 7.8, bold: true, color: PALETTE.textMuted },
+        { text: state.diseaseName, fontSize: 11.2, bold: true, color: PALETTE.emerald, margin: [0, 1.5, 0, 0] },
+      ],
+      width: state.pathogenLabel ? '34%' : '*',
+    },
+  ];
+  if (state.pathogenLabel) {
+    metaCols.push({
+      stack: [
+        { text: labels.labelMainCause, fontSize: 7.8, bold: true, color: PALETTE.textMuted },
+        { text: state.pathogenLabel, fontSize: 9.4, bold: true, color: PALETTE.textMain, margin: [0, 2, 0, 0] },
+      ],
+      width: '*',
+    });
+  }
 
-  // Add Practical Actions for Farmers highlighted card strictly from existing decision recommendation / actual actions
-  if (state.recommendationText) {
-    const practicalCard = buildSectionCard(
-      {
-        key: 'practical',
-        title: labels.practicalHeading,
-        variant: 'management',
-        blocks: [
+  blocks.push({
+    margin: [0, 0, 0, 12],
+    table: {
+      widths: ['*'],
+      body: [
+        [
           {
-            type: 'paragraph',
-            text: `**${labels.practicalTitle}:** ${state.recommendationText}`,
+            columns: metaCols,
+            columnGap: 10,
+            fillColor: PALETTE.softGreen,
+            margin: [12, 9, 12, 9],
           },
         ],
-      },
-      lang,
-      PALETTE.teal
+      ],
+    },
+    layout: {
+      hLineWidth: () => 0.75,
+      vLineWidth: () => 0.75,
+      hLineColor: () => PALETTE.borderGreen,
+      vLineColor: () => PALETTE.borderGreen,
+    },
+  });
+
+  if (state.isHealthy) {
+    blocks.push(
+      buildAdvisoryBox({
+        title: labels.healthyInfoTitle,
+        paragraphs: [labels.healthyInfoBody],
+        lang,
+        headerBg: PALETTE.lightGreen,
+        bg: PALETTE.white,
+        accent: PALETTE.green,
+      })
     );
-    if (practicalCard) cards.push(practicalCard);
   }
 
-  if (cards.length === 0) return [];
+  if (state.symptoms.length > 0) {
+    blocks.push(
+      buildAdvisoryBox({
+        title: labels.symptomsHeading,
+        bullets: state.symptoms,
+        lang,
+        headerBg: PALETTE.lightGreen,
+        bg: PALETTE.white,
+        accent: PALETTE.emerald,
+      })
+    );
+  }
 
-  return [
-    { ...buildSectionBanner(labels.sec4Banner, labels.sec4Subtitle, PALETTE.primaryDark), pageBreak: 'before' },
-    ...cards,
-  ];
+  const { causes, conditions } = splitCausesAndConditions(state.causesRaw, lang);
+
+  if (causes.length > 0) {
+    blocks.push(
+      buildAdvisoryBox({
+        title: labels.causesHeading,
+        paragraphs: causes,
+        lang,
+        headerBg: PALETTE.softGreen,
+        bg: PALETTE.white,
+        accent: PALETTE.forest,
+      })
+    );
+  }
+
+  blocks.push(
+    buildAdvisoryBox({
+      title: labels.conditionsHeading,
+      bullets: conditions.length > 0 ? conditions : labels.conditionsFallback,
+      lang,
+      headerBg: PALETTE.lightGreen,
+      bg: PALETTE.white,
+      accent: PALETTE.emerald,
+    })
+  );
+
+  blocks.push(
+    buildAdvisoryBox({
+      title: labels.spreadHeading,
+      paragraphs: [state.spreadText || labels.spreadFallback],
+      lang,
+      headerBg: PALETTE.softGreen,
+      bg: PALETTE.white,
+      accent: PALETTE.forest,
+    })
+  );
+
+  return blocks.filter(Boolean);
 }
 
-function buildExpertAndSafetyPage(advisorySections, state, labels, lang) {
-  const byKey = new Map(advisorySections.map((s) => [s.key, s]));
-  const blocks = [];
-
-  // 1. KVK Expert Guidance from AdvisoryAgent
-  const kvkSection = byKey.get('kvk');
-  if (kvkSection) {
-    const kvkCard = buildSectionCard(kvkSection, lang, PALETTE.teal, { compact: true, unbreakable: true });
-    if (kvkCard) blocks.push(kvkCard);
-  }
-
-  // 2. When to contact an agricultural expert
-  const contactItems = [];
-  if (state.uncertaintyRaw === 'high' || state.uncertaintyRaw === 'moderate' || state.decision.needs_reupload) {
-    contactItems.push(labels.whenToContactPoints.lowConfOrUncertain);
-  }
-  contactItems.push(
-    labels.whenToContactPoints.rapidSpread,
-    labels.whenToContactPoints.regulatedChemicals,
-    labels.whenToContactPoints.sampleTips
-  );
-
-  const whenCard = buildSectionCard(
+function buildPage3(state, labels, lang) {
+  const blocks = [
     {
-      key: 'when_contact',
-      title: labels.whenToContactHeading,
-      blocks: [{ type: 'ordered-list', items: contactItems }],
+      ...buildPageBanner(
+        labels.page3Badge,
+        labels.page3Title,
+        labels.page3Subtitle,
+        PALETTE.forest
+      ),
+      pageBreak: 'before',
     },
-    lang,
-    PALETTE.teal,
-    { compact: true, unbreakable: true }
-  );
-  if (whenCard) blocks.push(whenCard);
-
-  // 3. Important Safety Warnings (from AdvisoryAgent / Translation Layer)
-  const safetySection = byKey.get('safety_warning');
-  if (safetySection) {
-    const safetyCard = buildSectionCard(safetySection, lang, PALETTE.warnDark, { compact: true, unbreakable: true });
-    if (safetyCard) blocks.push(safetyCard);
-  }
-
-  // 4. Appropriate limitations of AI-based diagnosis
-  const limitationsCard = buildSectionCard(
-    {
-      key: 'limitations',
-      title: labels.aiLimitationsHeading,
-      blocks: [{ type: 'bullet-list', items: labels.aiLimitationsPoints }],
-    },
-    lang,
-    PALETTE.slateMuted,
-    { compact: true, unbreakable: true }
-  );
-  if (limitationsCard) blocks.push(limitationsCard);
-
-  // 5. Verified source attribution card when present
-  const { advisory } = state;
-  if (advisory.source_institution || advisory.source_title || advisory.date_accessed) {
-    const sourceLines = [];
-    if (advisory.source_institution) {
-      sourceLines.push(`**${labels.sourceOrgLabel}:** ${sanitizePdfText(advisory.source_institution)}`);
-    }
-    if (advisory.source_title) {
-      sourceLines.push(`**${labels.sourceDocLabel}:** ${sanitizePdfText(advisory.source_title)}`);
-    }
-    if (advisory.date_accessed) {
-      sourceLines.push(`**${labels.sourceDateLabel}:** ${sanitizePdfText(advisory.date_accessed)}`);
-    }
-    const sourceCard = buildSectionCard(
-      {
-        key: 'source_attr',
-        title: labels.sourceAttributionHeading,
-        blocks: [{ type: 'bullet-list', items: sourceLines }],
-      },
-      lang,
-      PALETTE.primaryDark,
-      { compact: true, unbreakable: true }
-    );
-    if (sourceCard) blocks.push(sourceCard);
-  }
-
-  if (blocks.length === 0) return [];
-
-  return [
-    { ...buildSectionBanner(labels.sec5Banner, labels.sec5Subtitle, PALETTE.warnDark, 7), pageBreak: 'before' },
-    ...blocks,
   ];
+
+  let immediateSteps = [];
+  let followUpMgmtSteps = [];
+  if (state.needsReupload) {
+    immediateSteps = labels.immediateUncertainSteps;
+    followUpMgmtSteps = state.managementSteps;
+  } else if (state.isHealthy) {
+    immediateSteps = labels.immediateHealthySteps;
+    followUpMgmtSteps = state.managementSteps;
+  } else if (state.managementSteps.length >= 2) {
+    immediateSteps = state.managementSteps.slice(0, 1);
+    followUpMgmtSteps = state.managementSteps.slice(1);
+  } else if (state.managementSteps.length === 1) {
+    immediateSteps = state.managementSteps;
+    followUpMgmtSteps = [];
+  } else {
+    immediateSteps = labels.immediateUncertainSteps;
+    followUpMgmtSteps = [];
+  }
+
+  blocks.push(
+    buildAdvisoryBox({
+      title: labels.immediateHeading,
+      ordered: immediateSteps,
+      lang,
+      headerBg: PALETTE.lightGreen,
+      bg: PALETTE.softGreen,
+      accent: PALETTE.forest,
+      border: PALETTE.borderGreen,
+      compact: true,
+    })
+  );
+
+  if (followUpMgmtSteps.length > 0) {
+    blocks.push(
+      buildAdvisoryBox({
+        title: labels.managementHeading,
+        ordered: followUpMgmtSteps,
+        lang,
+        headerBg: PALETTE.lightGreen,
+        bg: PALETTE.white,
+        accent: PALETTE.emerald,
+        compact: true,
+      })
+    );
+  } else if (state.managementSteps.length === 0) {
+    blocks.push(
+      buildAdvisoryBox({
+        title: labels.managementHeading,
+        paragraphs: [labels.manageNoExtraFallback],
+        lang,
+        headerBg: PALETTE.softGreen,
+        bg: PALETTE.white,
+        accent: PALETTE.emerald,
+        compact: true,
+      })
+    );
+  }
+
+  if (state.organicSteps.length > 0) {
+    blocks.push(
+      buildAdvisoryBox({
+        title: labels.organicHeading,
+        ordered: state.organicSteps,
+        lang,
+        headerBg: PALETTE.lightGreen,
+        bg: PALETTE.white,
+        accent: PALETTE.green,
+        compact: true,
+      })
+    );
+  }
+
+  if (state.preventionSteps.length > 0) {
+    blocks.push(
+      buildAdvisoryBox({
+        title: labels.recommendedPrevHeading,
+        ordered: state.preventionSteps,
+        lang,
+        headerBg: PALETTE.softGreen,
+        bg: PALETTE.white,
+        accent: PALETTE.forest,
+        compact: true,
+      })
+    );
+  }
+
+  blocks.push(
+    buildAdvisoryBox({
+      title: labels.safetyReminderHeading,
+      paragraphs: [state.safetyNotice || labels.safetyDefaultNotice],
+      lang,
+      headerBg: PALETTE.warnHeaderBg,
+      bg: PALETTE.warnBg,
+      accent: PALETTE.warnDark,
+      border: PALETTE.warnBorder,
+      compact: true,
+    })
+  );
+
+  return blocks.filter(Boolean);
+}
+
+function buildPage4(state, labels, lang) {
+  const blocks = [
+    {
+      ...buildPageBanner(
+        labels.page4Badge,
+        labels.page4Title,
+        labels.page4Subtitle,
+        PALETTE.emerald
+      ),
+      pageBreak: 'before',
+    },
+  ];
+
+  blocks.push(
+    buildAdvisoryBox({
+      title: labels.futurePrevHeading,
+      ordered:
+        state.preventionSteps.length > 0
+          ? state.preventionSteps
+          : labels.futurePrevFallback,
+      lang,
+      headerBg: PALETTE.lightGreen,
+      bg: PALETTE.white,
+      accent: PALETTE.forest,
+      compact: true,
+    })
+  );
+
+  blocks.push(
+    buildAdvisoryBox({
+      title: labels.fieldCareHeading,
+      bullets: labels.fieldCareItems,
+      lang,
+      headerBg: PALETTE.softGreen,
+      bg: PALETTE.white,
+      accent: PALETTE.emerald,
+      compact: true,
+    })
+  );
+
+  blocks.push(
+    buildAdvisoryBox({
+      title: labels.whenExpertHeading,
+      bullets: [...labels.whenExpertItems, labels.whenExpertSampleTip],
+      lang,
+      headerBg: PALETTE.lightGreen,
+      bg: PALETTE.white,
+      accent: PALETTE.forest,
+      compact: true,
+    })
+  );
+
+  const kvkParagraphs = [state.kvkText || labels.kvkFallback];
+  if (state.sourceInstitution) {
+    kvkParagraphs.push(`**${labels.sourceLineLabel}:** ${state.sourceInstitution}`);
+  }
+
+  blocks.push(
+    buildAdvisoryBox({
+      title: labels.kvkHeading,
+      paragraphs: kvkParagraphs,
+      lang,
+      headerBg: PALETTE.lightGreen,
+      bg: PALETTE.softGreen,
+      accent: PALETTE.emerald,
+      border: PALETTE.borderGreen,
+      compact: true,
+    })
+  );
+
+  blocks.push(
+    buildAdvisoryBox({
+      title: labels.disclaimerHeading,
+      paragraphs: [labels.disclaimerBody],
+      lang,
+      headerBg: PALETTE.warnHeaderBg,
+      bg: PALETTE.warnBg,
+      accent: PALETTE.warnDark,
+      border: PALETTE.warnBorder,
+      compact: true,
+    })
+  );
+
+  return blocks.filter(Boolean);
 }
 
 /**
- * Pure docDefinition builder shared by browser export and Node verification suites.
+ * Pure pdfmake docDefinition builder (4 crisp farmer-friendly pages).
  */
 export function buildPdfDocDefinition({
   analysisResult,
   language = 'en',
   leafThumbnails = [],
+  farmerName = '',
   generatedAt = new Date(),
 }) {
   const lang = language === 'kn' ? 'kn' : 'en';
   const labels = PDF_LABELS[lang];
   const fontFamily = lang === 'kn' ? 'NotoSansKannada' : 'NotoSans';
   const timestampStr = formatReportTimestamp(generatedAt, lang);
-  const state = extractActiveState(analysisResult, lang);
-
-  const advisorySections = buildStructuredAdvisorySections(state.advisory, {
-    language: lang,
-    crop: state.cropName,
-    disease: state.diseaseName,
-  });
+  const state = extractReportState(analysisResult, lang, farmerName);
 
   const content = [
-    ...buildCoverPage(state, labels, timestampStr),
-    ...buildDiagnosisSummaryPage(state, labels, lang, leafThumbnails),
-    ...buildSevenComponentPage(state, labels, lang, advisorySections),
-    ...buildDiseaseInfoPage(advisorySections, labels, lang),
-    ...buildAgriculturalAdvisoryPage(advisorySections, state, labels, lang),
-    ...buildExpertAndSafetyPage(advisorySections, state, labels, lang),
+    ...buildPage1(state, labels, lang, timestampStr, leafThumbnails),
+    ...buildPage2(state, labels, lang),
+    ...buildPage3(state, labels, lang),
+    ...buildPage4(state, labels, lang),
   ];
 
   return {
     pageSize: 'A4',
-    pageMargins: [42, 60, 42, 54],
+    pageMargins: [38, 46, 38, 42],
     info: {
       title: `${labels.reportTitle} - ${state.cropName} (${state.diseaseName})`,
-      author: 'PRJ-17 PlantAI',
+      author: 'PlantAI',
       subject: `${state.cropName} - ${state.diseaseName}`,
-      creator: 'PRJ-17 Multi-AI Plant Disease Prediction and Advisory System',
+      creator: 'PlantAI Agricultural Advisory',
     },
     defaultStyle: {
       font: fontFamily,
-      fontSize: 10,
+      fontSize: 9.8,
       lineHeight: lang === 'kn' ? 1.46 : 1.32,
-      color: PALETTE.slateText,
-    },
-    styles: {
-      sectionTitle: {
-        fontSize: 13.5,
-        bold: true,
-        lineHeight: 1.3,
-      },
-      sectionSubtitle: {
-        fontSize: 9.2,
-        color: PALETTE.slateMuted,
-        lineHeight: 1.3,
-      },
+      color: PALETTE.textBody,
     },
     header(currentPage) {
       if (currentPage === 1) return null;
       return {
-        margin: [42, 18, 42, 0],
+        margin: [38, 18, 38, 0],
         stack: [
           {
             columns: [
               {
-                text: labels.headerTitle,
+                text: labels.headerLeft,
                 bold: true,
-                fontSize: 8.4,
-                color: PALETTE.primaryDark,
+                fontSize: 8.2,
+                color: PALETTE.forest,
                 width: '*',
               },
               {
                 text: `${state.cropName}  •  ${state.diseaseName}`,
-                fontSize: 8.4,
-                color: PALETTE.slateMuted,
+                fontSize: 8.2,
+                color: PALETTE.textMuted,
                 alignment: 'right',
                 width: 'auto',
               },
@@ -1662,39 +1503,51 @@ export function buildPdfDocDefinition({
           },
           {
             canvas: [
-              { type: 'line', x1: 0, y1: 5, x2: 511, y2: 5, lineWidth: 0.7, lineColor: PALETTE.border },
+              {
+                type: 'line',
+                x1: 0,
+                y1: 5,
+                x2: 519,
+                y2: 5,
+                lineWidth: 0.75,
+                lineColor: PALETTE.borderLight,
+              },
             ],
           },
         ],
       };
     },
     footer(currentPage, pageCount) {
-      if (currentPage === 1) return null;
       return {
-        margin: [42, 8, 42, 0],
+        margin: [38, 8, 38, 0],
         stack: [
           {
             canvas: [
-              { type: 'line', x1: 0, y1: 0, x2: 511, y2: 0, lineWidth: 0.7, lineColor: PALETTE.border },
+              {
+                type: 'line',
+                x1: 0,
+                y1: 0,
+                x2: 519,
+                y2: 0,
+                lineWidth: 0.75,
+                lineColor: PALETTE.borderLight,
+              },
             ],
           },
           {
-            margin: [0, 6, 0, 0],
+            margin: [0, 5, 0, 0],
             columns: [
               {
-                text: `${labels.footerGenerated}: ${timestampStr}  •  ${labels.footerLanguage}`,
-                fontSize: 8,
-                color: PALETTE.slateMuted,
+                text: `${labels.footerDateLabel}: ${timestampStr}  •  ${labels.footerLangLabel}`,
+                fontSize: 7.8,
+                color: PALETTE.textMuted,
                 width: '*',
               },
               {
-                text:
-                  lang === 'kn'
-                    ? `${labels.pageWord} ${currentPage} ${labels.ofWord} ${pageCount}`
-                    : `${labels.pageWord} ${currentPage} ${labels.ofWord} ${pageCount}`,
+                text: `${labels.pageWord} ${currentPage} ${labels.ofWord} ${pageCount}`,
                 bold: true,
-                fontSize: 8.4,
-                color: PALETTE.primaryDark,
+                fontSize: 8.1,
+                color: PALETTE.forest,
                 alignment: 'right',
                 width: 'auto',
               },
@@ -1709,7 +1562,11 @@ export function buildPdfDocDefinition({
 
 function loadImageAsJpegDataUrl(src) {
   return new Promise((resolve) => {
-    if (typeof window === 'undefined' || typeof Image === 'undefined' || typeof document === 'undefined') {
+    if (
+      typeof window === 'undefined' ||
+      typeof Image === 'undefined' ||
+      typeof document === 'undefined'
+    ) {
       resolve(null);
       return;
     }
@@ -1718,9 +1575,13 @@ function loadImageAsJpegDataUrl(src) {
     img.crossOrigin = 'anonymous';
     img.onload = () => {
       try {
-        const maxW = 420;
-        const maxH = 320;
-        const ratio = Math.min(maxW / (img.naturalWidth || maxW), maxH / (img.naturalHeight || maxH), 1);
+        const maxW = 540;
+        const maxH = 400;
+        const ratio = Math.min(
+          maxW / (img.naturalWidth || maxW),
+          maxH / (img.naturalHeight || maxH),
+          1
+        );
         const targetW = Math.max(1, Math.round((img.naturalWidth || maxW) * ratio));
         const targetH = Math.max(1, Math.round((img.naturalHeight || maxH) * ratio));
 
@@ -1735,7 +1596,7 @@ function loadImageAsJpegDataUrl(src) {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, targetW, targetH);
         ctx.drawImage(img, 0, 0, targetW, targetH);
-        resolve(canvas.toDataURL('image/jpeg', 0.86));
+        resolve(canvas.toDataURL('image/jpeg', 0.88));
       } catch {
         resolve(null);
       }
@@ -1746,7 +1607,7 @@ function loadImageAsJpegDataUrl(src) {
 }
 
 /**
- * Converts uploaded browser image items ({ preview, file, name }) into safe JPEG data URLs for pdfkit.
+ * Converts uploaded browser image items into JPEG data URLs for embedding inside the PDF.
  */
 export async function prepareLeafThumbnails(images = []) {
   if (!Array.isArray(images) || images.length === 0) return [];
@@ -1759,7 +1620,11 @@ export async function prepareLeafThumbnails(images = []) {
       dataUrl = item;
     } else if (item.preview) {
       dataUrl = await loadImageAsJpegDataUrl(item.preview);
-    } else if (item.file && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+    } else if (
+      item.file &&
+      typeof URL !== 'undefined' &&
+      typeof URL.createObjectURL === 'function'
+    ) {
       const tempUrl = URL.createObjectURL(item.file);
       try {
         dataUrl = await loadImageAsJpegDataUrl(tempUrl);
@@ -1775,12 +1640,13 @@ export async function prepareLeafThumbnails(images = []) {
 }
 
 /**
- * Generates and downloads a localized, multi-page agricultural PDF report in the browser.
+ * Generates and triggers browser download of the 4-page farmer-friendly PDF report.
  */
 export async function downloadDiagnosisPdfReport({
   analysisResult,
   language = 'en',
   images = [],
+  farmerName = '',
   generatedAt = new Date(),
 }) {
   if (!analysisResult) {
@@ -1800,6 +1666,7 @@ export async function downloadDiagnosisPdfReport({
     analysisResult,
     language: lang,
     leafThumbnails,
+    farmerName,
     generatedAt,
   });
 

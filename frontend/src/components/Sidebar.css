@@ -1,0 +1,297 @@
+/* Fixed 250px Dark Forest-Green Sidebar Matching PlantAI Reference */
+
+.plant-sidebar {
+  width: 250px;
+  flex-shrink: 0;
+  background-color: var(--sidebar-bg, #064e32);
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(6, 78, 50, 0.99) 0%,
+      rgba(6, 78, 50, 0.96) 58%,
+      rgba(4, 56, 36, 0.78) 100%
+    ),
+    url('/images/leaf-macro.jpg');
+  background-size: cover;
+  background-position: center bottom;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 50;
+  padding: 1rem 0.78rem;
+  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-y: auto;
+}
+
+.plant-sidebar.sidebar-collapsed {
+  width: 76px;
+  padding: 1rem 0.6rem;
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
+.sidebar-brand-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.25rem 0.2rem 0.95rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.plant-sidebar.sidebar-collapsed .sidebar-brand-header {
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.sidebar-brand-btn {
+  display: flex;
+  align-items: center;
+  background: transparent;
+  border: none;
+  padding: 0.1rem;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.sidebar-collapse-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: #e9f8ee;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.sidebar-collapse-btn:hover {
+  background: var(--sidebar-hover, #087a45);
+  color: #ffffff;
+}
+
+.sidebar-close-btn {
+  display: none;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-nav-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sidebar-nav-item {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: rgba(233, 248, 238, 0.88);
+  font-size: 0.9rem; /* ~14.4px */
+  font-weight: 500;
+  line-height: 1.35;
+  cursor: pointer;
+  text-align: left;
+  transition: color 0.18s ease, background-color 0.18s ease;
+  overflow: hidden;
+}
+
+.plant-sidebar.sidebar-collapsed .sidebar-nav-item {
+  justify-content: center;
+  padding: 0.7rem;
+}
+
+.sidebar-nav-item:hover:not(.active) {
+  background-color: var(--sidebar-hover, #087a45);
+  color: #ffffff;
+}
+
+.sidebar-nav-item:hover .sidebar-nav-icon {
+  transform: translateX(2px);
+}
+
+.sidebar-nav-item.active {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.sidebar-active-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background-color: var(--sidebar-active, #16a34a);
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.38);
+  z-index: 0;
+}
+
+.sidebar-nav-icon,
+.sidebar-nav-label {
+  position: relative;
+  z-index: 1;
+}
+
+.sidebar-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
+}
+
+.sidebar-nav-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-footer {
+  padding-top: 0.8rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sidebar-user-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.16s ease;
+}
+
+.sidebar-user-card:hover {
+  background: var(--sidebar-hover, #087a45);
+}
+
+.sidebar-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--lime-accent, #a3e635);
+  color: #064e32;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sidebar-user-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sidebar-user-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-user-email {
+  font-size: 0.71rem;
+  color: #bbf7d0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-logout-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.56rem 0.8rem;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e9f8ee;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.sidebar-logout-btn:hover {
+  background: rgba(220, 38, 38, 0.85);
+  border-color: rgba(254, 202, 202, 0.5);
+  color: #ffffff;
+}
+
+@media (max-width: 960px) {
+  .plant-sidebar,
+  .plant-sidebar.sidebar-collapsed {
+    width: 260px;
+    padding: 1rem 0.85rem;
+    position: fixed;
+    left: 0;
+    top: 0;
+    transform: translateX(-105%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .plant-sidebar.sidebar-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-collapse-btn {
+    display: none;
+  }
+
+  .sidebar-close-btn {
+    display: inline-flex;
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 78, 50, 0.55);
+    backdrop-filter: blur(3px);
+    z-index: 45;
+  }
+}
